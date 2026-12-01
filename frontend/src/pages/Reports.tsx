@@ -311,7 +311,7 @@ export function Reports(): JSX.Element {
   /* ---------------------------------------------------------------- */
   return (
     <div className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
+      <header className="soc-page-header">
         <div>
           <h1 className="flex items-center gap-2 text-xl font-semibold text-slate-100">
             <FileText size={20} className="text-cyan-400" aria-hidden="true" />

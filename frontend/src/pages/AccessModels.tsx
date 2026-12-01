@@ -1,56 +1,40 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { chartTooltip } from '@/components/chartTooltip';
+import { FlaskConical, LockKeyhole, Play, RefreshCw } from 'lucide-react';
 import { accessModelsApi, type ModelConfiguration, type ModelDataset, type RunDetail, type RunStatus } from '@/api/accessModels';
 import { EmptyState, ErrorState, Loading } from '@/components/States';
 import { usePermission } from '@/context/AuthContext';
 import { getErrorMessage } from '@/utils/errors';
 import { formatDateTime } from '@/utils/format';
 import { AccessModelResults, PartitionTable, algorithmLabel, formatPercent, scopeLabel } from './AccessModelResults';
+import { MethodologyFlow, ModelCards, formatParams } from './ModelMethodology';
+import { ModelFinalComparison } from './ModelFinalComparison';
+import { filterRuns } from '@/utils/modelEvidence';
+import { ModelParallel } from './ModelParallel';
 
-const statusLabel: Record<RunStatus, string> = {
-  queued: 'En cola', running: 'Entrenando', completed: 'Completada', failed: 'Fallida',
-};
+const statusLabel: Record<RunStatus, string> = { queued: 'En cola', running: 'Entrenando', completed: 'Completada · ver evidencia', failed: 'Fallida / interrumpida' };
 const isActive = (status?: RunStatus): boolean => status === 'queued' || status === 'running';
-const searchLabel = (fold: number): string => fold === 6 ? 'Búsqueda final' : `Pliegue externo ${fold}`;
-const formatParams = (params: Record<string, string | number | null>): string => Object.entries(params)
-  .map(([key, value]) => `${key} = ${typeof value === 'number' ? Number(value.toPrecision(4)) : value ?? 'sin ponderación'}`)
-  .join(' · ');
+const coverageLabel: Record<string, string> = { ip: 'Dirección IP', device: 'Dispositivo', vpn_network_known: 'Tipo de red conocido', vpn_or_proxy: 'VPN / proxy', geolocation: 'Geolocalización', schedule: 'Horario', history: 'Historial previo' };
 
 function DatasetDetails({ dataset }: { dataset: ModelDataset }): JSX.Element {
-  return (
-    <div className="space-y-3 border-t border-slate-800 pt-4">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[
-          ['Eventos disponibles', dataset.total_events], ['Con etiqueta', dataset.events],
-          ['Esperados', dataset.expected], ['Anómalos', dataset.anomalous],
-        ].map(([label, value]) => (
-          <div className="rounded-lg border border-slate-800 p-3" key={label}>
-            <p className="text-xs text-slate-400">{label}</p>
-            <p className="mt-1 font-mono text-lg text-slate-100">{value.toLocaleString('es-PE')}</p>
-          </div>
-        ))}
-      </div>
-      {dataset.reason ? <p className="rounded-lg border border-amber-900/70 bg-amber-950/30 p-3 text-sm text-amber-200">{dataset.reason}</p> : null}
-      {dataset.partitions ? <PartitionTable data={dataset.partitions} /> : null}
-      {dataset.events ? (
-        <details className="rounded-lg border border-slate-800 p-3">
-          <summary className="cursor-pointer text-sm text-slate-200">Distribución de atributos</summary>
-          <p className="mt-2 text-xs text-slate-400">Eventos etiquetados donde el atributo está presente, activo o tiene valor mayor que cero.</p>
-          <ul className="mt-3 grid gap-2 md:grid-cols-2">
-            {dataset.features.map((feature) => (
-              <li className="space-y-1" key={feature.label}>
-                <div className="flex justify-between gap-2 text-xs text-slate-300"><span>{feature.label}</span><span>{feature.present}</span></div>
-                <div className="h-1.5 overflow-hidden rounded-full bg-slate-800" aria-hidden="true">
-                  <div className="h-full bg-cyan-400" style={{ width: `${100 * feature.present / dataset.events}%` }} />
-                </div>
-              </li>
-            ))}
-          </ul>
-        </details>
-      ) : null}
-    </div>
-  );
+  const eda = dataset.eda;
+  return <div className="space-y-4 border-t border-slate-800 pt-4">
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-6">{[
+      ['Eventos del período', dataset.total_events], ['Con etiqueta', dataset.events], ['Esperados', dataset.expected], ['Anómalos', dataset.anomalous],
+      ['Sin etiqueta', eda?.unlabeled_events ?? Math.max(0, dataset.total_events - dataset.events)], ['Duplicados excluidos', eda?.duplicates],
+    ].map(([label, value]) => <div className="rounded-lg bg-slate-950/60 p-3" key={label}><p className="text-xs text-slate-400">{label}</p><p className="mt-1 font-mono text-xl text-slate-100">{typeof value === 'number' ? value.toLocaleString('es-PE') : 'Sin evidencia'}</p></div>)}</div>
+    <p className="text-xs text-slate-400">Período etiquetado: {dataset.from_at ? formatDateTime(dataset.from_at) : 'Sin fecha'} → {dataset.to_at ? formatDateTime(dataset.to_at) : 'Sin fecha'} · {dataset.days} días UTC · {dataset.scope === 'demo' ? `${eda?.synthetic_events ?? dataset.events} eventos sintéticos; no prueban eficacia operativa.` : 'Etiquetas de revisión humana; no se usan accesos sin etiqueta para entrenar.'}</p>
+    {dataset.reason ? <p className="rounded-lg border border-amber-900/70 bg-amber-950/30 p-3 text-sm text-amber-200" role="status"><strong>No es posible entrenar todavía.</strong> {dataset.reason}</p> : <p className="text-xs text-cyan-300">Desarrollo y validación tienen ambas clases en los períodos requeridos para entrenar.</p>}
+    {dataset.final_reason ? <p className="rounded-lg border border-amber-900/70 bg-amber-950/30 p-3 text-sm text-amber-200" role="status"><strong>Evaluación final pendiente.</strong> {dataset.final_reason}</p> : null}
+    {dataset.partitions ? <PartitionTable data={dataset.partitions} /> : null}
+    {eda ? <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+      <section className="rounded-lg border border-slate-800 p-4"><h4 className="text-sm">Cobertura de señales</h4><p className="mt-1 text-xs text-slate-400">{eda.coverage_population}. Ausencia no equivale a comportamiento esperado.</p><ul className="mt-3 space-y-3">{Object.entries(eda.coverage).map(([key, item]) => <li key={key}><div className="mb-1 flex justify-between gap-2 text-xs text-slate-300"><span>{coverageLabel[key] ?? key}</span><span>{item.present} / {item.total} · {formatPercent(item.ratio)}</span></div><progress className="block h-1.5 w-full accent-cyan-400" aria-label={`Cobertura de ${coverageLabel[key] ?? key}`} max={Math.max(item.total, 1)} value={item.present} /></li>)}</ul></section>
+      <section className="space-y-3 rounded-lg border border-slate-800 p-4 text-xs text-slate-400"><h4 className="text-sm">Procedencia y trazabilidad</h4><p>Fuentes: {Object.entries(eda.sources).map(([source, count]) => `${source} (${count})`).join(' · ') || 'Sin datos'}</p><p>Atributos: <span className="font-mono text-slate-300">{eda.feature_version}</span></p><p className="break-all">SHA-256: <span className="font-mono">{eda.dataset_sha256}</span></p><p>{eda.duplicate_policy}</p><p>{eda.selection_bias}</p><details><summary className="cursor-pointer text-slate-300">Límites de la evidencia</summary><ul className="mt-2 list-disc space-y-1 pl-4">{eda.limitations.map((warning) => <li key={warning}>{warning}</li>)}</ul></details></section>
+    </div> : <p className="text-xs text-slate-400">La API no ha publicado evidencia EDA ampliada para esta muestra.</p>}
+    <details className="rounded-lg border border-slate-800 p-3 text-xs text-slate-400"><summary className="cursor-pointer text-slate-300">Preprocesamiento y atributos disponibles</summary><p className="mt-2">Fechas UTC y variables disponibles al acceder; transformaciones aprendidas dentro de cada pliegue. Se excluyen identidad de cuenta, nota de revisión y puntaje heurístico total. El LLM explica señales para el triaje; no entrena estos clasificadores.</p><ul className="mt-3 grid gap-2 sm:grid-cols-2">{dataset.features.map((feature) => <li className="flex justify-between gap-2" key={feature.label}><span>{feature.label}</span><span>{feature.present} presentes / activos</span></li>)}</ul></details>
+  </div>;
 }
 
 function TrialMonitor({ run }: { run: RunDetail }): JSX.Element {
@@ -59,166 +43,58 @@ function TrialMonitor({ run }: { run: RunDetail }): JSX.Element {
   const available = Array.from(new Set(trials.map((trial) => trial.fold)));
   const fold = chosenFold ?? available[available.length - 1];
   const rows = trials.filter((trial) => trial.fold === fold);
-  return (
-    <article className="soc-panel space-y-3 p-4">
-      <header className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h3 className="font-semibold text-slate-100">Seguimiento de Optuna</h3>
-          <p className="text-sm text-slate-400">{statusLabel[run.status]} · {run.progress.completed} de {run.progress.total} ensayos</p>
-        </div>
-        {available.length ? (
-          <label className="text-xs text-slate-300">Búsqueda
-            <select className="soc-input mt-1" value={fold} onChange={(event) => setChosenFold(Number(event.target.value))}>
-              {available.map((entry) => <option key={entry} value={entry}>{searchLabel(entry)}</option>)}
-            </select>
-          </label>
-        ) : null}
-      </header>
-      <progress className="h-2 w-full accent-cyan-400" aria-label="Avance de Optuna" max={run.progress.total} value={run.progress.completed} />
-      {run.error ? <p className="text-sm text-red-300" role="alert">{run.error}</p> : null}
-      {rows.length ? (
-        <>
-          <div className="h-44" aria-hidden="true">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={rows} margin={{ top: 8, right: 12, bottom: 2, left: -22 }}>
-                <CartesianGrid stroke="#243044" strokeDasharray="3 3" />
-                <XAxis dataKey="number" tick={{ fill: '#94a3b8', fontSize: 10 }} />
-                <YAxis domain={[0, 1]} tick={{ fill: '#94a3b8', fontSize: 10 }} />
-                <Tooltip contentStyle={{ background: '#0f172a', borderColor: '#334155' }} formatter={(value: number) => formatPercent(value)} />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Line type="linear" dataKey="value" name="Precisión promedio" stroke="#22d3ee" dot isAnimationActive={false} />
-                <Line type="stepAfter" dataKey="best" name="Mejor hasta ahora" stroke="#fbbf24" dot={false} isAnimationActive={false} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-          <details className="text-sm text-slate-300">
-            <summary className="cursor-pointer">Ver parámetros por ensayo</summary>
-            <div className="overflow-x-auto">
-              <table className="mt-2 w-full min-w-[450px] text-left text-sm">
-                <thead className="border-b border-slate-800 text-xs text-slate-400">
-                  <tr><th scope="col" className="p-2">Ensayo</th><th scope="col" className="p-2">Precisión promedio</th><th scope="col" className="p-2">Parámetros</th></tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800">{rows.map((trial) => (
-                  <tr key={trial.number}><td className="p-2">{trial.number}</td><td className="p-2">{formatPercent(trial.value)}</td><td className="p-2">{formatParams(trial.params)}</td></tr>
-                ))}</tbody>
-              </table>
-            </div>
-          </details>
-        </>
-      ) : null}
-      {run.result ? <p className="text-sm text-slate-300">Configuración elegida · {formatParams(run.result.best_params)}.</p> : null}
-    </article>
-  );
+  const elapsed = run.started_at && run.finished_at ? (new Date(run.finished_at).getTime() - new Date(run.started_at).getTime()) / 1000 : null;
+  return <article className="soc-panel space-y-3 p-4" aria-labelledby="optuna-title">
+    <header className="flex flex-wrap items-start justify-between gap-3"><div><h3 id="optuna-title">Optuna · ejecución #{run.id}</h3><p className="mt-1 text-sm text-slate-400" aria-live="polite">{statusLabel[run.status]} · {run.progress.completed} de {run.progress.total} ensayos · {elapsed === null ? 'Duración pendiente' : `${elapsed.toLocaleString('es-PE', { maximumFractionDigits: 1 })} s de duración real`}</p></div>{available.length ? <label className="text-xs text-slate-300">Búsqueda<select className="soc-input mt-1" value={fold} onChange={(event) => setChosenFold(Number(event.target.value))}>{available.map((entry) => <option key={entry} value={entry}>{trials.find((trial) => trial.fold === entry)?.stage !== 'outer' ? 'Ajuste final en desarrollo' : `Pliegue externo ${entry}`}</option>)}</select></label> : null}</header>
+    <p className="text-xs text-slate-400">Semilla {run.configuration.seed} · {run.configuration.trials} ensayos y {run.configuration.timeout_seconds ?? 120} s por búsqueda · objetivo: Average Precision interna. «Ajuste final» no abre la prueba final.</p>
+    <progress className="h-2 w-full accent-cyan-400" aria-label="Avance de Optuna" max={Math.max(run.progress.total, 1)} value={run.progress.completed} />
+    {run.error ? <p className="text-sm text-red-300" role="alert">{run.error}</p> : null}
+    {rows.length ? <>
+      <div className="h-52" role="img" aria-label="Evolución de precisión promedio y mejor valor por ensayo; valores exactos en la tabla siguiente"><ResponsiveContainer width="100%" height="100%"><LineChart data={rows} margin={{ top: 8, right: 12, bottom: 2, left: -15 }}><CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" /><XAxis dataKey="number" tick={{ fill: 'var(--chart-text)', fontSize: 11 }} /><YAxis domain={[0, 1]} tick={{ fill: 'var(--chart-text)', fontSize: 11 }} /><Tooltip {...chartTooltip} formatter={(value: number) => formatPercent(value)} /><Legend wrapperStyle={{ fontSize: 12 }} /><Line type="linear" dataKey="value" name="AP interna" stroke="var(--chart-accent)" dot isAnimationActive={false} /><Line type="stepAfter" dataKey="best" name="Mejor hasta ahora" stroke="var(--chart-secondary)" dot={false} isAnimationActive={false} /></LineChart></ResponsiveContainer></div>
+      <details className="text-sm text-slate-300"><summary className="cursor-pointer">Ensayos y parámetros · alternativa accesible al gráfico</summary><div className="soc-scroll-x"><table className="soc-table mt-2 min-w-[520px]"><thead><tr>{['Ensayo', 'Estado', 'AP interna', 'Parámetros'].map((label) => <th scope="col" className="soc-th" key={label}>{label}</th>)}</tr></thead><tbody>{rows.map((trial) => <tr key={trial.number}><td className="soc-td">{trial.number}</td><td className="soc-td">{({ COMPLETE: 'Completado', FAIL: 'Fallido', PRUNED: 'Podado', RUNNING: 'En curso', WAITING: 'En espera' } as Record<string, string>)[trial.state] ?? trial.state}</td><td className="soc-td">{formatPercent(trial.value)}</td><td className="soc-td font-mono text-xs">{formatParams(trial.params)}</td></tr>)}</tbody></table></div></details>
+      <ModelParallel trials={rows} />
+    </> : <p className="text-sm text-slate-400">Aún no hay ensayos publicados por el trabajador.</p>}
+    {run.result ? <p className="break-words rounded-lg bg-slate-950/70 p-3 text-xs text-slate-300">Parámetros seleccionados: <span className="font-mono">{formatParams(run.result.best_params)}</span></p> : null}
+  </article>;
 }
 
 export function AccessModels({ demoEnabled }: { demoEnabled: boolean }): JSX.Element {
   const canTrain = usePermission('access:train');
   const client = useQueryClient();
-  const [config, setConfig] = useState<ModelConfiguration>({
-    scope: demoEnabled ? 'demo' : 'operation', algorithm: 'logistic', days: 90, trials: 8, seed: 42,
-  });
+  const [config, setConfig] = useState<ModelConfiguration>({ scope: demoEnabled ? 'demo' : 'operation', algorithm: 'logistic', days: 90, trials: 8, seed: 42, timeout_seconds: 120 });
   const [selected, setSelected] = useState<number | null>(null);
-  const dataset = useQuery({
-    queryKey: ['access', 'model-dataset', config.scope, config.days],
-    queryFn: () => accessModelsApi.dataset(config.scope, config.days),
-  });
-  const history = useQuery({
-    queryKey: ['access', 'model-runs'], queryFn: accessModelsApi.runs,
-    refetchInterval: (query) => query.state.data?.some((run) => isActive(run.status)) ? 3500 : false,
-  });
-  const runId = selected ?? history.data?.[0]?.id;
-  const detail = useQuery({
-    queryKey: ['access', 'model-run', runId], queryFn: () => accessModelsApi.run(runId!),
-    enabled: runId !== undefined,
-    refetchInterval: (query) => isActive(query.state.data?.status) ? 1200 : false,
-  });
-  const start = useMutation({
-    mutationFn: accessModelsApi.start,
-    onSuccess: (run) => {
-      client.setQueryData(['access', 'model-run', run.id], run);
-      setSelected(run.id);
-      void client.invalidateQueries({ queryKey: ['access', 'model-runs'] });
-    },
-    onError: () => { void client.invalidateQueries({ queryKey: ['access', 'model-runs'] }); },
-  });
-  const active = isActive(detail.data?.status) || Boolean(history.data?.some((run) => isActive(run.status)));
-  function submit(event: FormEvent<HTMLFormElement>): void {
-    event.preventDefault();
-    start.mutate(config);
-  }
-  return (
-    <section className="space-y-5" aria-label="Modelos de detección">
-      <article className="soc-panel space-y-4 p-4">
-        <div>
-          <h2 className="font-semibold text-slate-100">Datos y entrenamiento</h2>
-          <p className="mt-1 text-sm text-slate-400">Partición temporal de días UTC en 70 % desarrollo, 15 % validación y 15 % prueba. Optuna usa cinco pliegues externos y tres internos en desarrollo.</p>
+  const [filters, setFilters] = useState({ algorithm: '', scope: '', status: '' });
+  const methodology = useQuery({ queryKey: ['access', 'methodology'], queryFn: accessModelsApi.methodology, staleTime: 300000 });
+  const dataset = useQuery({ queryKey: ['access', 'model-dataset', config.scope, config.days], queryFn: () => accessModelsApi.dataset(config.scope, config.days) });
+  const history = useQuery({ queryKey: ['access', 'model-runs'], queryFn: accessModelsApi.runs, refetchInterval: (query) => query.state.data?.some((run) => isActive(run.status)) ? 3500 : false });
+  const runs = history.data ?? [];
+  const visibleRuns = filterRuns(runs, filters);
+  const runId = selected ?? visibleRuns[0]?.id;
+  const detail = useQuery({ queryKey: ['access', 'model-run', runId], queryFn: () => accessModelsApi.run(runId!), enabled: runId !== undefined, refetchInterval: (query) => isActive(query.state.data?.status) ? 1200 : false });
+  const start = useMutation({ mutationFn: accessModelsApi.start, onSuccess: (run) => { client.setQueryData(['access', 'model-run', run.id], run); setSelected(run.id); void client.invalidateQueries({ queryKey: ['access', 'model-runs'] }); }, onError: () => { void client.invalidateQueries({ queryKey: ['access', 'model-runs'] }); } });
+  const active = runs.some((run) => isActive(run.status)) || isActive(detail.data?.status);
+  function submit(event: FormEvent<HTMLFormElement>): void { event.preventDefault(); if (!active && !start.isPending && dataset.data && !dataset.data.reason) start.mutate(config); }
+  return <section className="space-y-6" aria-label="Laboratorio de modelos de detección">
+    <header className="model-hero soc-panel flex flex-wrap items-center justify-between gap-4 p-5">
+      <div className="flex min-w-0 items-start gap-3">
+        <span className="soc-brand-symbol"><FlaskConical size={18} aria-hidden="true" /></span>
+        <div className="min-w-0">
+          <h2 className="text-xl sm:text-2xl">Entrenamiento y evaluación de modelos</h2>
+          <p className="mt-1 text-sm leading-relaxed text-slate-400">Detectores de accesos anómalos de VPN y Active Directory · Caso 05</p>
         </div>
-        <form className="flex flex-wrap items-end gap-3" onSubmit={submit}>
-          <label className="text-xs text-slate-300">Fuente
-            <select className="soc-input mt-1" value={config.scope} onChange={(event) => setConfig({ ...config, scope: event.target.value as ModelConfiguration['scope'] })}>
-              {demoEnabled ? <option value="demo">Muestra simulada de entrenamiento</option> : null}
-              <option value="operation">Operación revisada</option>
-            </select>
-          </label>
-          {config.scope === 'operation' ? (
-            <label className="text-xs text-slate-300">Período
-              <select className="soc-input mt-1" value={config.days} onChange={(event) => setConfig({ ...config, days: Number(event.target.value) })}>
-                {[14, 30, 90, 180, 365].map((days) => <option value={days} key={days}>Últimos {days} días</option>)}
-              </select>
-            </label>
-          ) : null}
-          {canTrain ? (
-            <>
-              <label className="text-xs text-slate-300">Modelo
-                <select className="soc-input mt-1" value={config.algorithm} onChange={(event) => setConfig({ ...config, algorithm: event.target.value as ModelConfiguration['algorithm'] })}>
-                  <option value="logistic">Regresión logística</option><option value="tree">Árbol de decisión</option>
-                </select>
-              </label>
-              <label className="w-32 text-xs text-slate-300">Ensayos por búsqueda
-                <input className="soc-input mt-1" type="number" required min={3} max={25} value={config.trials}
-                  onChange={(event) => setConfig({ ...config, trials: Number(event.target.value) })} />
-              </label>
-              <label className="w-24 text-xs text-slate-300">Semilla
-                <input className="soc-input mt-1" type="number" required min={0} max={999999} value={config.seed}
-                  onChange={(event) => setConfig({ ...config, seed: Number(event.target.value) })} />
-              </label>
-              <button className="soc-btn-primary" type="submit" disabled={start.isPending || active || !dataset.data || Boolean(dataset.data.reason)}>
-                {start.isPending ? 'Encolando…' : 'Entrenar modelo'}
-              </button>
-            </>
-          ) : null}
-        </form>
-        {canTrain ? <p className="text-xs text-slate-400">
-          {config.algorithm === 'logistic'
-            ? 'Búsqueda de C entre 0,015 y 40 en escala logarítmica, con o sin ponderación de clases.'
-            : 'Búsqueda de profundidad entre 2 y 9, mínimo de 2 a 20 eventos por hoja, criterio Gini o entropía y ponderación opcional.'}
-        </p> : null}
-        {config.scope === 'demo' ? (
-          <p className="text-xs text-slate-400">La muestra de entrenamiento es simulada y se genera aparte de los siete escenarios de la demo de reglas.</p>
-        ) : <p className="text-xs text-slate-400">Usa las etiquetas guardadas en Eventos y anomalías. Cada partición y pliegue necesita ambas clases.</p>}
-        {start.isError ? <p className="text-sm text-red-300" role="alert">{getErrorMessage(start.error)}</p> : null}
-        {dataset.isPending ? <Loading label="Cargando datos…" /> : null}
-        {dataset.isError ? <ErrorState message={getErrorMessage(dataset.error)} onRetry={() => void dataset.refetch()} /> : null}
-        {dataset.data ? <DatasetDetails dataset={dataset.data} /> : null}
-      </article>
-      {history.isError ? <ErrorState message={getErrorMessage(history.error)} onRetry={() => void history.refetch()} /> : null}
-      {history.data?.length ? (
-        <section className="space-y-4" aria-label="Historial de ejecuciones">
-          <div className="soc-panel p-4">
-            <label className="block max-w-xl text-xs text-slate-300">Ejecución
-              <select className="soc-input mt-1" value={runId} onChange={(event) => setSelected(Number(event.target.value))}>
-                {history.data.map((run) => (
-                  <option value={run.id} key={run.id}>{run.id} · {algorithmLabel[run.configuration.algorithm]} · {scopeLabel[run.configuration.scope]} · {statusLabel[run.status]} · {formatDateTime(run.created_at)}</option>
-                ))}
-              </select>
-            </label>
-          </div>
-          {detail.isPending ? <Loading label="Cargando ejecución…" /> : null}
-          {detail.isError ? <ErrorState message={getErrorMessage(detail.error)} onRetry={() => void detail.refetch()} /> : null}
-          {detail.data ? <TrialMonitor key={detail.data.id} run={detail.data} /> : null}
-          {detail.data?.result ? <AccessModelResults run={{ ...detail.data, result: detail.data.result }} /> : null}
-        </section>
-      ) : history.data ? <EmptyState title="Sin ejecuciones" description="Entrena un modelo para consultar los ensayos y la evaluación en prueba." /> : null}
-    </section>
-  );
+      </div>
+      <span className="inline-flex items-center gap-2 rounded-full border border-slate-700 px-3 py-2 text-xs text-slate-300">
+        <LockKeyhole size={14} aria-hidden="true" /> Prueba final separada
+      </span>
+    </header>
+    {methodology.isPending ? <Loading label="Cargando diseño experimental…" /> : null}
+    {methodology.isError ? <ErrorState message={getErrorMessage(methodology.error)} onRetry={() => void methodology.refetch()} /> : null}
+    {methodology.data ? <MethodologyFlow data={methodology.data} /> : null}
+    <article className="soc-panel space-y-4 p-4 sm:p-5"><header className="flex flex-wrap items-start justify-between gap-3"><div><h3>EDA y preparación de la muestra</h3></div><div className="flex flex-wrap gap-3"><label className="text-xs text-slate-300">Origen<select className="soc-input mt-1" value={config.scope} onChange={(event) => setConfig({ ...config, scope: event.target.value as ModelConfiguration['scope'] })}>{demoEnabled ? <option value="demo">Demostración sintética</option> : null}<option value="operation">Operación revisada</option></select></label>{config.scope === 'operation' ? <label className="text-xs text-slate-300">Período<select className="soc-input mt-1" value={config.days} onChange={(event) => setConfig({ ...config, days: Number(event.target.value) })}>{[14, 30, 90, 180, 365].map((days) => <option value={days} key={days}>Últimos {days} días</option>)}</select></label> : null}<button type="button" className="soc-btn-secondary self-end" onClick={() => void dataset.refetch()} disabled={dataset.isFetching} aria-label="Actualizar muestra"><RefreshCw size={15} aria-hidden="true" /></button></div></header>{dataset.isPending ? <Loading label="Consultando muestra real de la API…" /> : null}{dataset.isError ? <ErrorState message={getErrorMessage(dataset.error)} onRetry={() => void dataset.refetch()} /> : null}{dataset.data ? <DatasetDetails dataset={dataset.data} /> : null}</article>
+    {methodology.data ? <ModelCards data={methodology.data} selected={config.algorithm} onSelect={(algorithm) => setConfig({ ...config, algorithm })} /> : null}
+    <article className="soc-panel space-y-4 p-4 sm:p-5"><div><h3>Configurar una ejecución</h3><p className="mt-1 text-sm text-slate-400">TPE sobre desarrollo; umbral por F1 en validación. El entrenamiento no revela la prueba final.</p></div>{canTrain ? <form className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-5" onSubmit={submit}><label className="text-xs text-slate-300">Modelo<select className="soc-input mt-1" value={config.algorithm} onChange={(event) => setConfig({ ...config, algorithm: event.target.value as ModelConfiguration['algorithm'] })}>{Object.entries(algorithmLabel).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label><label className="text-xs text-slate-300">Ensayos por búsqueda<input className="soc-input mt-1" type="number" required min={3} max={25} value={config.trials} onChange={(event) => setConfig({ ...config, trials: Number(event.target.value) })} /></label><label className="text-xs text-slate-300">Tiempo máximo por búsqueda (s)<input className="soc-input mt-1" type="number" required min={10} max={900} value={config.timeout_seconds} onChange={(event) => setConfig({ ...config, timeout_seconds: Number(event.target.value) })} /></label><label className="text-xs text-slate-300">Semilla<input className="soc-input mt-1" type="number" required min={0} max={999999} value={config.seed} onChange={(event) => setConfig({ ...config, seed: Number(event.target.value) })} /></label><button className="soc-btn-primary" type="submit" disabled={start.isPending || active || !dataset.data || dataset.isError || dataset.isFetching || Boolean(dataset.data.reason)}><Play size={15} aria-hidden="true" />{start.isPending ? 'Encolando…' : 'Entrenar modelo'}</button></form> : <p className="text-sm text-slate-400">Tu rol permite consultar modelos. Iniciar entrenamientos requiere el permiso access:train.</p>}{active ? <p className="text-xs text-amber-200" role="status">Hay una ejecución activa. Se bloquean nuevos envíos para evitar duplicados.</p> : null}{start.isError ? <p className="text-sm text-red-300" role="alert">{getErrorMessage(start.error)}</p> : null}</article>
+    <section className="soc-panel p-4 sm:p-5" aria-labelledby="runs-title"><header className="flex flex-wrap items-center justify-between gap-3"><div><h3 id="runs-title">Historial de ejecuciones</h3></div><span className="text-xs text-slate-400" aria-live="polite">{visibleRuns.length} de {runs.length} ejecuciones</span></header><div className="my-4 grid gap-3 sm:grid-cols-3"><label className="text-xs text-slate-300">Filtrar por modelo<select className="soc-input mt-1" value={filters.algorithm} onChange={(event) => setFilters({ ...filters, algorithm: event.target.value })}><option value="">Todos los modelos</option>{Object.entries(algorithmLabel).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><label className="text-xs text-slate-300">Filtrar por origen<select className="soc-input mt-1" value={filters.scope} onChange={(event) => setFilters({ ...filters, scope: event.target.value })}><option value="">Todos los orígenes</option><option value="demo">Demostración sintética</option><option value="operation">Operación revisada</option></select></label><label className="text-xs text-slate-300">Filtrar por estado<select className="soc-input mt-1" value={filters.status} onChange={(event) => setFilters({ ...filters, status: event.target.value })}><option value="">Todos los estados</option>{Object.entries(statusLabel).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label></div>{history.isPending ? <Loading label="Cargando ejecuciones…" /> : null}{history.isError ? <ErrorState message={getErrorMessage(history.error)} onRetry={() => void history.refetch()} /> : null}{history.data && !visibleRuns.length ? <EmptyState title={runs.length ? 'No hay coincidencias' : 'Aún no hay ejecuciones'} description={runs.length ? 'Ajusta los filtros para consultar otras ejecuciones.' : 'Revisa los datos y entrena el primer candidato.'} /> : null}{visibleRuns.length ? <div className="soc-scroll-x"><table className="soc-table min-w-[700px]"><caption className="sr-only">Ejecuciones del motor. Abrir una fila muestra ensayos y métricas de validación, no abre prueba final.</caption><thead><tr>{['Ejecución', 'Modelo', 'Origen', 'Estado', 'Creada', 'Presupuesto', 'Detalle'].map((label) => <th key={label} scope="col" className="soc-th">{label}</th>)}</tr></thead><tbody>{visibleRuns.map((run) => <tr key={run.id} className={run.id === runId ? 'run-selected' : ''}><th scope="row" className="soc-td font-mono">#{run.id}</th><td className="soc-td">{algorithmLabel[run.configuration.algorithm]}</td><td className="soc-td">{scopeLabel[run.configuration.scope]}</td><td className="soc-td"><span className={run.status === 'failed' ? 'text-red-300' : run.status === 'completed' ? 'text-cyan-300' : 'text-slate-300'}>{statusLabel[run.status]}</span></td><td className="soc-td whitespace-nowrap">{formatDateTime(run.created_at)}</td><td className="soc-td whitespace-nowrap">{run.configuration.trials} ensayos · {run.configuration.timeout_seconds ?? 120} s / búsqueda</td><td className="soc-td"><button type="button" className="soc-btn-secondary" aria-pressed={run.id === runId} aria-label={`Abrir ejecución ${run.id}`} onClick={() => setSelected(run.id)}>Abrir</button></td></tr>)}</tbody></table></div> : null}</section>
+    {runId !== undefined && detail.isPending ? <Loading label="Cargando ejecución…" /> : null}{detail.isError ? <ErrorState message={getErrorMessage(detail.error)} onRetry={() => void detail.refetch()} /> : null}{detail.data ? <TrialMonitor key={detail.data.id} run={detail.data} /> : null}{detail.data?.result ? <AccessModelResults run={{ ...detail.data, result: detail.data.result }} /> : null}
+    <ModelFinalComparison runs={runs} />
+  </section>;
 }

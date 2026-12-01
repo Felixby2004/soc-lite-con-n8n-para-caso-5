@@ -1,5 +1,22 @@
 # SOC-Lite · Monitoreo de accesos y triaje SOC
 
+## Ampliación de PromptMejorado · Caso 05
+
+Consola de experimentos con temas claro/oscuro, EDA de procedencia y cobertura,
+M1 (regresión logística), M2 (árbol) y M3 (bosque aleatorio), búsqueda Optuna
+anidada temporal y apertura explícita de una cohorte final congelada.
+Consulta el [protocolo, parametrización y reproducción](docs/11-experimento-caso05.md)
+y los [planes HTTP/JDBC de JMeter](performance/README.md).
+La [verificación local con resultados y exportaciones](docs/12-verificacion-local.md)
+identifica las ejecuciones #3, #4 y #5 y sus límites.
+
+Despliegue Windows desde esta carpeta:
+`powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/deploy-demo.ps1`.
+Aplicación: http://localhost:8080/access → **Modelos**.
+Usuario de demostración: `admin` / `Admin123!`.
+La demo sintética valida el recorrido, no la eficacia operativa; el triaje LLM
+se ejecuta simulado y no realiza bloqueos ni notificaciones externas.
+
 ## Caso 5 · Monitoreo de accesos
 
 Después de iniciar la demo, abre **Monitoreo de accesos** en

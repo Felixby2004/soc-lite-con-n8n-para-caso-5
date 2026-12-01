@@ -87,7 +87,7 @@ export function AccessIndicators(): JSX.Element {
         {indicators.isPending ? <Loading label="Cargando indicadores…" /> : null}
         {indicators.isError ? <ErrorState message={getErrorMessage(indicators.error)} onRetry={() => void indicators.refetch()} /> : null}
         {indicators.data && (indicators.data.items.length ? (
-          <div className="overflow-x-auto">
+          <div className="soc-scroll-x">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-slate-800 text-xs text-slate-400">
                 <tr>{['IP', 'Referencia', 'Vence', 'Estado', ...(canWrite ? ['Acciones'] : [])].map((label) =>

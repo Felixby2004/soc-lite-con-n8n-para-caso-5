@@ -23,7 +23,7 @@ try {
         Write-Host 'OK: triaje demo persistido.'
     }
     foreach ($format in @('pdf','docx','xlsx')) {
-        $response = Invoke-WebRequest "$BaseUrl/api/v1/reports/operational?format=$format" -Headers $headers
+        $response = Invoke-WebRequest "$BaseUrl/api/v1/reports/operational?format=$format" -Headers $headers -UseBasicParsing
         if ($response.RawContentLength -lt 100) { throw "Reporte $format vacío." }
         Write-Host "OK: reporte $format ($($response.RawContentLength) bytes)."
     }

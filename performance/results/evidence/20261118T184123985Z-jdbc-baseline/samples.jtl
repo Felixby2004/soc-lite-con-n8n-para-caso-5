@@ -1,0 +1,31 @@
+timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect
+1795027286504,433,PRECHECK_JDBC,200,OK,Validación previa 1-1,text,true,,0,0,1,1,null,0,0,0
+1795027288009,165,JDBC_ML_runs,200,OK,Baseline 1-1,text,true,,292,0,1,1,null,161,0,149
+1795027289187,22,JDBC_access_period,200,OK,Baseline 1-1,text,true,,390,0,1,1,null,20,0,7
+1795027290230,12,JDBC_ML_runs,200,OK,Baseline 1-1,text,true,,292,0,1,1,null,11,0,9
+1795027291266,11,JDBC_access_period,200,OK,Baseline 1-1,text,true,,390,0,1,1,null,9,0,5
+1795027292285,11,JDBC_ML_runs,200,OK,Baseline 1-1,text,true,,292,0,1,1,null,9,0,6
+1795027293306,14,JDBC_access_period,200,OK,Baseline 1-1,text,true,,390,0,1,1,null,13,0,8
+1795027294331,8,JDBC_ML_runs,200,OK,Baseline 1-1,text,true,,292,0,1,1,null,7,0,4
+1795027295347,11,JDBC_access_period,200,OK,Baseline 1-1,text,true,,390,0,1,1,null,10,0,7
+1795027296369,11,JDBC_ML_runs,200,OK,Baseline 1-1,text,true,,292,0,1,1,null,9,0,6
+1795027297384,10,JDBC_access_period,200,OK,Baseline 1-1,text,true,,390,0,1,1,null,9,0,5
+1795027298404,12,JDBC_ML_runs,200,OK,Baseline 1-1,text,true,,292,0,1,1,null,10,0,7
+1795027299423,17,JDBC_access_period,200,OK,Baseline 1-1,text,true,,390,0,1,1,null,16,0,10
+1795027300461,9,JDBC_ML_runs,200,OK,Baseline 1-1,text,true,,292,0,1,1,null,8,0,6
+1795027301476,8,JDBC_access_period,200,OK,Baseline 1-1,text,true,,390,0,1,1,null,8,0,5
+1795027302500,9,JDBC_ML_runs,200,OK,Baseline 1-1,text,true,,292,0,1,1,null,8,0,6
+1795027303513,13,JDBC_access_period,200,OK,Baseline 1-1,text,true,,390,0,1,1,null,12,0,7
+1795027304533,9,JDBC_ML_runs,200,OK,Baseline 1-1,text,true,,292,0,1,1,null,9,0,6
+1795027305552,9,JDBC_access_period,200,OK,Baseline 1-1,text,true,,390,0,1,1,null,9,0,5
+1795027306573,9,JDBC_ML_runs,200,OK,Baseline 1-1,text,true,,292,0,1,1,null,9,0,6
+1795027307588,10,JDBC_access_period,200,OK,Baseline 1-1,text,true,,390,0,1,1,null,10,0,6
+1795027308605,11,JDBC_ML_runs,200,OK,Baseline 1-1,text,true,,292,0,1,1,null,10,0,8
+1795027309634,7,JDBC_access_period,200,OK,Baseline 1-1,text,true,,390,0,1,1,null,6,0,4
+1795027310654,9,JDBC_ML_runs,200,OK,Baseline 1-1,text,true,,292,0,1,1,null,9,0,6
+1795027311665,7,JDBC_access_period,200,OK,Baseline 1-1,text,true,,390,0,1,1,null,6,0,4
+1795027312677,8,JDBC_ML_runs,200,OK,Baseline 1-1,text,true,,292,0,1,1,null,7,0,5
+1795027313689,7,JDBC_access_period,200,OK,Baseline 1-1,text,true,,390,0,1,1,null,7,0,5
+1795027314706,7,JDBC_ML_runs,200,OK,Baseline 1-1,text,true,,292,0,1,1,null,7,0,5
+1795027315721,8,JDBC_access_period,200,OK,Baseline 1-1,text,true,,390,0,1,1,null,7,0,5
+1795027316739,7,JDBC_ML_runs,200,OK,Baseline 1-1,text,true,,292,0,1,1,null,7,0,5

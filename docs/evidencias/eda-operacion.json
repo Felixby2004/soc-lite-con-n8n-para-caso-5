@@ -1,0 +1,182 @@
+{
+  "events": 0,
+  "anomalous": 0,
+  "expected": 0,
+  "days": 0,
+  "from_at": null,
+  "to_at": null,
+  "total_events": 0,
+  "scope": "operation",
+  "demo_version": null,
+  "partitions": null,
+  "reason": "Se necesitan eventos revisados de al menos 13 días UTC para la partición y los pliegues temporales.",
+  "features": [
+    {
+      "code": "failed",
+      "label": "Acceso fallido",
+      "present": 0,
+      "measurement": "activación no nula, no cobertura"
+    },
+    {
+      "code": "has_ip",
+      "label": "IP disponible",
+      "present": 0,
+      "measurement": "activación no nula, no cobertura"
+    },
+    {
+      "code": "has_device",
+      "label": "Dispositivo disponible",
+      "present": 0,
+      "measurement": "activación no nula, no cobertura"
+    },
+    {
+      "code": "direct",
+      "label": "Conexión directa",
+      "present": 0,
+      "measurement": "activación no nula, no cobertura"
+    },
+    {
+      "code": "vpn_or_proxy",
+      "label": "Conexión VPN o proxy",
+      "present": 0,
+      "measurement": "activación no nula, no cobertura"
+    },
+    {
+      "code": "history",
+      "label": "Tamaño del historial",
+      "present": 0,
+      "measurement": "activación no nula, no cobertura"
+    },
+    {
+      "code": "geo_velocity",
+      "label": "Velocidad geográfica",
+      "present": 0,
+      "measurement": "activación no nula, no cobertura"
+    },
+    {
+      "code": "unusual_hour",
+      "label": "Horario atípico",
+      "present": 0,
+      "measurement": "activación no nula, no cobertura"
+    },
+    {
+      "code": "new_device",
+      "label": "Dispositivo nuevo",
+      "present": 0,
+      "measurement": "activación no nula, no cobertura"
+    },
+    {
+      "code": "failure_burst",
+      "label": "Fallos previos",
+      "present": 0,
+      "measurement": "activación no nula, no cobertura"
+    },
+    {
+      "code": "hour_sin",
+      "label": "Hora UTC (seno)",
+      "present": 0,
+      "measurement": "activación no nula, no cobertura"
+    },
+    {
+      "code": "hour_cos",
+      "label": "Hora UTC (coseno)",
+      "present": 0,
+      "measurement": "activación no nula, no cobertura"
+    },
+    {
+      "code": "has_geo",
+      "label": "Geolocalización disponible",
+      "present": 0,
+      "measurement": "activación no nula, no cobertura"
+    }
+  ],
+  "eda": {
+    "scope": "operation",
+    "source_kind": "operational_reviewed",
+    "sources": {},
+    "feature_version": "auth-features-v2-point-in-time",
+    "dataset_sha256": "92baf8818a817d7cd49ef1d51b33fe65780f179f454d1249bde14a4613f4753e",
+    "total_events": 0,
+    "reviewed_events": 0,
+    "unlabeled_events": 0,
+    "synthetic_events": 0,
+    "duplicates": 0,
+    "unique_events": 0,
+    "duplicate_policy": "Se excluyen repeticiones de huella por fuente; identificador si no hay huella. No se deduplica por atributos similares.",
+    "coverage": {
+      "ip": {
+        "present": 0,
+        "total": 0,
+        "ratio": null
+      },
+      "device": {
+        "present": 0,
+        "total": 0,
+        "ratio": null
+      },
+      "vpn_network_known": {
+        "present": 0,
+        "total": 0,
+        "ratio": null
+      },
+      "vpn_or_proxy": {
+        "present": 0,
+        "total": 0,
+        "ratio": null
+      },
+      "geolocation": {
+        "present": 0,
+        "total": 0,
+        "ratio": null
+      },
+      "schedule": {
+        "present": 0,
+        "total": 0,
+        "ratio": null
+      },
+      "history": {
+        "present": 0,
+        "total": 0,
+        "ratio": null
+      }
+    },
+    "coverage_population": "Eventos revisados de entrenamiento, no toda la ingesta",
+    "balance": {
+      "expected": 0,
+      "anomalous": 0
+    },
+    "selection_bias": "Las revisiones no son una muestra aleatoria: priorizar alertas puede sobreestimar detección y alterar prevalencia. No se extrapola a accesos sin etiqueta.",
+    "limitations": [
+      "IoC excluido de ML: el catálogo no conserva vigencia histórica de alta.",
+      "Las señales de perfil son snapshots de ingesta con ventanas estrictamente anteriores al acceso; una ingesta tardía puede tener historial incompleto.",
+      "La huella de ingesta incluye el identificador: no detecta duplicados semánticos con otro identificador.",
+      "No se mezclan eventos operativos con datos sintéticos."
+    ],
+    "dataset": {
+      "events": 0,
+      "anomalous": 0,
+      "expected": 0,
+      "days": 0,
+      "from_at": null,
+      "to_at": null
+    }
+  },
+  "population": {
+    "events": 0,
+    "from_at": null,
+    "to_at": null,
+    "coverage_counts": {
+      "ip": 0,
+      "device": 0,
+      "geolocation": 0,
+      "network_known": 0
+    },
+    "sources": {}
+  },
+  "viability": {
+    "viable": false,
+    "outer_folds": 5,
+    "inner_folds": 3,
+    "reason": "Se necesitan eventos revisados de al menos 13 días UTC para la partición y los pliegues temporales."
+  }
+}

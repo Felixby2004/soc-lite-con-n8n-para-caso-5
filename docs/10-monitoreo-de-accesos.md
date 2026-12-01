@@ -67,17 +67,19 @@ heurístico total quedan fuera de las entradas del modelo.
 
 1. **Datos.** Importa los accesos en JSON. Revisa eventos con y sin alerta
    en **Eventos y anomalías**. Consulta la composición y cobertura en **Modelos**.
-2. **Entrenamiento.** Elige regresión logística o árbol de decisión, semilla y
-   ensayos. El trabajador separa días UTC en 70 % desarrollo, 15 % validación y
-   15 % prueba. Se requiere que ambas clases estén presentes en cada
-   partición y en los pliegues. Sobre desarrollo usa cinco pliegues externos
-   temporales, con tres internos para Optuna en cada uno. El umbral que
-   maximiza F1 se elige en validación. La prueba se evalúa al final de cada
-   ejecución. Consultar repetidamente la misma prueba puede sesgar futuras
-   decisiones sobre qué modelo elegir.
-3. **Evaluación.** Las curvas ROC y precisión-sensibilidad, matrices y métricas
-   comparan el modelo con las reglas de SOC Lite sobre los mismos eventos
-   de prueba. La diferencia de exactitud tiene un intervalo bootstrap
+2. **Entrenamiento.** Elige M1 (regresión logística), M2 (árbol de decisión) o
+   M3 (bosque aleatorio), semilla, ensayos y tiempo por búsqueda. El trabajador
+   separa días UTC en 70 % desarrollo, 15 % validación y 15 % prueba reservada.
+   Sobre desarrollo usa cinco pliegues externos temporales y tres internos
+   por búsqueda de Optuna, con ambas clases en cada pliegue. El umbral que
+   maximiza F1 se elige en validación. El modelo queda congelado: **entrenar
+   no abre la prueba final**. La interfaz explica cuándo faltan días o clases.
+3. **Evaluación.** Antes de la apertura final, curvas, matrices y métricas
+   corresponden a validación. La apertura explícita de tres ejecuciones
+   compatibles compara M1, M2, M3 y reglas sobre los mismos eventos reservados.
+   Se impide reutilizar esa prueba con una cohorte diferente. Consulta el
+   [protocolo y la parametrización](11-experimento-caso05.md).
+   La diferencia de exactitud tiene un intervalo bootstrap
    agrupado por día UTC y una prueba de permutación de signos por bloque.
    La inferencia estadística depende de la representatividad y de la
    dependencia entre bloques.

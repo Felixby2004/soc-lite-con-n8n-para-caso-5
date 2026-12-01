@@ -12,6 +12,7 @@ import type { PermissionCode } from '@/types/enums';
 export interface ProtectedRouteProps {
   /** Permiso o lista de permisos exigidos por la ruta. */
   permission?: PermissionCode | PermissionCode[];
+  role?: string;
   requireAll?: boolean;
   children?: ReactNode;
 }
@@ -22,8 +23,8 @@ export interface ProtectedRouteProps {
  * 2. Sin sesión redirige a `/login` conservando el destino en `location.state.from`.
  * 3. Con sesión pero sin permisos muestra la pantalla 403.
  */
-export function ProtectedRoute({ permission, requireAll = false, children }: ProtectedRouteProps): JSX.Element {
-  const { isAuthenticated, isBootstrapping, hasPermission, hasAnyPermission } = useAuth();
+export function ProtectedRoute({ permission, role, requireAll = false, children }: ProtectedRouteProps): JSX.Element {
+  const { isAuthenticated, isBootstrapping, hasPermission, hasAnyPermission, hasRole } = useAuth();
   const location = useLocation();
 
   if (isBootstrapping) return <Loading label="Validando sesión…" className="min-h-screen" />;
@@ -31,6 +32,8 @@ export function ProtectedRoute({ permission, requireAll = false, children }: Pro
   if (!isAuthenticated) {
     return <Navigate to="/login" replace state={{ from: `${location.pathname}${location.search}` }} />;
   }
+
+  if (role && !hasRole(role)) return <Forbidden />;
 
   if (permission) {
     const list = Array.isArray(permission) ? permission : [permission];

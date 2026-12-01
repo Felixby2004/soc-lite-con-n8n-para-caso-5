@@ -173,8 +173,12 @@ services:
       REDIS_URL: redis://redis:6379/0
       LANGCHAIN_SERVICE_URL: http://langchain:8001
       REPORTS_DIR: /app/storage/reports
+      SOC_LITE_JMETER_DIR: /opt/soc-lite/jmeter
     volumes:
       - reports_data:/app/storage/reports
+      - ./performance/http-ml-queries.jmx:/opt/soc-lite/jmeter/http-ml-queries.jmx:ro
+      - ./performance/jdbc-readonly-queries.jmx:/opt/soc-lite/jmeter/jdbc-readonly-queries.jmx:ro
+      - ./performance/results/evidence:/opt/soc-lite/jmeter/results/evidence:ro
     depends_on:
       postgres:
         condition: service_healthy

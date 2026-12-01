@@ -1,9 +1,10 @@
 import { useCallback, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowUpRight, FlaskConical, ShieldAlert, Upload } from 'lucide-react';
+import { Activity, ArrowUpRight, FlaskConical, Globe2, ShieldAlert, Upload, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { accessApi, type AccessEvent, type AccessPreview, type AccessReviewInput, type AccessSignal } from '@/api/access';
 import { ConfirmDialog, Modal } from '@/components/Modal';
+import { KpiCard } from '@/components/KpiCard';
 import { Pagination } from '@/components/Pagination';
 import { EmptyState, ErrorState, Loading } from '@/components/States';
 import { useToast } from '@/components/Toast';
@@ -216,15 +217,15 @@ export default function AccessMonitoring(): JSX.Element {
   }
 
   const metrics = [
-    ['Accesos registrados', summary.data?.events],
-    ['Cuentas por origen', summary.data?.accounts],
-    ['Anomalías detectadas', summary.data?.anomalies],
-    ['Indicadores IP vigentes', summary.data?.active_iocs],
+    ['Accesos registrados', summary.data?.events, Activity],
+    ['Cuentas por origen', summary.data?.accounts, Users],
+    ['Anomalías detectadas', summary.data?.anomalies, ShieldAlert],
+    ['Indicadores IP vigentes', summary.data?.active_iocs, Globe2],
   ] as const;
 
   return (
     <div className="space-y-5">
-      <header className="flex flex-wrap items-start justify-between gap-4">
+      <header className="soc-page-header">
         <div>
           <h1 className="flex items-center gap-2 text-xl font-semibold text-slate-100">
             <ShieldAlert className="text-cyan-400" size={22} /> Monitoreo de accesos
@@ -242,17 +243,13 @@ export default function AccessMonitoring(): JSX.Element {
       </header>
       {summary.isError ? <ErrorState message={getErrorMessage(summary.error)} onRetry={() => void summary.refetch()} /> : null}
       <section className="grid grid-cols-2 gap-3 xl:grid-cols-4" aria-label="Totales de todos los orígenes">
-        {metrics.map(([label, value]) => (
-          <article className="soc-panel p-4" key={label}>
-            <h2 className="text-xs text-slate-400">{label}</h2>
-            <p className="mt-2 font-mono text-2xl font-semibold text-slate-100">{value?.toLocaleString('es-PE') ?? '—'}</p>
-          </article>
+        {metrics.map(([label, value, Icon]) => (
+          <KpiCard key={label} label={label} value={value?.toLocaleString('es-PE') ?? '—'} icon={<Icon size={15} />} />
         ))}
       </section>
-      <nav className="flex flex-wrap gap-x-5 gap-y-2 border-b border-slate-800" aria-label="Monitoreo de accesos">
+      <nav className="soc-tabs" aria-label="Monitoreo de accesos">
         {([['events', 'Eventos y anomalías'], ['evaluation', 'Evaluación'], ['models', 'Modelos'], ['iocs', 'Indicadores IP']] as const).map(([value, label]) => (
-          <button type="button" key={value} aria-pressed={section === value} onClick={() => setSection(value)}
-            className={cx('border-b-2 px-1 pb-2 text-sm font-medium', section === value ? 'border-cyan-400 text-cyan-200' : 'border-transparent text-slate-400 hover:text-slate-200')}>
+          <button type="button" key={value} aria-pressed={section === value} onClick={() => setSection(value)} className="soc-tab">
             {label}
           </button>
         ))}
@@ -289,7 +286,7 @@ export default function AccessMonitoring(): JSX.Element {
           {events.isPending ? <Loading label="Cargando accesos…" /> : null}
           {events.isError ? <ErrorState message={getErrorMessage(events.error)} onRetry={() => void events.refetch()} /> : null}
           {events.data && (events.data.items.length ? (
-            <div className="overflow-x-auto">
+            <div className="soc-scroll-x">
               <table className="w-full text-left text-sm">
                 <thead className="border-y border-slate-800 bg-slate-950/40 text-xs text-slate-400">
                   <tr>{['Fecha', 'Cuenta y origen', 'IP', 'Resultado', 'Puntaje', 'Revisión', 'Detalle'].map((label) => <th scope="col" className="px-4 py-3" key={label}>{label}</th>)}</tr>

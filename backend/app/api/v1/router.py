@@ -11,6 +11,7 @@ from app.api.v1.routers import (
     datasets,
     health,
     incidents,
+    jmeter,
     reports,
     roles,
     triage,
@@ -32,5 +33,6 @@ api_router.include_router(audit.router)
 api_router.include_router(datasets.router)
 api_router.include_router(access.router)
 api_router.include_router(access_models.router)
+api_router.include_router(jmeter.router)
 
 __all__ = ["api_router"]

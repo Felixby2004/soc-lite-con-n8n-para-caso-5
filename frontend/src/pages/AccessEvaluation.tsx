@@ -96,7 +96,7 @@ export function AccessEvaluation({ demoEnabled }: { demoEnabled: boolean }): JSX
           {!data.events ? (
             <EmptyState title="Sin accesos en el período" description="Carga la demostración o importa eventos para empezar la evaluación." />
           ) : (
-            <div className="grid gap-4 xl:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
               <article className="soc-panel space-y-3 p-4">
                 <h3 className="font-semibold text-slate-100">Distribución de puntajes</h3>
                 <p className="text-xs text-slate-400">Cantidad de accesos por rango, incluidos los que esperan revisión.</p>
@@ -115,7 +115,7 @@ export function AccessEvaluation({ demoEnabled }: { demoEnabled: boolean }): JSX
                 <h3 className="font-semibold text-slate-100">Matriz de confusión</h3>
                 <p className="mt-1 text-xs text-slate-400">Compara la etiqueta de referencia con el resultado al umbral elegido.</p>
               </div>
-              <div className="overflow-x-auto">
+              <div className="soc-scroll-x">
                 <table className="w-full min-w-72 text-left text-sm text-slate-200">
                   <thead className="border-b border-slate-800 text-xs text-slate-400">
                     <tr><th className="p-2" scope="col">Referencia</th><th className="p-2" scope="col">Marcado</th><th className="p-2" scope="col">Sin marcar</th></tr>

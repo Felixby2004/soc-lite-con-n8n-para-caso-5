@@ -1,0 +1,161 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
+  <hashTree>
+    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="SOC-Lite · JDBC lecturas PostgreSQL" enabled="true">
+      <boolProp name="TestPlan.functional_mode">false</boolProp>
+      <boolProp name="TestPlan.serialize_threadgroups">false</boolProp>
+      <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="Variables" enabled="true">
+        <collectionProp name="Arguments.arguments" />
+      </elementProp>
+      <stringProp name="TestPlan.comments">Sólo entorno autorizado. Secretos desde entorno. Ejecutar un escenario por proceso. Pacing 1000 ms por sample; sin listeners GUI.</stringProp>
+    </TestPlan>
+    <hashTree>
+      <SetupThreadGroup guiclass="SetupThreadGroupGui" testclass="SetupThreadGroup" testname="Validación previa" enabled="true">
+        <stringProp name="ThreadGroup.on_sample_error">stoptest</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Bucle" enabled="true">
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+          <stringProp name="LoopController.loops">1</stringProp>
+        </elementProp>
+        <stringProp name="ThreadGroup.num_threads">1</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">1</stringProp>
+        <boolProp name="ThreadGroup.scheduler">false</boolProp>
+        <stringProp name="ThreadGroup.duration" />
+        <stringProp name="ThreadGroup.delay">0</stringProp>
+      </SetupThreadGroup>
+      <hashTree>
+        <BeanShellSampler guiclass="BeanShellSamplerGui" testclass="BeanShellSampler" testname="PRECHECK_JDBC" enabled="true">
+          <stringProp name="BeanShellSampler.parameters" />
+          <stringProp name="BeanShellSampler.filename" />
+          <stringProp name="BeanShellSampler.query">String[] names = {"SOC_PERF_DB_URL", "SOC_PERF_DB_USER", "SOC_PERF_DB_PASSWORD"};
+for (int i=0; i&lt;names.length; i++) { if (System.getenv(names[i]) == null || System.getenv(names[i]).length() == 0) throw new IllegalStateException("Falta "+names[i]); }
+Class.forName("org.postgresql.Driver");
+java.sql.Connection c = java.sql.DriverManager.getConnection(System.getenv("SOC_PERF_DB_URL"),System.getenv("SOC_PERF_DB_USER"),System.getenv("SOC_PERF_DB_PASSWORD"));
+try {
+ java.sql.ResultSet r = c.createStatement().executeQuery("SELECT current_user, current_setting('default_transaction_read_only'), current_setting('statement_timeout'), (SELECT count(*) FROM pg_class t JOIN pg_namespace n ON n.oid=t.relnamespace WHERE n.nspname='soclite' AND t.relkind IN ('r','p') AND (has_table_privilege(current_user,t.oid,'INSERT,UPDATE,DELETE,TRUNCATE') OR has_any_column_privilege(current_user,t.oid,'UPDATE')))");
+ r.next();
+ if (!r.getString(1).equals(System.getenv("SOC_PERF_DB_USER")) || !r.getString(2).equals("on") || r.getInt(4) != 0) throw new IllegalStateException("La sesión JDBC no cumple usuario/lectura/permisos esperados");
+ log.info("Verified JDBC role read_only=on and no business-table DML privileges; statement_timeout="+r.getString(3));
+} finally { c.close(); }
+</stringProp>
+          <boolProp name="BeanShellSampler.resetInterpreter">false</boolProp>
+        </BeanShellSampler>
+        <hashTree />
+      </hashTree>
+      <JDBCDataSource guiclass="TestBeanGUI" testclass="JDBCDataSource" testname="PostgreSQL rol de lectura" enabled="true">
+        <stringProp name="dataSource">pgReadOnly</stringProp>
+        <stringProp name="dbUrl">${__BeanShell(System.getenv("SOC_PERF_DB_URL"))}</stringProp>
+        <stringProp name="driver">org.postgresql.Driver</stringProp>
+        <stringProp name="username">${__BeanShell(System.getenv("SOC_PERF_DB_USER"))}</stringProp>
+        <stringProp name="password">${__BeanShell(System.getenv("SOC_PERF_DB_PASSWORD"))}</stringProp>
+        <stringProp name="poolMax">0</stringProp>
+        <stringProp name="timeout">3000</stringProp>
+        <stringProp name="trimInterval">60000</stringProp>
+        <stringProp name="connectionAge">5000</stringProp>
+        <stringProp name="checkQuery">SELECT 1</stringProp>
+        <stringProp name="transactionIsolation">TRANSACTION_READ_COMMITTED</stringProp>
+        <stringProp name="initQuery">SET default_transaction_read_only = on</stringProp>
+        <stringProp name="connectionProperties">ApplicationName=soclite-jmeter-ro</stringProp>
+        <boolProp name="autocommit">true</boolProp>
+        <boolProp name="keepAlive">true</boolProp>
+        <boolProp name="preinit">false</boolProp>
+      </JDBCDataSource>
+      <hashTree />
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="${__P(scenario,baseline)}" enabled="true">
+        <stringProp name="ThreadGroup.on_sample_error">stopthread</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Bucle" enabled="true">
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+          <stringProp name="LoopController.loops">-1</stringProp>
+        </elementProp>
+        <stringProp name="ThreadGroup.num_threads">${__P(threads,1)}</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">${__P(rampup,5)}</stringProp>
+        <boolProp name="ThreadGroup.scheduler">true</boolProp>
+        <stringProp name="ThreadGroup.duration">${__P(duration,30)}</stringProp>
+        <stringProp name="ThreadGroup.delay">0</stringProp>
+      </ThreadGroup>
+      <hashTree>
+        <ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="Pausa de 1000 ms por consulta" enabled="true">
+          <stringProp name="ConstantTimer.delay">${__P(think_ms,1000)}</stringProp>
+        </ConstantTimer>
+        <hashTree />
+        <JDBCSampler guiclass="TestBeanGUI" testclass="JDBCSampler" testname="JDBC_ML_runs" enabled="true">
+          <stringProp name="dataSource">pgReadOnly</stringProp>
+          <stringProp name="query">SELECT id, created_at, status, configuration-&gt;&gt;'scope' AS scope, configuration-&gt;&gt;'algorithm' AS algorithm FROM soclite.access_model_runs ORDER BY id DESC LIMIT 40</stringProp>
+          <stringProp name="queryArguments" />
+          <stringProp name="queryArgumentsTypes" />
+          <stringProp name="queryType">Prepared Select Statement</stringProp>
+          <stringProp name="queryTimeout">5</stringProp>
+          <stringProp name="resultSetHandler">Store as String</stringProp>
+          <stringProp name="resultVariable">jdbcRows</stringProp>
+          <stringProp name="variableNames" />
+        </JDBCSampler>
+        <hashTree>
+          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Código 200 (sin redirecciones)" enabled="true">
+            <collectionProp name="Asserion.test_strings">
+              <stringProp name="49586">200</stringProp>
+            </collectionProp>
+            <stringProp name="Assertion.custom_message">Código distinto de 200</stringProp>
+            <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+            <boolProp name="Assertion.assume_success">false</boolProp>
+            <intProp name="Assertion.test_type">8</intProp>
+          </ResponseAssertion>
+          <hashTree />
+          <BeanShellAssertion guiclass="BeanShellAssertionGui" testclass="BeanShellAssertion" testname="Resultado de lectura válido (vacío admitido)" enabled="true">
+            <stringProp name="BeanShellAssertion.parameters" />
+            <stringProp name="BeanShellAssertion.filename" />
+            <stringProp name="BeanShellAssertion.query">Object rows = vars.getObject("jdbcRows");
+if (!prev.isSuccessful() || !(rows instanceof java.util.List)) {
+ Failure = true; FailureMessage = "Consulta fallida o ResultSet ausente";
+} else if (((java.util.List) rows).size() &gt; (prev.getSampleLabel().equals("JDBC_ML_runs") ? 40 : 100)) {
+ Failure = true; FailureMessage = "Se excedió LIMIT esperado";
+}</stringProp>
+            <boolProp name="BeanShellAssertion.resetInterpreter">false</boolProp>
+          </BeanShellAssertion>
+          <hashTree />
+          <DurationAssertion guiclass="DurationAssertionGui" testclass="DurationAssertion" testname="Límite provisional 5000 ms" enabled="true">
+            <stringProp name="DurationAssertion.duration">${__P(max_elapsed_ms,5000)}</stringProp>
+          </DurationAssertion>
+          <hashTree />
+        </hashTree>
+        <JDBCSampler guiclass="TestBeanGUI" testclass="JDBCSampler" testname="JDBC_access_period" enabled="true">
+          <stringProp name="dataSource">pgReadOnly</stringProp>
+          <stringProp name="query">SELECT id, occurred_at, source, outcome, network, score FROM soclite.access_logs WHERE occurred_at &gt;= CAST(? AS timestamptz) AND occurred_at &lt; CAST(? AS timestamptz) ORDER BY occurred_at DESC, id DESC LIMIT 100</stringProp>
+          <stringProp name="queryArguments">${__P(period_start,2026-01-01T00:00:00Z)},${__P(period_end,2027-01-01T00:00:00Z)}</stringProp>
+          <stringProp name="queryArgumentsTypes">VARCHAR,VARCHAR</stringProp>
+          <stringProp name="queryType">Prepared Select Statement</stringProp>
+          <stringProp name="queryTimeout">5</stringProp>
+          <stringProp name="resultSetHandler">Store as String</stringProp>
+          <stringProp name="resultVariable">jdbcRows</stringProp>
+          <stringProp name="variableNames" />
+        </JDBCSampler>
+        <hashTree>
+          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Código 200 (sin redirecciones)" enabled="true">
+            <collectionProp name="Asserion.test_strings">
+              <stringProp name="49586">200</stringProp>
+            </collectionProp>
+            <stringProp name="Assertion.custom_message">Código distinto de 200</stringProp>
+            <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+            <boolProp name="Assertion.assume_success">false</boolProp>
+            <intProp name="Assertion.test_type">8</intProp>
+          </ResponseAssertion>
+          <hashTree />
+          <BeanShellAssertion guiclass="BeanShellAssertionGui" testclass="BeanShellAssertion" testname="Resultado de lectura válido (vacío admitido)" enabled="true">
+            <stringProp name="BeanShellAssertion.parameters" />
+            <stringProp name="BeanShellAssertion.filename" />
+            <stringProp name="BeanShellAssertion.query">Object rows = vars.getObject("jdbcRows");
+if (!prev.isSuccessful() || !(rows instanceof java.util.List)) {
+ Failure = true; FailureMessage = "Consulta fallida o ResultSet ausente";
+} else if (((java.util.List) rows).size() &gt; (prev.getSampleLabel().equals("JDBC_ML_runs") ? 40 : 100)) {
+ Failure = true; FailureMessage = "Se excedió LIMIT esperado";
+}</stringProp>
+            <boolProp name="BeanShellAssertion.resetInterpreter">false</boolProp>
+          </BeanShellAssertion>
+          <hashTree />
+          <DurationAssertion guiclass="DurationAssertionGui" testclass="DurationAssertion" testname="Límite provisional 5000 ms" enabled="true">
+            <stringProp name="DurationAssertion.duration">${__P(max_elapsed_ms,5000)}</stringProp>
+          </DurationAssertion>
+          <hashTree />
+        </hashTree>
+      </hashTree>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

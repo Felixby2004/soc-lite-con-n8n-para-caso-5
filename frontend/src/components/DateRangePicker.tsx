@@ -84,7 +84,7 @@ export function DateRangePicker({
 
       {open ? (
         <div
-          className="absolute right-0 z-30 mt-2 w-72 animate-fade-in rounded-xl border border-slate-800 bg-slate-900 p-3 shadow-panel"
+          className="soc-panel absolute right-0 z-30 mt-2 w-80 max-w-[calc(100vw-3rem)] animate-fade-in p-3"
           role="dialog"
           aria-label="Seleccionar rango de fechas"
         >
@@ -94,13 +94,9 @@ export function DateRangePicker({
                 <button
                   key={days}
                   type="button"
+                  aria-pressed={activePreset === days}
                   onClick={() => applyPreset(days)}
-                  className={cx(
-                    'rounded-md border px-2 py-1 text-xs transition-colors',
-                    activePreset === days
-                      ? 'border-cyan-600 bg-cyan-950/60 text-cyan-200'
-                      : 'border-slate-700 text-slate-300 hover:border-slate-600 hover:bg-slate-800',
-                  )}
+                  className="soc-tab px-2 py-1 text-xs"
                 >
                   {days === 1 ? '24 h' : `${days} días`}
                 </button>

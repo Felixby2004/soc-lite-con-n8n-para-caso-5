@@ -1,0 +1,16 @@
+{
+  "meaning": "Instantaneous host guard snapshots immediately before each stage, transcribed from executor stdout; NOT continuous telemetry, peak resource usage or isolation proof",
+  "memory_unit": "MiB (legacy key name free_mb; converted from Windows FreePhysicalMemory KiB / 1024)",
+  "guard_free_memory_mb_minimum": 750,
+  "guard_cpu_pct_maximum_at_checkpoint": 80,
+  "checks": [
+    {"target":"Http","stage":"Warmup","free_mb":2028,"cpu_pct":20,"utc":"2026-11-18T18:37:41.6116970Z"},
+    {"target":"Http","stage":"Baseline","free_mb":2034,"cpu_pct":36,"utc":"2026-11-18T18:38:07.2403924Z"},
+    {"target":"Http","stage":"Step1","free_mb":2340,"cpu_pct":39,"utc":"2026-11-18T18:38:42.0005033Z"},
+    {"target":"Http","stage":"Step2","free_mb":2345,"cpu_pct":22,"utc":"2026-11-18T18:39:32.6101435Z"},
+    {"target":"Jdbc","stage":"Warmup","free_mb":2858,"cpu_pct":46,"utc":"2026-11-18T18:40:57.9682585Z"},
+    {"target":"Jdbc","stage":"Baseline","free_mb":3047,"cpu_pct":40,"utc":"2026-11-18T18:41:23.5359721Z"},
+    {"target":"Jdbc","stage":"Step1","free_mb":2238,"cpu_pct":32,"utc":"2026-11-18T18:41:59.4601266Z"},
+    {"target":"Jdbc","stage":"Step2","free_mb":2821,"cpu_pct":43,"utc":"2026-11-18T18:42:50.5984938Z"}
+  ]
+}

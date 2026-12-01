@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { useAuth, usePermission } from '@/context/AuthContext';
 import { ConfirmDialog } from './Modal';
+import { ThemeSelector } from './ThemeSelector';
 import { cx, formatDateTime } from '@/utils/format';
 
 /* ------------------------------------------------------------------ */
@@ -38,7 +39,8 @@ interface NavItem {
   label: string;
   icon: ReactNode;
   /** Permiso mínimo para ver la entrada del menú. */
-  permission: string;
+  permission?: string;
+  role?: string;
   end?: boolean;
 }
 
@@ -66,6 +68,7 @@ const NAV_SECTIONS: Array<{ title: string; items: NavItem[] }> = [
     items: [
       { to: '/users', label: 'Usuarios', icon: <Users size={17} />, permission: 'users:read' },
       { to: '/roles', label: 'Roles y permisos', icon: <UserCog size={17} />, permission: 'roles:read' },
+      { to: '/rendimiento-jmeter', label: 'Rendimiento JMeter', icon: <Gauge size={17} />, role: 'admin' },
     ],
   },
 ];
@@ -82,6 +85,7 @@ const BREADCRUMBS: Record<string, string> = {
   audit: 'Bitácora de auditoría',
   users: 'Usuarios',
   roles: 'Roles y permisos',
+  'rendimiento-jmeter': 'Rendimiento JMeter',
   profile: 'Mi perfil',
 };
 
@@ -110,23 +114,25 @@ function useBreadcrumb(): Array<{ label: string; to?: string }> {
 function SidebarContent({
   collapsed,
   permissions,
+  roles,
   onNavigate,
 }: {
   collapsed: boolean;
   permissions: string[] | undefined;
+  roles: string[];
   onNavigate?: () => void;
 }): JSX.Element {
   return (
     <nav className="flex h-full flex-col gap-6 overflow-y-auto px-3 py-4" aria-label="Navegación principal">
-      <Link to="/" className="flex items-center gap-2.5 px-2" onClick={onNavigate}>
-        <span className="rounded-lg border border-cyan-800/70 bg-cyan-950/50 p-1.5 text-cyan-400">
+      <Link to="/" className="flex items-center gap-2.5 border-b border-slate-800 px-2 pb-4" onClick={onNavigate}>
+        <span className="soc-brand-symbol">
           <ShieldHalf size={20} aria-hidden="true" />
         </span>
         {!collapsed ? (
           <span className="min-w-0">
             <span className="block truncate text-sm font-semibold tracking-wide text-slate-100">SOC-Lite</span>
-            <span className="block truncate text-[10px] uppercase tracking-widest text-slate-500">
-              Security Operations
+            <span className="block truncate text-[11px] text-slate-500">
+              Operaciones de seguridad
             </span>
           </span>
         ) : null}
@@ -134,7 +140,9 @@ function SidebarContent({
 
       {NAV_SECTIONS.map((section) => {
         const visible = section.items.filter(
-          (item) => !permissions || permissions.includes('*') || permissions.includes(item.permission),
+          (item) =>
+            (!item.role || roles.includes(item.role)) &&
+            (!item.permission || !permissions || permissions.includes('*') || permissions.includes(item.permission)),
         );
         if (visible.length === 0) return null;
         return (
@@ -152,15 +160,7 @@ function SidebarContent({
                     end={item.end}
                     onClick={onNavigate}
                     title={collapsed ? item.label : undefined}
-                    className={({ isActive }) =>
-                      cx(
-                        'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors',
-                        isActive
-                          ? 'bg-cyan-950/60 text-cyan-200 shadow-[inset_2px_0_0_0_#22d3ee]'
-                          : 'text-slate-400 hover:bg-slate-800/70 hover:text-slate-200',
-                        collapsed && 'justify-center',
-                      )
-                    }
+                    className={cx('soc-nav-link', collapsed && 'justify-center px-0')}
                   >
                     <span aria-hidden="true">{item.icon}</span>
                     {!collapsed ? <span className="truncate">{item.label}</span> : null}
@@ -209,7 +209,7 @@ export function deriveLayoutContext(permissions: string[] | undefined): LayoutCo
 
 /** Marco principal de la aplicación autenticada. */
 export function Layout(): JSX.Element {
-  const { user, permissions, logout } = useAuth();
+  const { user, permissions, roles, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const crumbs = useBreadcrumb();
@@ -245,7 +245,7 @@ export function Layout(): JSX.Element {
     <div className="flex min-h-screen bg-slate-950">
       <a
         href="#contenido-principal"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-cyan-500 focus:px-3 focus:py-2 focus:text-slate-950"
+        className="soc-btn-primary sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50"
       >
         Saltar al contenido principal
       </a>
@@ -253,11 +253,11 @@ export function Layout(): JSX.Element {
       {/* Sidebar fijo (escritorio) */}
       <aside
         className={cx(
-          'sticky top-0 hidden h-screen shrink-0 border-r border-slate-800 bg-slate-900/70 backdrop-blur transition-[width] duration-200 lg:block',
+          'soc-sidebar sticky top-0 hidden h-screen shrink-0 border-r border-slate-800 transition-[width] duration-200 lg:block',
           collapsed ? 'w-[68px]' : 'w-64',
         )}
       >
-        <SidebarContent collapsed={collapsed} permissions={permissions} />
+        <SidebarContent collapsed={collapsed} permissions={permissions} roles={roles} />
         <button
           type="button"
           onClick={() => setCollapsed((current) => !current)}
@@ -271,36 +271,36 @@ export function Layout(): JSX.Element {
       {/* Sidebar móvil */}
       {mobileOpen ? (
         <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-slate-950/80" onClick={() => setMobileOpen(false)} aria-hidden="true" />
-          <div className="relative h-full w-64 animate-fade-in border-r border-slate-800 bg-slate-900">
+          <div className="absolute inset-0 bg-[var(--modal-overlay)]" onClick={() => setMobileOpen(false)} aria-hidden="true" />
+          <div className="soc-sidebar relative h-full w-64 animate-fade-in border-r border-slate-800">
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
-              className="absolute right-2 top-3 rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-200"
+              className="soc-icon-btn absolute right-2 top-3"
               aria-label="Cerrar menú"
             >
               <X size={18} />
             </button>
-            <SidebarContent collapsed={false} permissions={permissions} onNavigate={() => setMobileOpen(false)} />
+            <SidebarContent collapsed={false} permissions={permissions} roles={roles} onNavigate={() => setMobileOpen(false)} />
           </div>
         </div>
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Topbar */}
-        <header className="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/90 backdrop-blur">
-          <div className="flex items-center gap-3 px-4 py-3">
+        <header className="soc-topbar sticky top-0 z-30 border-b border-slate-800">
+          <div className="mx-auto flex max-w-[100rem] items-center justify-between gap-2 px-4 py-2.5 sm:gap-3 sm:px-6">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-200 lg:hidden"
+              className="soc-icon-btn lg:hidden"
               aria-label="Abrir menú de navegación"
             >
               <Menu size={18} />
             </button>
 
             {/* Breadcrumb */}
-            <nav aria-label="Ruta de navegación" className="min-w-0 flex-1">
+            <nav aria-label="Ruta de navegación" className="hidden min-w-0 flex-1 sm:block">
               <ol className="flex flex-wrap items-center gap-1 text-xs text-slate-500">
                 {crumbs.map((crumb, index) => (
                   <li key={`${crumb.label}-${index}`} className="flex items-center gap-1">
@@ -319,6 +319,8 @@ export function Layout(): JSX.Element {
               </ol>
             </nav>
 
+            <ThemeSelector />
+
             {/* Estado del sistema + perfil */}
             <div className="flex items-center gap-3">
 
@@ -330,7 +332,7 @@ export function Layout(): JSX.Element {
               </div>
 
               <span
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-700 bg-slate-800 text-xs font-semibold uppercase text-cyan-300"
+                className="hidden h-9 w-9 items-center justify-center rounded-full border border-slate-700 bg-slate-800 text-xs font-semibold uppercase text-cyan-300 sm:flex"
                 aria-hidden="true"
               >
                 {(user?.username ?? '?').slice(0, 2)}
@@ -339,7 +341,7 @@ export function Layout(): JSX.Element {
               {canWriteAlerts || canRunTriage ? (
                 <Link
                   to="/alerts?status=pending"
-                  className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-200"
+                  className="soc-icon-btn hidden sm:inline-flex"
                   aria-label="Ver alertas pendientes"
                   title="Alertas pendientes"
                 >
@@ -350,7 +352,7 @@ export function Layout(): JSX.Element {
               <button
                 type="button"
                 onClick={() => setConfirmLogout(true)}
-                className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-red-950/50 hover:text-red-300"
+                className="soc-icon-btn"
                 aria-label="Cerrar sesión"
                 title="Cerrar sesión"
               >
@@ -361,7 +363,7 @@ export function Layout(): JSX.Element {
         </header>
 
         {/* Contenido */}
-        <main id="contenido-principal" className="min-w-0 flex-1 px-4 py-5 sm:px-6">
+        <main id="contenido-principal" className="w-full min-w-0 max-w-[100rem] flex-1 self-center px-4 py-5 sm:px-6">
           <Outlet context={outletContext} />
         </main>
 

@@ -4,6 +4,9 @@ services:
   postgres:
     environment:
       TZ: America/Lima
+    # Acceso JDBC de JMeter solamente desde este equipo.
+    ports:
+      - '127.0.0.1:55432:5432'
     volumes: !override
       - postgres_demo_data:/var/lib/postgresql/data
       - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro

@@ -159,7 +159,7 @@ export function DataTable<T>({
   if (loading && data.length === 0) return <SkeletonTable rows={8} cols={Math.min(columns.length, 6)} />;
 
   return (
-    <div className={cx('flex flex-col', className)}>
+    <div className={cx('flex min-w-0 flex-col', className)}>
       <div className="soc-scroll-x" style={maxHeight ? { maxHeight, overflowY: 'auto' } : undefined}>
         <table className="soc-table min-w-full">
           {caption ? <caption className="sr-only">{caption}</caption> : null}

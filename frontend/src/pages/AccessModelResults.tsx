@@ -1,203 +1,47 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { accessModelsApi, type ModelMetrics, type ModelResult, type Partitions, type RunDetail } from '@/api/accessModels';
+import { accessModelsApi, type ModelResult, type Partitions, type RunDetail } from '@/api/accessModels';
 import { ExportMenu } from '@/components/ExportMenu';
 import { usePermission } from '@/context/AuthContext';
 import { getErrorMessage } from '@/utils/errors';
+import { formatDateTime } from '@/utils/format';
+import { ConfusionMatrix, EvidenceMetrics, PrecisionRecallChart } from './ModelEvidence';
 
-const percent = new Intl.NumberFormat('es-PE', { style: 'percent', maximumFractionDigits: 1 });
+import { formatPercent } from '@/utils/modelEvidence';
+export { formatPercent } from '@/utils/modelEvidence';
 const number = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 3 });
-const partitions = { development: 'Desarrollo', validation: 'Validación', test: 'Prueba' };
+const partitions = { development: 'Desarrollo · 70 %', validation: 'Validación · 15 %', test: 'Prueba reservada · 15 %' };
 const severity = { medium: 'Media', high: 'Alta', critical: 'Crítica' };
-export const algorithmLabel = { logistic: 'Regresión logística', tree: 'Árbol de decisión' };
-export const scopeLabel = { demo: 'Simulada', operation: 'Operativa' };
-
-export function formatPercent(value: number | null): string {
-  return value === null ? 'Sin base' : percent.format(value);
-}
+export const algorithmLabel = { logistic: 'M1 · Regresión logística', tree: 'M2 · Árbol de decisión', forest: 'M3 · Bosque aleatorio' };
+export const scopeLabel = { demo: 'Demostración sintética', operation: 'Operación revisada' };
 
 export function PartitionTable({ data }: { data: Partitions }): JSX.Element {
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[430px] text-left text-sm text-slate-200">
-        <thead className="border-b border-slate-800 text-xs text-slate-400">
-          <tr>{['Partición', 'Eventos', 'Esperados', 'Anómalos', 'Días UTC'].map((label) => <th scope="col" className="p-2" key={label}>{label}</th>)}</tr>
-        </thead>
-        <tbody className="divide-y divide-slate-800">
-          {(Object.keys(partitions) as Array<keyof Partitions>).map((key) => (
-            <tr key={key}>
-              <th scope="row" className="p-2 font-medium">{partitions[key]}</th>
-              <td className="p-2">{data[key].events}</td><td className="p-2">{data[key].expected}</td>
-              <td className="p-2">{data[key].anomalous}</td><td className="p-2">{data[key].days}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function Curve({ result, type }: { result: ModelResult; type: 'roc' | 'pr' }): JSX.Element {
-  const xLabel = type === 'roc' ? 'Tasa de falsos positivos' : 'Sensibilidad';
-  const yLabel = type === 'roc' ? 'Sensibilidad' : 'Precisión';
-  return (
-    <article className="soc-panel min-w-0 space-y-2 p-4">
-      <h4 className="font-semibold text-slate-100">{type === 'roc' ? 'Curva ROC' : 'Curva precisión sensibilidad'}</h4>
-      <p className="text-xs text-slate-400">{xLabel} en el eje horizontal · {yLabel} en el eje vertical</p>
-      <div className="h-56" aria-hidden="true">
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart margin={{ top: 10, right: 12, bottom: 5, left: -22 }}>
-            <CartesianGrid stroke="#243044" strokeDasharray="3 3" />
-            <XAxis type="number" dataKey="x" domain={[0, 1]} tick={{ fill: '#94a3b8', fontSize: 10 }} />
-            <YAxis type="number" dataKey="y" domain={[0, 1]} tick={{ fill: '#94a3b8', fontSize: 10 }} />
-            <Tooltip contentStyle={{ background: '#0f172a', borderColor: '#334155' }} formatter={(value: number) => formatPercent(value)} />
-            <Legend wrapperStyle={{ fontSize: 12 }} />
-            <Line data={result.model[type]} dataKey="y" name="Modelo" stroke="#22d3ee" strokeWidth={2} dot={false} isAnimationActive={false} />
-            <Line data={result.heuristic[type]} dataKey="y" name="Heurística" stroke="#fbbf24" strokeWidth={2} dot={false} isAnimationActive={false} />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
-    </article>
-  );
-}
-
-function CompareMetrics({ result }: { result: ModelResult }): JSX.Element {
-  const labels = [
-    ['ROC AUC', 'roc_auc'], ['Precisión promedio', 'average_precision'], ['Precisión al umbral', 'precision'],
-    ['Sensibilidad', 'recall'], ['Especificidad', 'specificity'], ['F1', 'f1'], ['Exactitud', 'accuracy'],
-  ] as const;
-  const confusion = (method: ModelMetrics): string =>
-    `${method.confusion.true_positive} / ${method.confusion.false_positive} / ${method.confusion.false_negative} / ${method.confusion.true_negative}`;
-  return (
-    <article className="soc-panel min-w-0 space-y-3 p-4">
-      <h4 className="font-semibold text-slate-100">Métricas en prueba</h4>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-72 text-left text-sm text-slate-200">
-          <thead className="border-b border-slate-800 text-xs text-slate-400">
-            <tr><th scope="col" className="p-2">Medida</th><th scope="col" className="p-2">Modelo</th><th scope="col" className="p-2">Heurística</th></tr>
-          </thead>
-          <tbody className="divide-y divide-slate-800">
-            {labels.map(([label, key]) => <tr key={key}>
-              <th scope="row" className="p-2 font-medium">{label}</th>
-              <td className="p-2">{formatPercent(result.model[key])}</td><td className="p-2">{formatPercent(result.heuristic[key])}</td>
-            </tr>)}
-            <tr><th scope="row" className="p-2 font-medium">VP / FP / FN / VN</th><td className="p-2">{confusion(result.model)}</td><td className="p-2">{confusion(result.heuristic)}</td></tr>
-            <tr><th scope="row" className="p-2 font-medium">Umbral</th><td className="p-2">{formatPercent(result.model.threshold)}</td><td className="p-2">50/100</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </article>
-  );
+  return <div className="soc-scroll-x"><table className="soc-table min-w-[620px]"><caption className="sr-only">Particiones cronológicas por días UTC; su composición no revela predicciones de prueba.</caption><thead><tr>{['Partición', 'Eventos', 'Esperados', 'Anómalos', 'Días UTC', 'Período'].map((label) => <th scope="col" className="soc-th" key={label}>{label}</th>)}</tr></thead><tbody>{(Object.keys(partitions) as Array<keyof Partitions>).map((key) => <tr key={key}><th scope="row" className="soc-td font-medium">{partitions[key]}</th><td className="soc-td">{data[key].events}</td><td className="soc-td">{data[key].expected}</td><td className="soc-td">{data[key].anomalous}</td><td className="soc-td">{data[key].days}</td><td className="soc-td whitespace-nowrap text-xs">{data[key].from_at ? formatDateTime(data[key].from_at!) : 'Sin fecha'} → {data[key].to_at ? formatDateTime(data[key].to_at!) : 'Sin fecha'}</td></tr>)}</tbody></table></div>;
 }
 
 function PredictAccess({ id }: { id: number }): JSX.Element {
   const [json, setJson] = useState('');
-  const prediction = useMutation({
-    mutationFn: async (text: string) => {
-      let payload: unknown;
-      try { payload = JSON.parse(text); } catch { throw new Error('El contenido debe ser JSON válido.'); }
-      return accessModelsApi.predict(id, payload);
-    },
-  });
-  function example(): void {
-    setJson(JSON.stringify({
-      source: 'vpn-corporativa',
-      events: [{ event_id: 'prueba-001', account: 'cuenta-prueba', occurred_at: new Date().toISOString(), outcome: 'failure', network: 'vpn' }],
-    }, null, 2));
-    prediction.reset();
-  }
-  function submit(event: FormEvent<HTMLFormElement>): void {
-    event.preventDefault();
-    prediction.mutate(json);
-  }
+  const prediction = useMutation({ mutationFn: async (text: string) => { let payload: unknown; try { payload = JSON.parse(text); } catch { throw new Error('El contenido debe ser JSON válido.'); } return accessModelsApi.predict(id, payload); } });
+  function example(): void { setJson(JSON.stringify({ source: 'vpn-corporativa', events: [{ event_id: 'prueba-001', account: 'cuenta-prueba', occurred_at: new Date().toISOString(), outcome: 'failure', network: 'vpn' }] }, null, 2)); prediction.reset(); }
+  function submit(event: FormEvent<HTMLFormElement>): void { event.preventDefault(); prediction.mutate(json); }
   const data = prediction.data;
-  return (
-    <article className="soc-panel space-y-3 p-4">
-      <h4 className="font-semibold text-slate-100">Inferencia individual</h4>
-      <p className="text-sm text-slate-400">Evalúa un evento con esta ejecución. El acceso se procesa en modo de simulación.</p>
-      <form className="space-y-2" onSubmit={submit}>
-        <label className="block text-xs text-slate-300">JSON de un acceso
-          <textarea className="soc-input mt-1 min-h-28 font-mono text-xs" value={json} required maxLength={12_000}
-            onChange={(event) => { setJson(event.target.value); prediction.reset(); }} />
-        </label>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" className="soc-btn-secondary" onClick={example} disabled={prediction.isPending}>Usar ejemplo</button>
-          <button type="submit" className="soc-btn-primary" disabled={!json.trim() || prediction.isPending}>{prediction.isPending ? 'Evaluando…' : 'Evaluar con modelo'}</button>
-        </div>
-      </form>
-      {prediction.isError ? <p className="text-sm text-red-300" role="alert">{getErrorMessage(prediction.error)}</p> : null}
-      {data ? (
-        <section className="space-y-3 rounded-lg border border-slate-800 p-3" aria-live="polite">
-          <p className="font-semibold text-cyan-200">
-            Puntaje del modelo {formatPercent(data.probability)} · {data.severity ? `Severidad orientativa ${severity[data.severity]}` : 'Por debajo del umbral'}
-          </p>
-          <p className="text-sm text-slate-400">Umbral {formatPercent(data.threshold)} · Puntaje heurístico {data.heuristic.score}/100 · {data.heuristic.baseline_size} accesos en el historial.</p>
-          <p className="text-xs text-slate-400">Cada aporte compara el puntaje con el que se obtiene al sustituir ese atributo por su mediana de desarrollo. Los efectos son locales y pueden interactuar.</p>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-80 text-left text-sm text-slate-300">
-              <thead className="border-b border-slate-800 text-xs text-slate-400">
-                <tr><th scope="col" className="p-2">Atributo</th><th scope="col" className="p-2">Valor</th><th scope="col" className="p-2">Referencia</th><th scope="col" className="p-2">Diferencia (pp)</th></tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800">{data.contributions.map((item) => (
-                <tr key={item.code}>
-                  <th scope="row" className="p-2 font-medium">{item.label}</th><td className="p-2">{number.format(item.value)}</td>
-                  <td className="p-2">{number.format(item.reference)}</td><td className="p-2 font-mono text-cyan-200">{item.delta > 0 ? '+' : ''}{number.format(item.delta * 100)}</td>
-                </tr>
-              ))}</tbody>
-            </table>
-          </div>
-        </section>
-      ) : null}
-    </article>
-  );
+  return <article className="soc-panel space-y-3 p-4"><h4>Inferencia individual · modelo #{id}</h4><p className="text-sm text-slate-400">Evalúa un evento con el artefacto guardado. Es una simulación; no abre ni modifica la prueba final y no sustituye el triaje.</p><form className="space-y-2" onSubmit={submit}><label className="block text-xs text-slate-300">JSON de un acceso<textarea className="soc-input mt-1 min-h-28 font-mono text-xs" value={json} required maxLength={12000} onChange={(event) => { setJson(event.target.value); prediction.reset(); }} /></label><div className="flex flex-wrap gap-2"><button type="button" className="soc-btn-secondary" onClick={example} disabled={prediction.isPending}>Usar ejemplo</button><button type="submit" className="soc-btn-primary" disabled={!json.trim() || prediction.isPending}>{prediction.isPending ? 'Evaluando…' : 'Evaluar con modelo'}</button></div></form>{prediction.isError ? <p className="text-sm text-red-300" role="alert">{getErrorMessage(prediction.error)}</p> : null}{data ? <section className="space-y-3 rounded-lg border border-slate-800 p-3" aria-live="polite"><p className="font-semibold text-cyan-200">Puntaje del modelo {formatPercent(data.probability)} · {data.severity ? `Severidad orientativa ${severity[data.severity]}` : 'Por debajo del umbral'}</p><p className="text-sm text-slate-400">Umbral {formatPercent(data.threshold)} · Puntaje heurístico {data.heuristic.score}/100 · {data.heuristic.baseline_size} accesos en el historial.</p><p className="text-xs text-slate-400">Cada aporte compara el puntaje con el obtenido al sustituir ese atributo por su mediana de desarrollo. Son efectos locales y pueden interactuar.</p><div className="soc-scroll-x"><table className="soc-table min-w-80"><thead><tr>{['Atributo', 'Valor', 'Referencia', 'Diferencia (pp)'].map((label) => <th scope="col" className="soc-th" key={label}>{label}</th>)}</tr></thead><tbody>{data.contributions.map((item) => <tr key={item.code}><th scope="row" className="soc-td font-medium">{item.label}</th><td className="soc-td">{number.format(item.value)}</td><td className="soc-td">{number.format(item.reference)}</td><td className="soc-td font-mono text-cyan-200">{item.delta > 0 ? '+' : ''}{number.format(item.delta * 100)}</td></tr>)}</tbody></table></div></section> : null}</article>;
 }
 
 export function AccessModelResults({ run }: { run: RunDetail & { result: ModelResult } }): JSX.Element {
   const canExport = usePermission('reports:export');
   const canPredict = usePermission('access:write');
   const result = run.result;
-  const paired = result.paired;
-  return (
-    <section className="space-y-4" aria-label="Resultados del modelo">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h3 className="font-semibold text-slate-100">Resultados de la ejecución {run.id}</h3>
-          <p className="text-sm text-slate-400">{algorithmLabel[run.configuration.algorithm]} · Fuente {scopeLabel[run.configuration.scope].toLowerCase()} · {result.partitions.test.events} eventos de prueba</p>
-        </div>
-        {canExport ? (
-          <ExportMenu contextLabel="Evaluación del modelo" options={(['pdf', 'docx', 'xlsx'] as const).map((format) => ({
-            format, onExport: () => accessModelsApi.export(run.id, format),
-          }))} />
-        ) : null}
-      </header>
-      <div className="grid gap-4 xl:grid-cols-2">
-        <CompareMetrics result={result} />
-        <article className="soc-panel space-y-3 p-4">
-          <h4 className="font-semibold text-slate-100">Comparación pareada en prueba</h4>
-          <dl className="grid grid-cols-2 gap-3 text-sm text-slate-300">
-            <div><dt className="text-xs text-slate-400">Diferencia de exactitud</dt><dd>{number.format(paired.difference * 100)} pp</dd></div>
-            <div><dt className="text-xs text-slate-400">Intervalo bootstrap 95 %</dt><dd>{paired.interval ? paired.interval.map((value) => `${number.format(value * 100)} pp`).join(' a ') : 'Sin base'}</dd></div>
-            <div><dt className="text-xs text-slate-400">p por permutación de signos</dt><dd>{paired.p_value === null ? 'Sin base' : paired.p_value.toFixed(4)}</dd></div>
-            <div><dt className="text-xs text-slate-400">Bloques</dt><dd>{paired.days} días UTC</dd></div>
-          </dl>
-          <p className="text-xs text-slate-400">La comparación usa los mismos accesos para ambos métodos y agrupa por día. Su interpretación depende de la representatividad y de la dependencia entre días.</p>
-        </article>
-        <Curve type="roc" result={result} />
-        <Curve type="pr" result={result} />
-      </div>
-      <details className="soc-panel p-4 text-sm text-slate-300">
-        <summary className="cursor-pointer font-semibold text-slate-100">Particiones y validación cruzada externa</summary>
-        <div className="mt-3 space-y-3">
-          <PartitionTable data={result.partitions} />
-          <p>Precisión promedio externa {formatPercent(result.mean_outer_ap)}.</p>
-          <ul className="flex flex-wrap gap-2">
-            {result.outer_folds.map((fold) => <li className="rounded-md border border-slate-800 p-2" key={fold.fold}>Pliegue {fold.fold} · {formatPercent(fold.average_precision)}</li>)}
-          </ul>
-          <p className="break-all text-xs">SHA-256 de la muestra {result.dataset_sha256}</p>
-        </div>
-      </details>
-      {canPredict ? <PredictAccess key={run.id} id={run.id} /> : null}
-    </section>
-  );
+  const legacy = result.evaluation_stage !== 'validation';
+  const final = result.final_evaluation;
+  const validationSeries = [{ id: `run-${run.id}`, label: `${algorithmLabel[run.configuration.algorithm]} · #${run.id}`, metrics: result.model }, { id: 'rules', label: 'Reglas SOC-Lite', metrics: result.heuristic }];
+  const finalSeries = final ? [{ id: `run-${run.id}`, label: `${algorithmLabel[run.configuration.algorithm]} · #${run.id}`, metrics: final.model }, { id: 'rules', label: 'Reglas SOC-Lite', metrics: final.heuristic }] : [];
+  return <section className="space-y-4" aria-label={`Resultados de ejecución ${run.id}`}><header className="flex flex-wrap items-center justify-between gap-3"><div><h3>Resultados de la ejecución #{run.id}</h3><p className="mt-1 text-sm text-slate-400">{algorithmLabel[run.configuration.algorithm]} · {scopeLabel[run.configuration.scope]} · {legacy ? 'Prueba histórica ya expuesta' : `${result.partitions.validation.events} eventos de validación`}</p></div>{canExport ? <ExportMenu contextLabel={legacy ? 'Evaluación histórica' : 'Evaluación de validación'} options={(['pdf', 'docx', 'xlsx'] as const).map((format) => ({ format, onExport: () => accessModelsApi.export(run.id, format) }))} /> : null}</header>
+    {legacy ? <p className="rounded-lg border border-amber-900/70 bg-amber-950/30 p-3 text-sm text-amber-200">Ejecución heredada: el motor anterior abría la prueba al terminar el entrenamiento. Estas métricas son de prueba ya expuesta, no de validación ni evidencia confirmatoria independiente. No se puede usar esta ejecución para abrir una nueva cohorte final.</p> : <p className="rounded-lg border border-cyan-800 bg-cyan-950/50 p-3 text-sm text-cyan-200">Desarrollo terminado · modelo y umbral congelados. Las métricas siguientes corresponden sólo a validación. {final ? 'La prueba final se muestra por separado más abajo.' : 'La prueba final todavía no está abierta para esta ejecución.'}</p>}
+    <article className="soc-panel space-y-3 p-4"><h4>{legacy ? 'Métricas históricas en prueba' : 'Métricas en validación · no son prueba final'}</h4><EvidenceMetrics series={validationSeries} /><p className="text-xs text-slate-400">{result.freeze?.threshold_criterion ?? 'Umbral seleccionado por F1 en validación.'} La tasa de falsos positivos es FP / (FP + VN); «Sin base» indica ausencia de denominador.</p><div className="grid grid-cols-1 gap-3 md:grid-cols-2">{validationSeries.map((entry) => <ConfusionMatrix key={entry.id} title={entry.label} metrics={entry.metrics} />)}</div></article>
+    <PrecisionRecallChart series={validationSeries} figureId={`${legacy ? 'historica' : 'validacion'}-${run.configuration.scope}-run-${run.id}`} />
+    <details className="soc-panel p-4 text-sm text-slate-300"><summary className="cursor-pointer font-semibold text-slate-100">Trazabilidad, particiones y presupuesto real</summary><div className="mt-4 space-y-4"><PartitionTable data={result.partitions} /><p>Average Precision externa: {formatPercent(result.mean_outer_ap)} · AP interna seleccionada: {formatPercent(result.best_inner_ap)}</p><ul className="flex flex-wrap gap-2">{result.outer_folds.map((fold) => <li className="rounded-lg border border-slate-800 p-2 text-xs" key={fold.fold}>Pliegue {fold.fold} · AP {formatPercent(fold.average_precision)}</li>)}</ul>{result.budget ? <section className="space-y-3"><h4 className="text-sm">Recursos y parada</h4><p className="text-xs text-slate-400">{result.budget.total_trials} ensayos · {number.format(result.budget.duration_seconds)} s reales · {result.budget.resources.cpu_count} CPU disponibles · n_jobs {result.budget.resources.model_n_jobs} · {result.budget.sampler} · semilla {result.budget.seed} · parada: {result.budget.stop_reason === 'completed' ? 'completada' : result.budget.stop_reason} · sin poda</p><div className="soc-scroll-x"><table className="soc-table min-w-[440px]"><thead><tr>{['Búsqueda', 'Ensayos', 'Duración (s)', 'Motivo de parada'].map((label) => <th scope="col" className="soc-th" key={label}>{label}</th>)}</tr></thead><tbody>{result.budget.searches.map((search) => <tr key={search.fold}><td className="soc-td">{search.fold === 6 ? 'Ajuste en desarrollo' : `Externo ${search.fold}`}</td><td className="soc-td">{search.trials_completed} / {search.trials_requested}</td><td className="soc-td">{number.format(search.duration_seconds)}</td><td className="soc-td">{search.stop_reason === 'trial_budget' ? 'Presupuesto de ensayos' : search.stop_reason === 'time_budget' ? 'Presupuesto de tiempo' : search.stop_reason}</td></tr>)}</tbody></table></div></section> : <p className="text-xs text-slate-400">Ejecución heredada sin presupuesto detallado.</p>}{result.artifact_verification ? <p className="text-xs text-slate-400">Guardado y recarga del artefacto: {result.artifact_verification.json_roundtrip ? 'verificados' : 'no verificados'} · error máximo de probabilidad {result.artifact_verification.max_probability_error.toExponential(2)} · {result.artifact_verification.events} eventos de validación.</p> : null}{result.preprocessing ? <p className="text-xs text-slate-400">Atributos {result.preprocessing.feature_version} · {result.preprocessing.scaling} {result.preprocessing.fold_policy} Excluidos: {result.preprocessing.excluded.join(', ')}.</p> : null}{result.parameter_card ? <details className="text-xs"><summary className="cursor-pointer">Diagnóstico real de ajuste y convergencia</summary><pre className="mt-2 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-slate-950 p-3">{JSON.stringify(result.parameter_card.fit_diagnostics, null, 2)}</pre></details> : null}<p className="break-all text-xs text-slate-400">SHA-256 conjunto: {result.dataset_sha256}<br />{result.test_sha256 ? `SHA-256 prueba: ${result.test_sha256}` : ''}</p><p className="text-xs text-slate-400">scikit-learn {result.versions.scikit_learn} · Optuna {result.versions.optuna}{result.freeze ? ` · congelación ${formatDateTime(result.freeze.at)}` : ''}</p></div></details>
+    {final ? <section className="soc-panel space-y-4 p-4" aria-label="Prueba final ya evaluada"><header><h4>Prueba final abierta · ejecución #{run.id}</h4><p className="mt-1 text-xs text-slate-400">{final.opened_at ? formatDateTime(final.opened_at) : 'Fecha no registrada'} · {final.test?.events ?? result.partitions.test.events} eventos etiquetados · cohorte {final.comparison_run_ids?.map((id) => `#${id}`).join(', ') ?? 'sin identificadores'}</p></header><EvidenceMetrics series={finalSeries} /><div className="grid grid-cols-1 gap-3 md:grid-cols-2">{finalSeries.map((entry) => <ConfusionMatrix key={entry.id} title={entry.label} metrics={entry.metrics} />)}</div><PrecisionRecallChart series={finalSeries} figureId={`prueba-final-${run.configuration.scope}-run-${run.id}`} />{final.subgroups?.length ? <details className="text-xs text-slate-400"><summary className="cursor-pointer text-slate-300">Desempeño por VPN, fuente e historial</summary><div className="mt-3 overflow-x-auto"><table className="soc-table min-w-[540px]"><thead><tr>{['Grupo', 'Eventos', 'AP modelo', 'AP reglas', 'Disponibilidad'].map((label) => <th className="soc-th" scope="col" key={label}>{label}</th>)}</tr></thead><tbody>{final.subgroups.map((group) => <tr key={group.label}><th scope="row" className="soc-td font-medium">{group.label}</th><td className="soc-td">{group.events}</td><td className="soc-td">{formatPercent(group.model?.average_precision)}</td><td className="soc-td">{formatPercent(group.heuristic?.average_precision)}</td><td className="soc-td">{group.reason ?? 'Ambas clases y volumen suficiente'}</td></tr>)}</tbody></table></div></details> : null}<p className="text-xs text-slate-400">Resultados de {scopeLabel[run.configuration.scope].toLowerCase()}. La selección de eventos revisados puede sesgar la evidencia; una muestra sintética sólo verifica el recorrido.</p></section> : null}
+    {canPredict ? <PredictAccess key={run.id} id={run.id} /> : null}
+  </section>;
 }

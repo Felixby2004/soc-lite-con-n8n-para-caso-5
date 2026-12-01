@@ -5,6 +5,8 @@ export default {
   theme: {
     extend: {
       colors: {
+        slate: Object.fromEntries([50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].map((shade) => [shade, `rgb(var(--slate-${shade}) / <alpha-value>)`])),
+        cyan: Object.fromEntries([50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].map((shade) => [shade, `rgb(var(--cyan-${shade}) / <alpha-value>)`])),
         soc: {
           bg: '#020617',
           panel: '#0f172a',

@@ -1,0 +1,12 @@
+{
+  "http_dataset_semantically_equal_before_after": true,
+  "dataset_canonical_sha256_before": "3491c0c62371cee8026b0f0ee268945126b3fee34fbe73b341527bcee6e13c63",
+  "dataset_canonical_sha256_after": "3491c0c62371cee8026b0f0ee268945126b3fee34fbe73b341527bcee6e13c63",
+  "scope": "demo",
+  "demo_version": "synthetic-auth-v2",
+  "events": 1200,
+  "days": 100,
+  "eda_dataset_sha256": "45a8da30c3df66687770fa45fd109d9b1aae429da47ad1563c35bdbfb8d84093",
+  "total_target_samples": 629,
+  "total_target_errors": 0
+}

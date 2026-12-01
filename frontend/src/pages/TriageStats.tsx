@@ -22,6 +22,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { chartTooltip } from '@/components/chartTooltip';
 import {
   Activity,
   BrainCircuit,
@@ -67,14 +68,6 @@ const DAY_OPTIONS: Array<{ value: number; label: string }> = [
   { value: 90, label: 'Últimos 90 días' },
   { value: 365, label: 'Último año' },
 ];
-
-const TOOLTIP_STYLE = {
-  backgroundColor: '#0f172a',
-  border: '1px solid #1e293b',
-  borderRadius: '0.5rem',
-  color: '#e2e8f0',
-  fontSize: '0.75rem',
-};
 
 interface NamedValue {
   name: string;
@@ -269,7 +262,7 @@ export function TriageStats(): JSX.Element {
 
   return (
     <div className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
+      <header className="soc-page-header">
         <div>
           <h1 className="flex items-center gap-2 text-xl font-semibold text-slate-100">
             <BrainCircuit size={20} className="text-cyan-400" aria-hidden="true" />
@@ -385,7 +378,7 @@ export function TriageStats(): JSX.Element {
       </section>
 
       {/* Gráficos */}
-      <section className="grid gap-4 lg:grid-cols-2">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <article className="soc-panel p-4">
           <h2 className="soc-panel-title mb-3">Distribución de veredictos</h2>
           {statsQuery.isLoading ? (
@@ -409,8 +402,8 @@ export function TriageStats(): JSX.Element {
                     <Cell key={entry.verdict ?? entry.name} fill={verdictChartColor(entry.verdict ?? '')} />
                   ))}
                 </Pie>
-                <Tooltip contentStyle={TOOLTIP_STYLE} />
-                <Legend wrapperStyle={{ fontSize: '0.75rem', color: '#94a3b8' }} />
+                <Tooltip {...chartTooltip} />
+                <Legend wrapperStyle={{ fontSize: '0.75rem', color: 'var(--chart-text)' }} />
               </PieChart>
             </ResponsiveContainer>
           )}
@@ -423,10 +416,10 @@ export function TriageStats(): JSX.Element {
           ) : (
             <ResponsiveContainer width="100%" height={280}>
               <BarChart data={latencySeries}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                <XAxis dataKey="metric" stroke="#64748b" fontSize={12} />
-                <YAxis stroke="#64748b" fontSize={12} />
-                <Tooltip contentStyle={TOOLTIP_STYLE} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
+                <XAxis dataKey="metric" stroke="var(--chart-text)" fontSize={12} />
+                <YAxis stroke="var(--chart-text)" fontSize={12} />
+                <Tooltip {...chartTooltip} />
                 <Bar dataKey="ms" fill="#06b6d4" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
@@ -440,11 +433,11 @@ export function TriageStats(): JSX.Element {
           ) : (
             <ResponsiveContainer width="100%" height={280}>
               <BarChart data={modelSeries} layout="vertical" margin={{ left: 24 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                <XAxis type="number" stroke="#64748b" fontSize={12} />
-                <YAxis type="category" dataKey="name" stroke="#64748b" fontSize={11} width={130} />
-                <Tooltip contentStyle={TOOLTIP_STYLE} />
-                <Legend wrapperStyle={{ fontSize: '0.75rem', color: '#94a3b8' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
+                <XAxis type="number" stroke="var(--chart-text)" fontSize={12} />
+                <YAxis type="category" dataKey="name" stroke="var(--chart-text)" fontSize={11} width={130} />
+                <Tooltip {...chartTooltip} />
+                <Legend wrapperStyle={{ fontSize: '0.75rem', color: 'var(--chart-text)' }} />
                 <Bar dataKey="ejecuciones" fill="#22d3ee" radius={[0, 4, 4, 0]} />
                 <Bar dataKey="confianza" fill="#34d399" radius={[0, 4, 4, 0]} />
               </BarChart>
@@ -461,10 +454,10 @@ export function TriageStats(): JSX.Element {
           ) : (
             <ResponsiveContainer width="100%" height={280}>
               <BarChart data={toolSeries} layout="vertical" margin={{ left: 24 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                <XAxis type="number" stroke="#64748b" fontSize={12} />
-                <YAxis type="category" dataKey="name" stroke="#64748b" fontSize={11} width={170} />
-                <Tooltip contentStyle={TOOLTIP_STYLE} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
+                <XAxis type="number" stroke="var(--chart-text)" fontSize={12} />
+                <YAxis type="category" dataKey="name" stroke="var(--chart-text)" fontSize={11} width={170} />
+                <Tooltip {...chartTooltip} />
                 <Bar dataKey="invocaciones" fill="#a78bfa" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
@@ -473,7 +466,7 @@ export function TriageStats(): JSX.Element {
       </section>
 
       {/* Distribución por severidad + carga por modelo */}
-      <section className="grid gap-4 lg:grid-cols-2">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <article className="soc-panel p-4">
           <h2 className="soc-panel-title mb-3">Severidad asignada por el LLM</h2>
           <ul className="space-y-2">
@@ -506,7 +499,7 @@ export function TriageStats(): JSX.Element {
           {(stats?.by_model ?? []).length === 0 ? (
             <p className="py-8 text-center text-sm text-slate-500">Sin datos por modelo.</p>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="soc-scroll-x">
               <table className="soc-table">
                 <caption className="sr-only">Rendimiento por modelo de lenguaje</caption>
                 <thead>

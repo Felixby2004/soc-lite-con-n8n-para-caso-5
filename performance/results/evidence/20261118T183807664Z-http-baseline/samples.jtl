@@ -1,0 +1,29 @@
+timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect
+1795027090155,14,PRECHECK_HTTP,200,OK,Validación previa 1-1,text,true,,0,0,1,1,null,0,0,0
+1795027091382,144,HTTP_ML_dataset,200,OK,Baseline 1-1,text,true,,4691,1084,1,1,http://localhost:8080/api/v1/access/models/dataset?scope=demo&days=90,136,0,49
+1795027092617,62,HTTP_ML_runs,200,OK,Baseline 1-1,text,true,,1557,1062,1,1,http://localhost:8080/api/v1/access/models/runs,62,0,0
+1795027093693,24,HTTP_ML_methodology,200,OK,Baseline 1-1,text,true,,5064,1069,1,1,http://localhost:8080/api/v1/access/models/methodology,24,0,0
+1795027094740,71,HTTP_ML_dataset,200,OK,Baseline 1-1,text,true,,4691,1084,1,1,http://localhost:8080/api/v1/access/models/dataset?scope=demo&days=90,71,0,0
+1795027095816,55,HTTP_ML_runs,200,OK,Baseline 1-1,text,true,,1557,1062,1,1,http://localhost:8080/api/v1/access/models/runs,55,0,0
+1795027096885,27,HTTP_ML_methodology,200,OK,Baseline 1-1,text,true,,5064,1069,1,1,http://localhost:8080/api/v1/access/models/methodology,27,0,0
+1795027097932,62,HTTP_ML_dataset,200,OK,Baseline 1-1,text,true,,4691,1084,1,1,http://localhost:8080/api/v1/access/models/dataset?scope=demo&days=90,62,0,0
+1795027099006,56,HTTP_ML_runs,200,OK,Baseline 1-1,text,true,,1557,1062,1,1,http://localhost:8080/api/v1/access/models/runs,56,0,0
+1795027100076,30,HTTP_ML_methodology,200,OK,Baseline 1-1,text,true,,5064,1069,1,1,http://localhost:8080/api/v1/access/models/methodology,30,0,0
+1795027101117,69,HTTP_ML_dataset,200,OK,Baseline 1-1,text,true,,4691,1084,1,1,http://localhost:8080/api/v1/access/models/dataset?scope=demo&days=90,69,0,0
+1795027102195,58,HTTP_ML_runs,200,OK,Baseline 1-1,text,true,,1557,1062,1,1,http://localhost:8080/api/v1/access/models/runs,58,0,0
+1795027103265,21,HTTP_ML_methodology,200,OK,Baseline 1-1,text,true,,5064,1069,1,1,http://localhost:8080/api/v1/access/models/methodology,21,0,0
+1795027104299,72,HTTP_ML_dataset,200,OK,Baseline 1-1,text,true,,4691,1084,1,1,http://localhost:8080/api/v1/access/models/dataset?scope=demo&days=90,71,0,0
+1795027105378,71,HTTP_ML_runs,200,OK,Baseline 1-1,text,true,,1557,1062,1,1,http://localhost:8080/api/v1/access/models/runs,71,0,0
+1795027106456,25,HTTP_ML_methodology,200,OK,Baseline 1-1,text,true,,5064,1069,1,1,http://localhost:8080/api/v1/access/models/methodology,25,0,0
+1795027107495,68,HTTP_ML_dataset,200,OK,Baseline 1-1,text,true,,4691,1084,1,1,http://localhost:8080/api/v1/access/models/dataset?scope=demo&days=90,68,0,0
+1795027108575,57,HTTP_ML_runs,200,OK,Baseline 1-1,text,true,,1557,1062,1,1,http://localhost:8080/api/v1/access/models/runs,56,0,0
+1795027109637,28,HTTP_ML_methodology,200,OK,Baseline 1-1,text,true,,5064,1069,1,1,http://localhost:8080/api/v1/access/models/methodology,28,0,0
+1795027110679,70,HTTP_ML_dataset,200,OK,Baseline 1-1,text,true,,4691,1084,1,1,http://localhost:8080/api/v1/access/models/dataset?scope=demo&days=90,70,0,0
+1795027111762,68,HTTP_ML_runs,200,OK,Baseline 1-1,text,true,,1557,1062,1,1,http://localhost:8080/api/v1/access/models/runs,68,0,0
+1795027112836,23,HTTP_ML_methodology,200,OK,Baseline 1-1,text,true,,5064,1069,1,1,http://localhost:8080/api/v1/access/models/methodology,23,0,0
+1795027113873,70,HTTP_ML_dataset,200,OK,Baseline 1-1,text,true,,4691,1084,1,1,http://localhost:8080/api/v1/access/models/dataset?scope=demo&days=90,70,0,0
+1795027114955,67,HTTP_ML_runs,200,OK,Baseline 1-1,text,true,,1557,1062,1,1,http://localhost:8080/api/v1/access/models/runs,67,0,0
+1795027116033,33,HTTP_ML_methodology,200,OK,Baseline 1-1,text,true,,5064,1069,1,1,http://localhost:8080/api/v1/access/models/methodology,33,0,0
+1795027117079,70,HTTP_ML_dataset,200,OK,Baseline 1-1,text,true,,4691,1084,1,1,http://localhost:8080/api/v1/access/models/dataset?scope=demo&days=90,70,0,0
+1795027118158,62,HTTP_ML_runs,200,OK,Baseline 1-1,text,true,,1557,1062,1,1,http://localhost:8080/api/v1/access/models/runs,62,0,0
+1795027119224,20,HTTP_ML_methodology,200,OK,Baseline 1-1,text,true,,5064,1069,1,1,http://localhost:8080/api/v1/access/models/methodology,20,0,0

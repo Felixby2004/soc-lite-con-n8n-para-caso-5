@@ -221,7 +221,7 @@ export function Incidents(): JSX.Element {
 
   return (
     <div className="space-y-4">
-      <header className="flex flex-wrap items-end justify-between gap-3">
+      <header className="soc-page-header">
         <div>
           <h1 className="flex items-center gap-2 text-xl font-semibold text-slate-100">
             <Siren size={20} className="text-red-400" aria-hidden="true" />
@@ -370,7 +370,7 @@ export function Incidents(): JSX.Element {
             />
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
               <label className="soc-label" htmlFor="new-incident-priority">
                 Prioridad

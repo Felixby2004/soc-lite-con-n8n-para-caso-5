@@ -1,0 +1,30 @@
+﻿{
+    "think_ms":  1000,
+    "process_exit_code":  0,
+    "os":  "Microsoft Windows 10.0.26300 ",
+    "target":  "Jdbc",
+    "jmeter":  "5.6.3",
+    "host":  "DESKTOP-FE21ERD",
+    "run_id":  "20261118T184123985Z-jdbc-baseline",
+    "conditions":  "Frozen backend7dc48346/PG15.19;5completed demo runs,7demo-vpn synthetic access logs;read-only role and fixed2026period; QA/export/build/training paused;26Chrome user processes present/shared host; sequential JDBC only after HTTP",
+    "finished_utc":  "2026-11-18T18:41:58.1001537Z",
+    "stage":  "Baseline",
+    "parameters":  {
+                       "duration":  30,
+                       "rampup":  5,
+                       "threads":  1
+                   },
+    "endpoint":  {
+                     "db_url":  "jdbc:postgresql://127.0.0.1:55432/soclite?readOnly=true\u0026readOnlyMode=always\u0026connectTimeout=3\u0026socketTimeout=10",
+                     "db_user":  "soclite_perf_ro",
+                     "period_start":  "2026-01-01T00:00:00Z",
+                     "period_end":  "2027-01-01T00:00:00Z"
+                 },
+    "max_elapsed_ms":  5000,
+    "plan_sha256":  "E54D162BB5AD0BBEAE1D6A571D85050938F0E6E0AC1A88370AB64459A89B5AF7",
+    "heap":  "-Xms128m -Xmx384m -XX:MaxMetaspaceSize=192m",
+    "logical_cpus":  12,
+    "started_utc":  "2026-11-18T18:41:23.9968591Z",
+    "memory_available_mb":  2892,
+    "java_home":  "C:\\Program Files\\Eclipse Adoptium\\jdk-25.0.0.36-hotspot"
+}

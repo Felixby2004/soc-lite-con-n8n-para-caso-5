@@ -55,7 +55,10 @@ def test_test_labels_do_not_change_training_or_threshold():
     config = ModelConfiguration(trials=3)
     original, original_artifact = train_model(rows, len(rows), config, lambda _: None)
     revised, revised_artifact = train_model(changed, len(changed), config, lambda _: None)
-    assert original_artifact == revised_artifact
+    assert {k: v for k, v in original_artifact.items() if k != "holdout"} == {
+        k: v for k, v in revised_artifact.items() if k != "holdout"}
+    assert original["final_evaluation"] is None and revised["final_evaluation"] is None
+    assert original["freeze"]["signature"] == revised["freeze"]["signature"]
     assert original["model"]["threshold"] == revised["model"]["threshold"]
     assert original["outer_folds"] == revised["outer_folds"]
     assert original["dataset_sha256"] != revised["dataset_sha256"]

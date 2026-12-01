@@ -105,7 +105,7 @@ export function Modal({
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 sm:items-center">
       <div
-        className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm"
+        className="fixed inset-0 bg-[var(--modal-overlay)] backdrop-blur-sm"
         onClick={close}
         aria-hidden="true"
       />
@@ -115,7 +115,7 @@ export function Modal({
         aria-modal="true"
         aria-label={typeof title === 'string' ? title : undefined}
         className={cx(
-          'relative z-10 my-4 w-full animate-fade-in rounded-xl border border-slate-800 bg-slate-900 shadow-panel',
+          'soc-panel relative z-10 my-4 w-full animate-fade-in',
           SIZE_CLASSES[size],
           className,
         )}
@@ -128,7 +128,7 @@ export function Modal({
           <button
             type="button"
             onClick={close}
-            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-200 disabled:opacity-40"
+            className="soc-icon-btn -mr-1 -mt-1"
             aria-label="Cerrar diálogo"
             disabled={preventClose}
           >
@@ -178,9 +178,9 @@ const TONE_ICON: Record<ConfirmTone, ReactNode> = {
 
 const TONE_BUTTON: Record<ConfirmTone, string> = {
   danger: 'soc-btn-danger',
-  warning: 'soc-btn bg-amber-500 text-slate-950 hover:bg-amber-400',
+  warning: 'soc-btn-warning',
   info: 'soc-btn-primary',
-  success: 'soc-btn bg-emerald-500 text-slate-950 hover:bg-emerald-400',
+  success: 'soc-btn-success',
 };
 
 /** Confirmación modal para acciones destructivas o irreversibles. */

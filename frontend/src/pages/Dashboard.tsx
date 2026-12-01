@@ -38,6 +38,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { chartTooltip } from '@/components/chartTooltip';
 import { dashboardApi } from '@/api/dashboard';
 import { triageApi } from '@/api/triage';
 import { DASHBOARD_REFRESH_MS, queryKeys } from '@/api/queryClient';
@@ -50,22 +51,12 @@ import type { SeveritySeriesPoint, TopSourceItem } from '@/types/dashboard';
 import { getErrorMessage } from '@/utils/errors';
 import { cx, formatDuration, formatNumber, formatPercent, toIsoDate, toPercentNumber } from '@/utils/format';
 
-/** Paleta oscura compartida por todos los gráficos. */
+/** Colores de ejes, cuadrícula y objetivo que siguen el tema de la interfaz. */
 const CHART_THEME = {
-  grid: '#1e293b',
-  axis: '#64748b',
-  tooltipBg: '#0f172a',
-  tooltipBorder: '#334155',
-  target: '#22d3ee',
+  grid: 'var(--chart-grid)',
+  axis: 'var(--chart-text)',
+  target: 'var(--chart-accent)',
 } as const;
-
-const TOOLTIP_STYLE = {
-  backgroundColor: CHART_THEME.tooltipBg,
-  border: `1px solid ${CHART_THEME.tooltipBorder}`,
-  borderRadius: '0.5rem',
-  color: '#e2e8f0',
-  fontSize: '12px',
-};
 
 const toNumber = (value: unknown): number => (typeof value === 'number' && Number.isFinite(value) ? value : 0);
 
@@ -99,7 +90,7 @@ function Widget({
   className?: string;
 }): JSX.Element {
   return (
-    <section className={cx('soc-panel flex flex-col', className)}>
+    <section className={cx('soc-panel flex min-w-0 flex-col', className)}>
       <header className="soc-panel-header">
         <div className="min-w-0">
           <h2 className="soc-panel-title flex items-center gap-2">
@@ -280,9 +271,9 @@ export function Dashboard(): JSX.Element {
     <div className="space-y-5">
       <p className="rounded-lg border border-cyan-900 bg-cyan-950/30 p-3 text-sm text-cyan-100">Esta vista operativa combina las fuentes cargadas, incluida la demo. <Link to="/datasets" className="font-semibold underline">Abrir el panel exclusivo de datos reales de OpenSSH →</Link></p>
       {/* Encabezado */}
-      <header className="flex flex-wrap items-end justify-between gap-3">
+      <header className="soc-page-header">
         <div>
-          <h1 className="text-xl font-semibold text-slate-100">Dashboard operativo</h1>
+          <h1><Gauge size={20} aria-hidden="true" /> Dashboard operativo</h1>
           <p className="mt-0.5 text-sm text-slate-400">
             Métricas de triaje, ruido y cumplimiento de SLA
             {summary?.period ? (
@@ -295,18 +286,18 @@ export function Dashboard(): JSX.Element {
             ) : null}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <span className="flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/60 px-2.5 py-1.5 text-xs text-slate-400">
             <RefreshCw size={12} className="text-cyan-400" aria-hidden="true" />
-            Auto-refresh 30 s
+            Actualización cada 30 s
           </span>
-          <DateRangePicker value={range} onChange={setRange} presets={[7, 30, 90]} />
+          <DateRangePicker value={range} onChange={setRange} presets={[7, 30, 90]} className="w-full min-[420px]:w-auto" />
         </div>
       </header>
 
       {/* KPIs */}
       {summaryQuery.isPending ? (
-        <SkeletonCards count={8} />
+        <SkeletonCards count={9} />
       ) : summaryError ? (
         <div className="soc-panel p-4">
           <ErrorState
@@ -387,23 +378,8 @@ export function Dashboard(): JSX.Element {
         </div>
       )}
 
-      {/* Cumplimiento SLA por severidad (indicadores del resumen) */}
-      {summary?.sla_compliance ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {SEVERITY_LEVELS.map((level) => (
-            <KpiCard
-              key={level}
-              label={`SLA ${SEVERITY_LABELS[level]}`}
-              value={formatPercent(summary.sla_compliance?.[level])}
-              hint={level === 'critical' ? 'Objetivo < 15 min' : level === 'high' ? 'Objetivo < 1 h' : 'Objetivo < 8 h'}
-              tone={toNumber(summary.sla_compliance?.[level]) >= 0.9 ? 'ok' : 'warn'}
-            />
-          ))}
-        </div>
-      ) : null}
-
       {/* Gráficos principales */}
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <Widget
           title="Alertas por severidad"
           description="Distribución del volumen en el periodo"
@@ -417,7 +393,7 @@ export function Dashboard(): JSX.Element {
               <CartesianGrid strokeDasharray="3 3" stroke={CHART_THEME.grid} vertical={false} />
               <XAxis dataKey="severity" stroke={CHART_THEME.axis} fontSize={11} />
               <YAxis stroke={CHART_THEME.axis} fontSize={11} allowDecimals={false} />
-              <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: 'rgba(34,211,238,0.06)' }} />
+              <Tooltip {...chartTooltip} cursor={{ fill: 'rgba(34,211,238,0.06)' }} />
               <Bar dataKey="total" name="Alertas" radius={[4, 4, 0, 0]}>
                 {severityBars.map((entry) => (
                   <Cell key={entry.key} fill={SEVERITY_CHART_COLORS[entry.key as SeverityLevel]} />
@@ -445,8 +421,8 @@ export function Dashboard(): JSX.Element {
                 tickFormatter={(value: string) => value.slice(5, 10)}
               />
               <YAxis stroke={CHART_THEME.axis} fontSize={11} allowDecimals={false} />
-              <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: 'rgba(34,211,238,0.06)' }} />
-              <Legend wrapperStyle={{ fontSize: 11, color: '#94a3b8' }} />
+              <Tooltip {...chartTooltip} cursor={{ fill: 'rgba(34,211,238,0.06)' }} />
+              <Legend wrapperStyle={{ fontSize: 11, color: 'var(--chart-text)' }} />
               <Bar dataKey="info" name="Informativa" stackId="sev" fill={SEVERITY_CHART_COLORS.info} />
               <Bar dataKey="low" name="Baja" stackId="sev" fill={SEVERITY_CHART_COLORS.low} />
               <Bar dataKey="medium" name="Media" stackId="sev" fill={SEVERITY_CHART_COLORS.medium} />
@@ -490,10 +466,10 @@ export function Dashboard(): JSX.Element {
               <XAxis dataKey="date" stroke={CHART_THEME.axis} fontSize={11} tickFormatter={(value: string) => value.slice(5)} />
               <YAxis stroke={CHART_THEME.axis} fontSize={11} tickFormatter={(value: number) => `${Math.round(value / 60)}m`} />
               <Tooltip
-                contentStyle={TOOLTIP_STYLE}
+                {...chartTooltip}
                 formatter={(value: number, name: string) => [`${formatDuration(value)}`, name]}
               />
-              <Legend wrapperStyle={{ fontSize: 11, color: '#94a3b8' }} />
+              <Legend wrapperStyle={{ fontSize: 11, color: 'var(--chart-text)' }} />
               <Line type="monotone" dataKey="mttt" name="MTTT promedio" stroke="#22d3ee" strokeWidth={2} dot={false} />
               <Line type="monotone" dataKey="p95" name="MTTT p95" stroke="#f59e0b" strokeWidth={1.5} dot={false} strokeDasharray="4 3" />
               <Line
@@ -545,8 +521,8 @@ export function Dashboard(): JSX.Element {
                     <Cell key={entry.verdict} fill={verdictChartColor(entry.verdict as TriageVerdict)} />
                   ))}
                 </Pie>
-                <Tooltip contentStyle={TOOLTIP_STYLE} />
-                <Legend wrapperStyle={{ fontSize: 11, color: '#94a3b8' }} />
+                <Tooltip {...chartTooltip} />
+                <Legend wrapperStyle={{ fontSize: 11, color: 'var(--chart-text)' }} />
               </PieChart>
             </ResponsiveContainer>
           )}
@@ -565,8 +541,8 @@ export function Dashboard(): JSX.Element {
               <CartesianGrid strokeDasharray="3 3" stroke={CHART_THEME.grid} horizontal={false} />
               <XAxis type="number" domain={[0, 100]} stroke={CHART_THEME.axis} fontSize={11} tickFormatter={(v: number) => `${v}%`} />
               <YAxis type="category" dataKey="severity" stroke={CHART_THEME.axis} fontSize={11} width={70} />
-              <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(value: number) => [`${value} %`, 'Cumplimiento']} />
-              <Legend wrapperStyle={{ fontSize: 11, color: '#94a3b8' }} />
+              <Tooltip {...chartTooltip} formatter={(value: number) => [`${value} %`, 'Cumplimiento']} />
+              <Legend wrapperStyle={{ fontSize: 11, color: 'var(--chart-text)' }} />
               <Bar dataKey="cumplimiento" name="Cumplimiento" fill="#10b981" radius={[0, 4, 4, 0]} barSize={14} />
             </BarChart>
           </ResponsiveContainer>
@@ -585,7 +561,7 @@ export function Dashboard(): JSX.Element {
               <CartesianGrid strokeDasharray="3 3" stroke={CHART_THEME.grid} horizontal={false} />
               <XAxis type="number" stroke={CHART_THEME.axis} fontSize={11} allowDecimals={false} />
               <YAxis type="category" dataKey="name" stroke={CHART_THEME.axis} fontSize={10} width={110} />
-              <Tooltip contentStyle={TOOLTIP_STYLE} />
+              <Tooltip {...chartTooltip} />
               <Bar dataKey="total" name="Alertas" fill="#22d3ee" radius={[0, 4, 4, 0]} barSize={14} />
             </BarChart>
           </ResponsiveContainer>
@@ -604,7 +580,7 @@ export function Dashboard(): JSX.Element {
               <CartesianGrid strokeDasharray="3 3" stroke={CHART_THEME.grid} horizontal={false} />
               <XAxis type="number" stroke={CHART_THEME.axis} fontSize={11} allowDecimals={false} />
               <YAxis type="category" dataKey="name" stroke={CHART_THEME.axis} fontSize={10} width={150} />
-              <Tooltip contentStyle={TOOLTIP_STYLE} />
+              <Tooltip {...chartTooltip} />
               <Bar dataKey="total" name="Alertas" fill="#10b981" radius={[0, 4, 4, 0]} barSize={14} />
             </BarChart>
           </ResponsiveContainer>
@@ -629,8 +605,8 @@ export function Dashboard(): JSX.Element {
               <CartesianGrid strokeDasharray="3 3" stroke={CHART_THEME.grid} vertical={false} />
               <XAxis dataKey="name" stroke={CHART_THEME.axis} fontSize={11} interval={0} angle={-12} textAnchor="end" height={54} />
               <YAxis stroke={CHART_THEME.axis} fontSize={11} allowDecimals={false} />
-              <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: 'rgba(34,211,238,0.06)' }} />
-              <Legend wrapperStyle={{ fontSize: 11, color: '#94a3b8' }} />
+              <Tooltip {...chartTooltip} cursor={{ fill: 'rgba(34,211,238,0.06)' }} />
+              <Legend wrapperStyle={{ fontSize: 11, color: 'var(--chart-text)' }} />
               <Bar dataKey="abiertas" name="Abiertas" stackId="a" fill="#22d3ee" />
               <Bar dataKey="escaladas" name="Escaladas" stackId="a" fill="#ef4444" />
               <Bar dataKey="cerradas" name="Cerradas" stackId="a" fill="#10b981" radius={[4, 4, 0, 0]} />
@@ -639,10 +615,25 @@ export function Dashboard(): JSX.Element {
         )}
       </Widget>
 
+      {/* Cumplimiento SLA por severidad (indicadores del resumen) */}
+      {summary?.sla_compliance ? (
+        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5" aria-label="Indicadores de SLA por severidad">
+          {SEVERITY_LEVELS.map((level) => (
+            <KpiCard
+              key={level}
+              label={`SLA ${SEVERITY_LABELS[level]}`}
+              value={formatPercent(summary.sla_compliance?.[level])}
+              hint={level === 'critical' ? 'Objetivo < 15 min' : level === 'high' ? 'Objetivo < 1 h' : 'Objetivo < 8 h'}
+              tone={toNumber(summary.sla_compliance?.[level]) >= 0.9 ? 'ok' : 'warn'}
+            />
+          ))}
+        </section>
+      ) : null}
+
       {/* Objetivos KPI (db/seed.sql kpi_targets) */}
       <section className="soc-panel p-4">
-        <h2 className="soc-panel-title mb-3">Objetivos de gestión (kpi_targets)</h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <h2 className="soc-panel-title mb-3">Objetivos de gestión</h2>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[
             { code: 'mttt_critical', label: 'MTTT alertas críticas', target: 900, actual: toNumber(summary?.mttt_seconds?.avg), unit: 'seconds' },
             { code: 'fp_rate', label: 'Tasa de falsos positivos tolerada', target: 0.3, actual: toNumber(summary?.false_positive_rate), unit: 'percent' },

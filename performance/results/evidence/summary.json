@@ -1,0 +1,506 @@
+[
+  {
+    "metadata": {
+      "think_ms": 1000,
+      "process_exit_code": 0,
+      "os": "Microsoft Windows 10.0.26300 ",
+      "target": "Http",
+      "jmeter": "5.6.3",
+      "host": "DESKTOP-FE21ERD",
+      "run_id": "20261118T183807664Z-http-baseline",
+      "conditions": "Frozen backend7dc48346; admin-demo token memory only;5completed runs,7demo-vpn synthetic logs,HTTPdataset1200synthetic; QA/export/build/training paused by coordinator; Chrome26user processes remain,shared host; sequential HTTP only",
+      "finished_utc": "2026-11-18T18:38:40.6135713Z",
+      "stage": "Baseline",
+      "parameters": {
+        "duration": 30,
+        "rampup": 5,
+        "threads": 1
+      },
+      "endpoint": {
+        "scope": "demo",
+        "api_prefix": "/api/v1",
+        "days": 90,
+        "origin": "http://localhost:8080"
+      },
+      "max_elapsed_ms": 5000,
+      "plan_sha256": "F5B750266CDEBFC39C905B52CDA492D9F9A4BAD499843A25EFB5C12F2F6CF2BC",
+      "heap": "-Xms128m -Xmx384m -XX:MaxMetaspaceSize=192m",
+      "logical_cpus": 12,
+      "started_utc": "2026-11-18T18:38:07.6746828Z",
+      "memory_available_mb": 2003,
+      "java_home": "C:\\Program Files\\Eclipse Adoptium\\jdk-25.0.0.36-hotspot"
+    },
+    "jtl_sha256": "befcbfcbcf88e04ea5ee544e35dd79689528ba949d4f981b4ec4f0142a6decf4",
+    "statistics": [
+      {
+        "label": "TOTAL",
+        "samples": 27,
+        "errors": 0,
+        "error_pct": 0.0,
+        "window_s": 27.862,
+        "throughput_samples_s": 0.9691,
+        "p95_ms": 72,
+        "p99_ms": 144,
+        "min_ms": 20,
+        "max_ms": 144,
+        "mean_ms": 54.926,
+        "percentile_warning": "n<100: p99 muy próximo al máximo; evidencia descriptiva"
+      },
+      {
+        "label": "HTTP_ML_dataset",
+        "samples": 9,
+        "errors": 0,
+        "error_pct": 0.0,
+        "window_s": 25.767,
+        "throughput_samples_s": 0.3493,
+        "p95_ms": 144,
+        "p99_ms": 144,
+        "min_ms": 62,
+        "max_ms": 144,
+        "mean_ms": 77.333,
+        "percentile_warning": "n<100: p99 muy próximo al máximo; evidencia descriptiva"
+      },
+      {
+        "label": "HTTP_ML_runs",
+        "samples": 9,
+        "errors": 0,
+        "error_pct": 0.0,
+        "window_s": 25.603,
+        "throughput_samples_s": 0.3515,
+        "p95_ms": 71,
+        "p99_ms": 71,
+        "min_ms": 55,
+        "max_ms": 71,
+        "mean_ms": 61.778,
+        "percentile_warning": "n<100: p99 muy próximo al máximo; evidencia descriptiva"
+      },
+      {
+        "label": "HTTP_ML_methodology",
+        "samples": 9,
+        "errors": 0,
+        "error_pct": 0.0,
+        "window_s": 25.551,
+        "throughput_samples_s": 0.3522,
+        "p95_ms": 33,
+        "p99_ms": 33,
+        "min_ms": 20,
+        "max_ms": 33,
+        "mean_ms": 25.667,
+        "percentile_warning": "n<100: p99 muy próximo al máximo; evidencia descriptiva"
+      }
+    ]
+  },
+  {
+    "metadata": {
+      "think_ms": 1000,
+      "process_exit_code": 0,
+      "os": "Microsoft Windows 10.0.26300 ",
+      "target": "Http",
+      "jmeter": "5.6.3",
+      "host": "DESKTOP-FE21ERD",
+      "run_id": "20261118T183842451Z-http-step1",
+      "conditions": "Frozen backend7dc48346; admin-demo token memory only;5completed runs,7demo-vpn synthetic logs,HTTPdataset1200synthetic; QA/export/build/training paused by coordinator; Chrome26user processes remain,shared host; sequential HTTP only",
+      "finished_utc": "2026-11-18T18:39:31.1462395Z",
+      "stage": "Step1",
+      "parameters": {
+        "duration": 45,
+        "rampup": 10,
+        "threads": 2
+      },
+      "endpoint": {
+        "scope": "demo",
+        "api_prefix": "/api/v1",
+        "days": 90,
+        "origin": "http://localhost:8080"
+      },
+      "max_elapsed_ms": 5000,
+      "plan_sha256": "F5B750266CDEBFC39C905B52CDA492D9F9A4BAD499843A25EFB5C12F2F6CF2BC",
+      "heap": "-Xms128m -Xmx384m -XX:MaxMetaspaceSize=192m",
+      "logical_cpus": 12,
+      "started_utc": "2026-11-18T18:38:42.4653482Z",
+      "memory_available_mb": 2298,
+      "java_home": "C:\\Program Files\\Eclipse Adoptium\\jdk-25.0.0.36-hotspot"
+    },
+    "jtl_sha256": "14c7a21895c066d53887d2010bea3c0b365969017b5a229bfc0cc461bdb9faae",
+    "statistics": [
+      {
+        "label": "TOTAL",
+        "samples": 79,
+        "errors": 0,
+        "error_pct": 0.0,
+        "window_s": 43.715,
+        "throughput_samples_s": 1.8072,
+        "p95_ms": 98,
+        "p99_ms": 129,
+        "min_ms": 20,
+        "max_ms": 129,
+        "mean_ms": 55.544,
+        "percentile_warning": "n<100: p99 muy próximo al máximo; evidencia descriptiva"
+      },
+      {
+        "label": "HTTP_ML_dataset",
+        "samples": 27,
+        "errors": 0,
+        "error_pct": 0.0,
+        "window_s": 43.313,
+        "throughput_samples_s": 0.6234,
+        "p95_ms": 128,
+        "p99_ms": 129,
+        "min_ms": 54,
+        "max_ms": 129,
+        "mean_ms": 73.074,
+        "percentile_warning": "n<100: p99 muy próximo al máximo; evidencia descriptiva"
+      },
+      {
+        "label": "HTTP_ML_runs",
+        "samples": 26,
+        "errors": 0,
+        "error_pct": 0.0,
+        "window_s": 41.48,
+        "throughput_samples_s": 0.6268,
+        "p95_ms": 67,
+        "p99_ms": 67,
+        "min_ms": 53,
+        "max_ms": 67,
+        "mean_ms": 62.269,
+        "percentile_warning": "n<100: p99 muy próximo al máximo; evidencia descriptiva"
+      },
+      {
+        "label": "HTTP_ML_methodology",
+        "samples": 26,
+        "errors": 0,
+        "error_pct": 0.0,
+        "window_s": 41.434,
+        "throughput_samples_s": 0.6275,
+        "p95_ms": 37,
+        "p99_ms": 108,
+        "min_ms": 20,
+        "max_ms": 108,
+        "mean_ms": 30.615,
+        "percentile_warning": "n<100: p99 muy próximo al máximo; evidencia descriptiva"
+      }
+    ]
+  },
+  {
+    "metadata": {
+      "think_ms": 1000,
+      "process_exit_code": 0,
+      "os": "Microsoft Windows 10.0.26300 ",
+      "target": "Http",
+      "jmeter": "5.6.3",
+      "host": "DESKTOP-FE21ERD",
+      "run_id": "20261118T183933040Z-http-step2",
+      "conditions": "Frozen backend7dc48346; admin-demo token memory only;5completed runs,7demo-vpn synthetic logs,HTTPdataset1200synthetic; QA/export/build/training paused by coordinator; Chrome26user processes remain,shared host; sequential HTTP only",
+      "finished_utc": "2026-11-18T18:40:36.6717339Z",
+      "stage": "Step2",
+      "parameters": {
+        "duration": 60,
+        "rampup": 15,
+        "threads": 4
+      },
+      "endpoint": {
+        "scope": "demo",
+        "api_prefix": "/api/v1",
+        "days": 90,
+        "origin": "http://localhost:8080"
+      },
+      "max_elapsed_ms": 5000,
+      "plan_sha256": "F5B750266CDEBFC39C905B52CDA492D9F9A4BAD499843A25EFB5C12F2F6CF2BC",
+      "heap": "-Xms128m -Xmx384m -XX:MaxMetaspaceSize=192m",
+      "logical_cpus": 12,
+      "started_utc": "2026-11-18T18:39:33.0502487Z",
+      "memory_available_mb": 2299,
+      "java_home": "C:\\Program Files\\Eclipse Adoptium\\jdk-25.0.0.36-hotspot"
+    },
+    "jtl_sha256": "71bbbd480a7edb9c18e70a076e615d1aadf82f80c38427dbcede9639a87f026a",
+    "statistics": [
+      {
+        "label": "TOTAL",
+        "samples": 201,
+        "errors": 0,
+        "error_pct": 0.0,
+        "window_s": 58.642,
+        "throughput_samples_s": 3.4276,
+        "p95_ms": 85,
+        "p99_ms": 147,
+        "min_ms": 19,
+        "max_ms": 251,
+        "mean_ms": 56.711,
+        "percentile_warning": "Sin IC; una sola repetición no demuestra capacidad"
+      },
+      {
+        "label": "HTTP_ML_dataset",
+        "samples": 69,
+        "errors": 0,
+        "error_pct": 0.0,
+        "window_s": 58.642,
+        "throughput_samples_s": 1.1766,
+        "p95_ms": 108,
+        "p99_ms": 135,
+        "min_ms": 57,
+        "max_ms": 135,
+        "mean_ms": 72.942,
+        "percentile_warning": "n<100: p99 muy próximo al máximo; evidencia descriptiva"
+      },
+      {
+        "label": "HTTP_ML_runs",
+        "samples": 66,
+        "errors": 0,
+        "error_pct": 0.0,
+        "window_s": 55.738,
+        "throughput_samples_s": 1.1841,
+        "p95_ms": 78,
+        "p99_ms": 251,
+        "min_ms": 47,
+        "max_ms": 251,
+        "mean_ms": 67.045,
+        "percentile_warning": "n<100: p99 muy próximo al máximo; evidencia descriptiva"
+      },
+      {
+        "label": "HTTP_ML_methodology",
+        "samples": 66,
+        "errors": 0,
+        "error_pct": 0.0,
+        "window_s": 55.697,
+        "throughput_samples_s": 1.185,
+        "p95_ms": 37,
+        "p99_ms": 168,
+        "min_ms": 19,
+        "max_ms": 168,
+        "mean_ms": 29.409,
+        "percentile_warning": "n<100: p99 muy próximo al máximo; evidencia descriptiva"
+      }
+    ]
+  },
+  {
+    "metadata": {
+      "think_ms": 1000,
+      "process_exit_code": 0,
+      "os": "Microsoft Windows 10.0.26300 ",
+      "target": "Jdbc",
+      "jmeter": "5.6.3",
+      "host": "DESKTOP-FE21ERD",
+      "run_id": "20261118T184123985Z-jdbc-baseline",
+      "conditions": "Frozen backend7dc48346/PG15.19;5completed demo runs,7demo-vpn synthetic access logs;read-only role and fixed2026period; QA/export/build/training paused;26Chrome user processes present/shared host; sequential JDBC only after HTTP",
+      "finished_utc": "2026-11-18T18:41:58.1001537Z",
+      "stage": "Baseline",
+      "parameters": {
+        "duration": 30,
+        "rampup": 5,
+        "threads": 1
+      },
+      "endpoint": {
+        "db_url": "jdbc:postgresql://127.0.0.1:55432/soclite?readOnly=true&readOnlyMode=always&connectTimeout=3&socketTimeout=10",
+        "db_user": "soclite_perf_ro",
+        "period_start": "2026-01-01T00:00:00Z",
+        "period_end": "2027-01-01T00:00:00Z"
+      },
+      "max_elapsed_ms": 5000,
+      "plan_sha256": "E54D162BB5AD0BBEAE1D6A571D85050938F0E6E0AC1A88370AB64459A89B5AF7",
+      "heap": "-Xms128m -Xmx384m -XX:MaxMetaspaceSize=192m",
+      "logical_cpus": 12,
+      "started_utc": "2026-11-18T18:41:23.9968591Z",
+      "memory_available_mb": 2892,
+      "java_home": "C:\\Program Files\\Eclipse Adoptium\\jdk-25.0.0.36-hotspot"
+    },
+    "jtl_sha256": "a239cd73d45de39faac112565ec4467087d3017c5fb31a6f55e2efc3c0e80a6c",
+    "statistics": [
+      {
+        "label": "TOTAL",
+        "samples": 29,
+        "errors": 0,
+        "error_pct": 0.0,
+        "window_s": 28.737,
+        "throughput_samples_s": 1.0092,
+        "p95_ms": 22,
+        "p99_ms": 165,
+        "min_ms": 7,
+        "max_ms": 165,
+        "mean_ms": 15.552,
+        "percentile_warning": "n<100: p99 muy próximo al máximo; evidencia descriptiva"
+      },
+      {
+        "label": "JDBC_ML_runs",
+        "samples": 15,
+        "errors": 0,
+        "error_pct": 0.0,
+        "window_s": 28.737,
+        "throughput_samples_s": 0.522,
+        "p95_ms": 165,
+        "p99_ms": 165,
+        "min_ms": 7,
+        "max_ms": 165,
+        "mean_ms": 19.8,
+        "percentile_warning": "n<100: p99 muy próximo al máximo; evidencia descriptiva"
+      },
+      {
+        "label": "JDBC_access_period",
+        "samples": 14,
+        "errors": 0,
+        "error_pct": 0.0,
+        "window_s": 26.542,
+        "throughput_samples_s": 0.5275,
+        "p95_ms": 22,
+        "p99_ms": 22,
+        "min_ms": 7,
+        "max_ms": 22,
+        "mean_ms": 11.0,
+        "percentile_warning": "n<100: p99 muy próximo al máximo; evidencia descriptiva"
+      }
+    ]
+  },
+  {
+    "metadata": {
+      "think_ms": 1000,
+      "process_exit_code": 0,
+      "os": "Microsoft Windows 10.0.26300 ",
+      "target": "Jdbc",
+      "jmeter": "5.6.3",
+      "host": "DESKTOP-FE21ERD",
+      "run_id": "20261118T184159890Z-jdbc-step1",
+      "conditions": "Frozen backend7dc48346/PG15.19;5completed demo runs,7demo-vpn synthetic access logs;read-only role and fixed2026period; QA/export/build/training paused;26Chrome user processes present/shared host; sequential JDBC only after HTTP",
+      "finished_utc": "2026-11-18T18:42:49.1469356Z",
+      "stage": "Step1",
+      "parameters": {
+        "duration": 45,
+        "rampup": 10,
+        "threads": 2
+      },
+      "endpoint": {
+        "db_url": "jdbc:postgresql://127.0.0.1:55432/soclite?readOnly=true&readOnlyMode=always&connectTimeout=3&socketTimeout=10",
+        "db_user": "soclite_perf_ro",
+        "period_start": "2026-01-01T00:00:00Z",
+        "period_end": "2027-01-01T00:00:00Z"
+      },
+      "max_elapsed_ms": 5000,
+      "plan_sha256": "E54D162BB5AD0BBEAE1D6A571D85050938F0E6E0AC1A88370AB64459A89B5AF7",
+      "heap": "-Xms128m -Xmx384m -XX:MaxMetaspaceSize=192m",
+      "logical_cpus": 12,
+      "started_utc": "2026-11-18T18:41:59.9055155Z",
+      "memory_available_mb": 2272,
+      "java_home": "C:\\Program Files\\Eclipse Adoptium\\jdk-25.0.0.36-hotspot"
+    },
+    "jtl_sha256": "9ab959bf267bcac66b0ee665431b097a176aaef883fee66520181602ecdde8b1",
+    "statistics": [
+      {
+        "label": "TOTAL",
+        "samples": 82,
+        "errors": 0,
+        "error_pct": 0.0,
+        "window_s": 43.825,
+        "throughput_samples_s": 1.8711,
+        "p95_ms": 18,
+        "p99_ms": 168,
+        "min_ms": 6,
+        "max_ms": 168,
+        "mean_ms": 13.671,
+        "percentile_warning": "n<100: p99 muy próximo al máximo; evidencia descriptiva"
+      },
+      {
+        "label": "JDBC_ML_runs",
+        "samples": 42,
+        "errors": 0,
+        "error_pct": 0.0,
+        "window_s": 43.825,
+        "throughput_samples_s": 0.9584,
+        "p95_ms": 17,
+        "p99_ms": 168,
+        "min_ms": 6,
+        "max_ms": 168,
+        "mean_ms": 15.381,
+        "percentile_warning": "n<100: p99 muy próximo al máximo; evidencia descriptiva"
+      },
+      {
+        "label": "JDBC_access_period",
+        "samples": 40,
+        "errors": 0,
+        "error_pct": 0.0,
+        "window_s": 41.611,
+        "throughput_samples_s": 0.9613,
+        "p95_ms": 18,
+        "p99_ms": 28,
+        "min_ms": 7,
+        "max_ms": 28,
+        "mean_ms": 11.875,
+        "percentile_warning": "n<100: p99 muy próximo al máximo; evidencia descriptiva"
+      }
+    ]
+  },
+  {
+    "metadata": {
+      "think_ms": 1000,
+      "process_exit_code": 0,
+      "os": "Microsoft Windows 10.0.26300 ",
+      "target": "Jdbc",
+      "jmeter": "5.6.3",
+      "host": "DESKTOP-FE21ERD",
+      "run_id": "20261118T184251022Z-jdbc-step2",
+      "conditions": "Frozen backend7dc48346/PG15.19;5completed demo runs,7demo-vpn synthetic access logs;read-only role and fixed2026period; QA/export/build/training paused;26Chrome user processes present/shared host; sequential JDBC only after HTTP",
+      "finished_utc": "2026-11-18T18:43:55.1000956Z",
+      "stage": "Step2",
+      "parameters": {
+        "duration": 60,
+        "rampup": 15,
+        "threads": 4
+      },
+      "endpoint": {
+        "db_url": "jdbc:postgresql://127.0.0.1:55432/soclite?readOnly=true&readOnlyMode=always&connectTimeout=3&socketTimeout=10",
+        "db_user": "soclite_perf_ro",
+        "period_start": "2026-01-01T00:00:00Z",
+        "period_end": "2027-01-01T00:00:00Z"
+      },
+      "max_elapsed_ms": 5000,
+      "plan_sha256": "E54D162BB5AD0BBEAE1D6A571D85050938F0E6E0AC1A88370AB64459A89B5AF7",
+      "heap": "-Xms128m -Xmx384m -XX:MaxMetaspaceSize=192m",
+      "logical_cpus": 12,
+      "started_utc": "2026-11-18T18:42:51.0321271Z",
+      "memory_available_mb": 2802,
+      "java_home": "C:\\Program Files\\Eclipse Adoptium\\jdk-25.0.0.36-hotspot"
+    },
+    "jtl_sha256": "dd62f58f06000ecc8e37c69e474add1aa3a126fd8255fc3367f94aceeddccbd7",
+    "statistics": [
+      {
+        "label": "TOTAL",
+        "samples": 211,
+        "errors": 0,
+        "error_pct": 0.0,
+        "window_s": 58.708,
+        "throughput_samples_s": 3.5941,
+        "p95_ms": 16,
+        "p99_ms": 74,
+        "min_ms": 4,
+        "max_ms": 208,
+        "mean_ms": 11.209,
+        "percentile_warning": "Sin IC; una sola repetición no demuestra capacidad"
+      },
+      {
+        "label": "JDBC_ML_runs",
+        "samples": 107,
+        "errors": 0,
+        "error_pct": 0.0,
+        "window_s": 58.708,
+        "throughput_samples_s": 1.8226,
+        "p95_ms": 16,
+        "p99_ms": 95,
+        "min_ms": 6,
+        "max_ms": 208,
+        "mean_ms": 12.916,
+        "percentile_warning": "Sin IC; una sola repetición no demuestra capacidad"
+      },
+      {
+        "label": "JDBC_access_period",
+        "samples": 104,
+        "errors": 0,
+        "error_pct": 0.0,
+        "window_s": 56.958,
+        "throughput_samples_s": 1.8259,
+        "p95_ms": 15,
+        "p99_ms": 20,
+        "min_ms": 4,
+        "max_ms": 25,
+        "mean_ms": 9.452,
+        "percentile_warning": "Sin IC; una sola repetición no demuestra capacidad"
+      }
+    ]
+  }
+]

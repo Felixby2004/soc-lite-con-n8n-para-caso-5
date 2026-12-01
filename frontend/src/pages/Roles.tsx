@@ -213,7 +213,7 @@ export function Roles(): JSX.Element {
 
   return (
     <div className="space-y-4">
-      <header className="flex flex-wrap items-end justify-between gap-3">
+      <header className="soc-page-header">
         <div>
           <h1 className="flex items-center gap-2 text-xl font-semibold text-slate-100">
             <KeyRound size={20} className="text-cyan-400" aria-hidden="true" />
@@ -235,7 +235,7 @@ export function Roles(): JSX.Element {
         </button>
       </header>
 
-      <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
         {/* Lista de roles */}
         <aside className="soc-panel h-fit">
           <header className="soc-panel-header">
@@ -488,7 +488,7 @@ export function Roles(): JSX.Element {
             </ul>
           ) : null}
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="soc-label" htmlFor="role-code">
                 Código *

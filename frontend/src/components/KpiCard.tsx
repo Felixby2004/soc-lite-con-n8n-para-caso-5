@@ -57,7 +57,7 @@ export function KpiCard({
 }: KpiCardProps): JSX.Element {
   if (loading) {
     return (
-      <div className={cx('soc-panel space-y-3 p-4', className)} aria-hidden="true">
+      <div className={cx('soc-panel min-w-0 space-y-3 p-4', className)} aria-hidden="true">
         <Skeleton className="h-3 w-24" />
         <Skeleton className="h-7 w-20" />
         <Skeleton className="h-3 w-32" />
@@ -72,32 +72,38 @@ export function KpiCard({
 
   return (
     <section
-      className={cx('soc-panel flex flex-col gap-2 p-4 transition-colors hover:border-slate-700', TONE_STYLES[tone], className)}
+      className={cx('soc-panel flex min-w-0 flex-col gap-3 p-4', TONE_STYLES[tone], className)}
       aria-label={`${label}: ${typeof value === 'string' || typeof value === 'number' ? value : 'valor'}`}
     >
-      <header className="flex items-start justify-between gap-2">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">{label}</h3>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-3">
+        <h3 className={cx('col-span-2 min-w-0 break-words text-sm font-medium leading-snug text-slate-300', icon ? 'min-[420px]:col-span-1' : undefined)}>
+          {label}
+        </h3>
         {icon ? (
-          <span className={cx('rounded-lg p-1.5', TONE_ICON[tone])} aria-hidden="true">
+          <span
+            className={cx('col-start-2 row-start-2 justify-self-end rounded-lg p-2 min-[420px]:row-start-1', TONE_ICON[tone])}
+            aria-hidden="true"
+          >
             {icon}
           </span>
         ) : null}
-      </header>
+        <p className="col-start-1 row-start-2 self-center text-2xl font-semibold leading-none tracking-tight tabular-nums text-inherit min-[420px]:col-span-2 sm:text-3xl">{value}</p>
+      </div>
 
-      <p className="font-mono text-2xl font-semibold leading-none text-inherit">{value}</p>
-
-      <footer className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-        {hint ? <span className="text-slate-400">{hint}</span> : null}
-        {hasTrend ? (
-          <span
-            className={cx('inline-flex items-center gap-0.5 font-medium', good ? 'text-emerald-400' : 'text-red-400')}
-          >
-            <TrendIcon size={13} aria-hidden="true" />
-            {`${isUp ? '+' : ''}${trend?.toFixed(1)} %`}
-          </span>
-        ) : null}
-        {target ? <span className="text-slate-500">Objetivo: {target}</span> : null}
-      </footer>
+      {hint || hasTrend || target ? (
+        <footer className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+          {hint ? <span className="text-slate-400">{hint}</span> : null}
+          {hasTrend ? (
+            <span
+              className={cx('inline-flex items-center gap-0.5 font-medium', good ? 'text-emerald-400' : 'text-red-400')}
+            >
+              <TrendIcon size={13} aria-hidden="true" />
+              {`${isUp ? '+' : ''}${trend?.toFixed(1)} %`}
+            </span>
+          ) : null}
+          {target ? <span className="text-slate-500">Objetivo: {target}</span> : null}
+        </footer>
+      ) : null}
     </section>
   );
 }

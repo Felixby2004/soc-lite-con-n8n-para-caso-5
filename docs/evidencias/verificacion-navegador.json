@@ -1,0 +1,68 @@
+{
+  "at": "2026-11-18T18:35:20.222Z",
+  "url": "http://localhost:8080/access",
+  "checks": [
+    {
+      "name": "Inicio de sesión y módulo Modelos reales",
+      "detail": "http://localhost:8080/access"
+    },
+    {
+      "name": "Primera visita respeta sistema claro",
+      "detail": "light"
+    },
+    {
+      "name": "Tema Claro / escritorio sin desbordamiento",
+      "detail": {
+        "viewport": 1440,
+        "document": 1440,
+        "theme": "light"
+      }
+    },
+    {
+      "name": "Tema Oscuro / escritorio sin desbordamiento",
+      "detail": {
+        "viewport": 1440,
+        "document": 1440,
+        "theme": "dark"
+      }
+    },
+    {
+      "name": "Tema Claro / movil sin desbordamiento",
+      "detail": {
+        "viewport": 390,
+        "document": 390,
+        "theme": "light"
+      }
+    },
+    {
+      "name": "Tema Oscuro / movil sin desbordamiento",
+      "detail": {
+        "viewport": 390,
+        "document": 390,
+        "theme": "dark"
+      }
+    },
+    {
+      "name": "Preferencia oscura persiste al recargar",
+      "detail": true
+    },
+    {
+      "name": "Selector operable por teclado",
+      "detail": true
+    },
+    {
+      "name": "Primera visita respeta sistema oscuro",
+      "detail": true
+    },
+    {
+      "name": "Errores JavaScript",
+      "detail": []
+    },
+    {
+      "name": "Respuestas API fallidas",
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "badResponses": []
+}

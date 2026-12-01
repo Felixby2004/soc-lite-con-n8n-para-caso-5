@@ -255,7 +255,7 @@ export function AuditLog(): JSX.Element {
 
   return (
     <div className="space-y-4">
-      <header className="flex flex-wrap items-end justify-between gap-3">
+      <header className="soc-page-header">
         <div>
           <h1 className="flex items-center gap-2 text-xl font-semibold text-slate-100">
             <ScrollText size={20} className="text-cyan-400" aria-hidden="true" />
@@ -280,7 +280,7 @@ export function AuditLog(): JSX.Element {
 
       {/* Contadores por módulo y acción */}
       {statsQuery.data ? (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <section className="soc-panel p-4">
             <h2 className="soc-panel-title mb-2">Eventos por módulo</h2>
             <ul className="space-y-1.5">
@@ -326,7 +326,7 @@ export function AuditLog(): JSX.Element {
           </section>
         </div>
       ) : statsQuery.isPending ? (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Skeleton className="h-40 w-full" />
           <Skeleton className="h-40 w-full" />
         </div>

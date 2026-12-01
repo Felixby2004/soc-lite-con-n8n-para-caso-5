@@ -1,5 +1,6 @@
 """Datos y características disponibles cuando se puntúa un acceso."""
 from dataclasses import dataclass
+from math import cos, pi, sin
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import json
@@ -12,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models import AccessLog, AccessReview
 from app.schemas.access_ml import DataScope
 from app.services.access_service import DEMO_SOURCE
+from app.services.access_ml_methodology import FEATURE_VERSION
 
 MAX_REVIEWED_EVENTS = 20_000
 OUTER_FOLDS = 5
@@ -27,9 +29,11 @@ FEATURES = {
     "unusual_hour": "Horario atípico",
     "new_device": "Dispositivo nuevo",
     "failure_burst": "Fallos previos",
-    "ioc_match": "Indicador IP vigente",
+    "hour_sin": "Hora UTC (seno)",
+    "hour_cos": "Hora UTC (coseno)",
+    "has_geo": "Geolocalización disponible",
 }
-DEMO_VERSION = "auth-features-v1"
+DEMO_VERSION = "synthetic-auth-v2"
 
 
 @dataclass(frozen=True)
@@ -38,16 +42,24 @@ class TrainingRow:
     label: int
     features: tuple[float, ...]
     heuristic_score: int
+    source: str = "synthetic-auth-v2"
+    event_key: str = ""
+    content_hash: str = ""
+    geo_available: bool | None = None
 
 
 def feature_vector(
     outcome: str, ip: bool, device: bool, network: str, baseline_size: int, signal_codes: Iterable[str],
+    timestamp: datetime | None = None, geo_available: bool = False,
 ) -> tuple[float, ...]:
     codes = set(signal_codes)
     return (
         float(outcome == "failure"), float(ip), float(device), float(network == "direct"),
         float(network in ("vpn", "proxy")), baseline_size / 100,
-        *(float(code in codes) for code in ("geo_velocity", "unusual_hour", "new_device", "failure_burst", "ioc_match")),
+        *(float(code in codes) for code in ("geo_velocity", "unusual_hour", "new_device", "failure_burst")),
+        sin(2 * pi * timestamp.astimezone(timezone.utc).hour / 24) if timestamp else 0.0,
+        cos(2 * pi * timestamp.astimezone(timezone.utc).hour / 24) if timestamp else 0.0,
+        float(geo_available),
     )
 
 
@@ -78,8 +90,11 @@ def simulated_rows() -> list[TrainingRow]:
                 if eligible and rng.random() < (anomalous_rate if label else expected_rate):
                     codes.append(code)
                     score += points
-            features = feature_vector("failure" if failed else "success", ip, device, network, history, codes)
-            rows.append(TrainingRow(start + timedelta(days=day, hours=2 * index), label, features, min(100, score)))
+            timestamp = start + timedelta(days=day, hours=2 * index)
+            geo = rng.random() < 0.75
+            features = feature_vector("failure" if failed else "success", ip, device, network, history, codes, timestamp, geo)
+            rows.append(TrainingRow(timestamp, label, features, min(100, score),
+                                    event_key=f"synthetic:{day}:{index}", geo_available=geo))
     return rows
 
 
@@ -96,6 +111,7 @@ async def load_training_data(
         select(
             AccessLog.occurred_at, AccessReview.label, AccessLog.outcome, AccessLog.source_ip.is_not(None),
             AccessLog.device_id.is_not(None), AccessLog.network, AccessLog.baseline_size, AccessLog.signals, AccessLog.score,
+            AccessLog.source, AccessLog.event_id, AccessLog.fingerprint, AccessLog.latitude.is_not(None),
         )
         .select_from(AccessLog)
         .join(AccessReview, AccessReview.access_log_id == AccessLog.id)
@@ -104,9 +120,10 @@ async def load_training_data(
         .limit(MAX_REVIEWED_EVENTS + 1)
     )
     rows = [
-        TrainingRow(ts, int(label == "anomalous"),
-                    feature_vector(outcome, ip, device, network, size, (signal["code"] for signal in signals)), score)
-        for ts, label, outcome, ip, device, network, size, signals, score in reviewed
+        TrainingRow(ts.astimezone(timezone.utc), int(label == "anomalous"),
+                    feature_vector(outcome, ip, device, network, size, (signal["code"] for signal in signals), ts, geo),
+                     score, source, f"{source}:{event_id}", fingerprint, geo)
+        for ts, label, outcome, ip, device, network, size, signals, score, source, event_id, fingerprint, geo in reviewed
     ]
     if len(rows) > MAX_REVIEWED_EVENTS:
         raise ValueError(f"El período supera {MAX_REVIEWED_EVENTS} eventos revisados. Reduce la ventana.")
@@ -114,8 +131,14 @@ async def load_training_data(
 
 
 def dataset_fingerprint(rows: Sequence[TrainingRow]) -> str:
-    payload = [(row.timestamp.astimezone(timezone.utc).isoformat(), row.label, row.features, row.heuristic_score)
-               for row in rows]
+    payload = [FEATURE_VERSION, [(row.timestamp.astimezone(timezone.utc).isoformat(), row.label, row.features,
+                                  row.heuristic_score, row.source, row.event_key, row.content_hash) for row in rows]]
+    return sha256(json.dumps(payload, separators=(",", ":")).encode()).hexdigest()
+
+
+def event_fingerprint(rows: Sequence[TrainingRow]) -> str:
+    """Identidad de la prueba independiente de etiquetas/features que podrían revisarse."""
+    payload = [(r.source, r.event_key, r.timestamp.astimezone(timezone.utc).isoformat()) for r in rows]
     return sha256(json.dumps(payload, separators=(",", ":")).encode()).hexdigest()
 
 
@@ -134,6 +157,7 @@ def utc_day(row: TrainingRow) -> str:
 
 
 def chronological_split(rows: Sequence[TrainingRow]) -> tuple[list[TrainingRow], list[TrainingRow], list[TrainingRow]]:
+    rows = sorted(rows, key=lambda row: (row.timestamp, row.event_key))
     day_order = sorted({utc_day(row) for row in rows})
     development_days = len(day_order) * 70 // 100
     if development_days < OUTER_FOLDS + INNER_FOLDS + 1:

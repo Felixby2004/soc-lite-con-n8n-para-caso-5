@@ -1,0 +1,59 @@
+[
+  {
+    "run_id": 3,
+    "docx_tables": 7,
+    "docx_figures": 1,
+    "xlsx_sheets": [
+      "Evaluación",
+      "Procedencia y congelación",
+      "Particiones",
+      "Métricas en prueba final",
+      "Matrices de confusión",
+      "Validación cruzada externa",
+      "Comparación pareada",
+      "Configuración elegida",
+      "ROC",
+      "PR"
+    ],
+    "xlsx_charts": 2,
+    "content": "IDs, procedencia, huellas y métricas finales coinciden con API"
+  },
+  {
+    "run_id": 4,
+    "docx_tables": 7,
+    "docx_figures": 1,
+    "xlsx_sheets": [
+      "Evaluación",
+      "Procedencia y congelación",
+      "Particiones",
+      "Métricas en prueba final",
+      "Matrices de confusión",
+      "Validación cruzada externa",
+      "Comparación pareada",
+      "Configuración elegida",
+      "ROC",
+      "PR"
+    ],
+    "xlsx_charts": 2,
+    "content": "IDs, procedencia, huellas y métricas finales coinciden con API"
+  },
+  {
+    "run_id": 5,
+    "docx_tables": 7,
+    "docx_figures": 1,
+    "xlsx_sheets": [
+      "Evaluación",
+      "Procedencia y congelación",
+      "Particiones",
+      "Métricas en prueba final",
+      "Matrices de confusión",
+      "Validación cruzada externa",
+      "Comparación pareada",
+      "Configuración elegida",
+      "ROC",
+      "PR"
+    ],
+    "xlsx_charts": 2,
+    "content": "IDs, procedencia, huellas y métricas finales coinciden con API"
+  }
+]

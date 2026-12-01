@@ -12,6 +12,7 @@ import { AlertCircle, Eye, EyeOff, Loader2, LogIn, ShieldHalf, ShieldCheck } fro
 import { useAuth } from '@/context/AuthContext';
 import { getErrorMessage } from '@/utils/errors';
 import { cx } from '@/utils/format';
+import { ThemeSelector } from '@/components/ThemeSelector';
 
 /** Esquema de validación del formulario de acceso. */
 const loginSchema = z.object({
@@ -73,13 +74,14 @@ export function Login(): JSX.Element {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-950 px-4 py-10">
-      <div className="grid w-full max-w-5xl gap-0 overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60 shadow-panel lg:grid-cols-[1.05fr_1fr]">
+    <div className="relative flex min-h-screen items-center justify-center bg-slate-950 px-4 py-16">
+      <div className="absolute right-4 top-4"><ThemeSelector /></div>
+      <div className="soc-panel grid w-full max-w-5xl gap-0 overflow-hidden rounded-2xl lg:grid-cols-[1.05fr_1fr]">
         {/* Panel de marca */}
         <aside className="relative hidden flex-col justify-between border-r border-slate-800 bg-gradient-to-br from-slate-900 via-slate-950 to-cyan-950/40 p-8 lg:flex">
           <div>
             <div className="flex items-center gap-2.5">
-              <span className="rounded-lg border border-cyan-800/70 bg-cyan-950/60 p-2 text-cyan-400">
+              <span className="soc-brand-symbol">
                 <ShieldHalf size={24} aria-hidden="true" />
               </span>
               <div>
@@ -123,7 +125,7 @@ export function Login(): JSX.Element {
         <section className="p-6 sm:p-8">
           <div className="mb-6 lg:hidden">
             <div className="flex items-center gap-2">
-              <span className="rounded-lg border border-cyan-800/70 bg-cyan-950/60 p-1.5 text-cyan-400">
+              <span className="soc-brand-symbol">
                 <ShieldHalf size={20} aria-hidden="true" />
               </span>
               <span className="text-base font-semibold text-slate-100">SOC-Lite</span>
@@ -186,7 +188,7 @@ export function Login(): JSX.Element {
                 <button
                   type="button"
                   onClick={() => setShowPassword((current) => !current)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1.5 text-slate-500 hover:text-slate-300"
+                  className="soc-icon-btn absolute right-1 top-1/2 h-8 w-8 -translate-y-1/2"
                   aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}

@@ -1,0 +1,22 @@
+﻿run_id,target,stage,label,samples,errors,error_pct,window_s,throughput_samples_s,p95_ms,p99_ms,min_ms,max_ms,mean_ms,percentile_warning
+20261118T183807664Z-http-baseline,Http,Baseline,TOTAL,27,0,0.0,27.862,0.9691,72,144,20,144,54.926,n<100: p99 muy próximo al máximo; evidencia descriptiva
+20261118T183807664Z-http-baseline,Http,Baseline,HTTP_ML_dataset,9,0,0.0,25.767,0.3493,144,144,62,144,77.333,n<100: p99 muy próximo al máximo; evidencia descriptiva
+20261118T183807664Z-http-baseline,Http,Baseline,HTTP_ML_runs,9,0,0.0,25.603,0.3515,71,71,55,71,61.778,n<100: p99 muy próximo al máximo; evidencia descriptiva
+20261118T183807664Z-http-baseline,Http,Baseline,HTTP_ML_methodology,9,0,0.0,25.551,0.3522,33,33,20,33,25.667,n<100: p99 muy próximo al máximo; evidencia descriptiva
+20261118T183842451Z-http-step1,Http,Step1,TOTAL,79,0,0.0,43.715,1.8072,98,129,20,129,55.544,n<100: p99 muy próximo al máximo; evidencia descriptiva
+20261118T183842451Z-http-step1,Http,Step1,HTTP_ML_dataset,27,0,0.0,43.313,0.6234,128,129,54,129,73.074,n<100: p99 muy próximo al máximo; evidencia descriptiva
+20261118T183842451Z-http-step1,Http,Step1,HTTP_ML_runs,26,0,0.0,41.48,0.6268,67,67,53,67,62.269,n<100: p99 muy próximo al máximo; evidencia descriptiva
+20261118T183842451Z-http-step1,Http,Step1,HTTP_ML_methodology,26,0,0.0,41.434,0.6275,37,108,20,108,30.615,n<100: p99 muy próximo al máximo; evidencia descriptiva
+20261118T183933040Z-http-step2,Http,Step2,TOTAL,201,0,0.0,58.642,3.4276,85,147,19,251,56.711,Sin IC; una sola repetición no demuestra capacidad
+20261118T183933040Z-http-step2,Http,Step2,HTTP_ML_dataset,69,0,0.0,58.642,1.1766,108,135,57,135,72.942,n<100: p99 muy próximo al máximo; evidencia descriptiva
+20261118T183933040Z-http-step2,Http,Step2,HTTP_ML_runs,66,0,0.0,55.738,1.1841,78,251,47,251,67.045,n<100: p99 muy próximo al máximo; evidencia descriptiva
+20261118T183933040Z-http-step2,Http,Step2,HTTP_ML_methodology,66,0,0.0,55.697,1.185,37,168,19,168,29.409,n<100: p99 muy próximo al máximo; evidencia descriptiva
+20261118T184123985Z-jdbc-baseline,Jdbc,Baseline,TOTAL,29,0,0.0,28.737,1.0092,22,165,7,165,15.552,n<100: p99 muy próximo al máximo; evidencia descriptiva
+20261118T184123985Z-jdbc-baseline,Jdbc,Baseline,JDBC_ML_runs,15,0,0.0,28.737,0.522,165,165,7,165,19.8,n<100: p99 muy próximo al máximo; evidencia descriptiva
+20261118T184123985Z-jdbc-baseline,Jdbc,Baseline,JDBC_access_period,14,0,0.0,26.542,0.5275,22,22,7,22,11.0,n<100: p99 muy próximo al máximo; evidencia descriptiva
+20261118T184159890Z-jdbc-step1,Jdbc,Step1,TOTAL,82,0,0.0,43.825,1.8711,18,168,6,168,13.671,n<100: p99 muy próximo al máximo; evidencia descriptiva
+20261118T184159890Z-jdbc-step1,Jdbc,Step1,JDBC_ML_runs,42,0,0.0,43.825,0.9584,17,168,6,168,15.381,n<100: p99 muy próximo al máximo; evidencia descriptiva
+20261118T184159890Z-jdbc-step1,Jdbc,Step1,JDBC_access_period,40,0,0.0,41.611,0.9613,18,28,7,28,11.875,n<100: p99 muy próximo al máximo; evidencia descriptiva
+20261118T184251022Z-jdbc-step2,Jdbc,Step2,TOTAL,211,0,0.0,58.708,3.5941,16,74,4,208,11.209,Sin IC; una sola repetición no demuestra capacidad
+20261118T184251022Z-jdbc-step2,Jdbc,Step2,JDBC_ML_runs,107,0,0.0,58.708,1.8226,16,95,6,208,12.916,Sin IC; una sola repetición no demuestra capacidad
+20261118T184251022Z-jdbc-step2,Jdbc,Step2,JDBC_access_period,104,0,0.0,56.958,1.8259,15,20,4,25,9.452,Sin IC; una sola repetición no demuestra capacidad

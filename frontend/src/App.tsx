@@ -21,6 +21,7 @@ import TriageStats from '@/pages/TriageStats';
 import NotFound from '@/pages/NotFound';
 import PublicDataset from '@/pages/PublicDataset';
 import AccessMonitoring from '@/pages/AccessMonitoring';
+import JMeterPerformance from '@/pages/JMeterPerformance';
 
 /** Tabla de rutas de la aplicación (ver README del frontend). */
 export function App(): JSX.Element {
@@ -73,6 +74,7 @@ export function App(): JSX.Element {
             }
           />
 
+          <Route path="rendimiento-jmeter" element={<ProtectedRoute role="admin"><JMeterPerformance /></ProtectedRoute>} />
           <Route path="forbidden" element={<Forbidden />} />
           <Route path="*" element={<NotFound />} />
         </Route>

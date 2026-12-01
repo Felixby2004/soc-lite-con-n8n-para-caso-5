@@ -1,0 +1,6 @@
+# Nunca versionar secretos, tokens ni trazas con datos de acceso.
+local/
+lib/*.jar
+results/raw/
+__pycache__/
+*.log

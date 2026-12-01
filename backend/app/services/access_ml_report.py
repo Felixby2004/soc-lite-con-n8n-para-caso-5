@@ -15,25 +15,42 @@ FIGURE_TITLE = "Curvas ROC y precisión sensibilidad"
 METHOD = (
     "Desarrollo, validación y prueba se separaron por días UTC. Optuna optimizó la precisión promedio en tres pliegues "
     "internos por cada uno de los cinco pliegues externos. El umbral se eligió en validación. "
-    "Las métricas y curvas corresponden a prueba. La comparación pareada usa bloques por día UTC."
+    "Las métricas y curvas indican explícitamente validación o prueba final abierta. "
+    "La prueba exige confirmación conjunta M1–M3 congelados; la comparación pareada usa bloques por día UTC. "
+    "La demostración sintética no acredita eficacia operativa; existe posible sesgo en eventos revisados."
 )
 PARTITIONS = {"development": "Desarrollo", "validation": "Validación", "test": "Prueba"}
-ALGORITHMS = {"logistic": "Regresión logística", "tree": "Árbol de decisión"}
+ALGORITHMS = {"logistic": "M1 · Regresión logística", "tree": "M2 · Árbol de decisión", "forest": "M3 · Bosque aleatorio"}
 MODEL_COLOR = "#087f8c"
 HEURISTIC_COLOR = "#b76230"
 
 
+def metrics_heading(result: dict):
+    return "Métricas en validación" if result.get("evaluation_stage") == "validation" else "Métricas en prueba final"
+
+
 def report_tables(result: dict):
+    yield "Procedencia y congelación", (
+        ("Evidencia", "Valor"),
+        ("Huella SHA-256", result["dataset_sha256"]),
+        ("Etapa de evaluación", "Validación; prueba aún cerrada" if result.get("evaluation_stage") == "validation" else "Prueba final abierta"),
+        ("Versión atributos", result.get("preprocessing", {}).get("feature_version", "Versión histórica")),
+        ("Prueba congelada", result.get("test_sha256", "Sin metadatos históricos")),
+        ("Modelo/umbral congelado", result.get("freeze", {}).get("signature", "Sin registro histórico")),
+        ("Cohorte final", str(result.get("comparison_run_ids", "No abierta"))),
+        ("Sesgo de selección", result.get("eda", {}).get("selection_bias", "Posible selección no aleatoria de accesos revisados")),
+    )
     yield "Particiones", (
         ("Partición", "Eventos", "Esperados", "Anómalos", "Días UTC"),
         *((PARTITIONS[key], part["events"], part["expected"], part["anomalous"], part["days"])
           for key, part in result["partitions"].items()),
     )
-    yield "Métricas en prueba", (
+    yield metrics_heading(result), (
         ("Métrica", "Modelo", "Heurística"),
         *((label, percentage(result["model"][key]), percentage(result["heuristic"][key])) for label, key in (
             ("ROC AUC", "roc_auc"), ("Precisión promedio", "average_precision"), ("Precisión al umbral", "precision"),
             ("Sensibilidad", "recall"), ("Especificidad", "specificity"), ("F1", "f1"), ("Exactitud", "accuracy"),
+            ("Tasa de falsos positivos", "false_positive_rate"),
         )),
         ("Umbral del puntaje", f'{result["model"]["threshold"]:.4f}', "50/100"),
     )
@@ -102,7 +119,7 @@ def render_workbook(context: str, result: dict) -> bytes:
         for cell in sheet[1]:
             cell.font = Font(bold=True)
         sheet.freeze_panes = "A2"
-    metrics = book["Métricas en prueba"]
+    metrics = book[metrics_heading(result)]
     for row, key in enumerate(("roc_auc", "average_precision", "precision", "recall", "specificity", "f1", "accuracy"), 2):
         for column, method in enumerate(("model", "heuristic"), 2):
             value = result[method][key]
@@ -130,8 +147,16 @@ def render_workbook(context: str, result: dict) -> bytes:
 
 
 def render_model_report(run_id: int, config: dict, result: dict, format: EvaluationFormat) -> bytes:
-    scope = "Muestra simulada" if config["scope"] == "demo" else "Eventos operativos revisados"
-    context = f"Ejecución {run_id}. {scope}. {ALGORITHMS[config['algorithm']]}. {config['trials']} ensayos por búsqueda."
+    scope = "Muestra simulada (no evidencia operativa)" if config["scope"] == "demo" else "Eventos operativos revisados"
+    if result.get("final_evaluation"):
+        result = {**result, **result["final_evaluation"], "evaluation_stage": "final"}
+    # Compatibilidad de reportes históricos: no presentar un resultado antiguo como congelado.
+    for method in ("model", "heuristic"):
+        if "false_positive_rate" not in result[method]:
+            metrics = result[method]
+            result = {**result, method: {**metrics, "false_positive_rate": 1 - metrics["specificity"] if metrics["specificity"] is not None else None}}
+    stage = "Validación; prueba cerrada" if result.get("evaluation_stage") == "validation" else "Prueba final"
+    context = f"Ejecución {run_id}. {scope}. {ALGORITHMS[config['algorithm']]}. {config['trials']} ensayos por búsqueda. {stage}."
     if format == "xlsx":
         return render_workbook(context, result)
     renderer = render_pdf_sections if format == "pdf" else render_docx_sections

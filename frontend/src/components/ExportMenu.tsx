@@ -112,7 +112,7 @@ export function ExportMenu({
           role="menu"
           aria-label={contextLabel ?? 'Opciones de exportación'}
           className={cx(
-            'absolute z-40 mt-2 w-64 animate-fade-in overflow-hidden rounded-xl border border-slate-800 bg-slate-900 shadow-panel',
+            'soc-panel absolute z-40 mt-2 w-64 max-w-[calc(100vw-2rem)] animate-fade-in overflow-hidden',
             align === 'right' ? 'right-0' : 'left-0',
           )}
         >
@@ -127,7 +127,7 @@ export function ExportMenu({
                 <button
                   type="button"
                   role="menuitem"
-                  className="flex w-full items-start gap-2.5 px-3 py-2 text-left text-sm text-slate-200 transition-colors hover:bg-slate-800/70 disabled:opacity-50"
+                  className="soc-menu-option flex w-full items-start gap-2.5 px-3 py-2 text-left text-sm text-slate-200 transition-colors enabled:hover:bg-slate-800/70"
                   onClick={() => void handleExport(option)}
                   disabled={busy !== null}
                 >

@@ -1,0 +1,107 @@
+{
+  "run_id": 5,
+  "scope": "demo",
+  "heuristic": {
+    "score": 0,
+    "signals": [],
+    "baseline_size": 0,
+    "severity": null
+  },
+  "probability": 0.2796982076498172,
+  "threshold": 0.25935487821434394,
+  "flagged": true,
+  "severity": "medium",
+  "contributions": [
+    {
+      "code": "failed",
+      "label": "Acceso fallido",
+      "value": 1,
+      "reference": 0,
+      "delta": 0.09887525021191346
+    },
+    {
+      "code": "hour_sin",
+      "label": "Hora UTC (seno)",
+      "value": -1,
+      "reference": 6.123233995736766e-17,
+      "delta": -0.042104523911099756
+    },
+    {
+      "code": "history",
+      "label": "Tamaño del historial",
+      "value": 0,
+      "reference": 0.38,
+      "delta": 0.04049479350456975
+    },
+    {
+      "code": "has_geo",
+      "label": "Geolocalización disponible",
+      "value": 0,
+      "reference": 1,
+      "delta": -0.018160998718065258
+    },
+    {
+      "code": "has_device",
+      "label": "Dispositivo disponible",
+      "value": 0,
+      "reference": 1,
+      "delta": -0.01737501831523569
+    },
+    {
+      "code": "has_ip",
+      "label": "IP disponible",
+      "value": 0,
+      "reference": 1,
+      "delta": 0.010978283440971737
+    },
+    {
+      "code": "vpn_or_proxy",
+      "label": "Conexión VPN o proxy",
+      "value": 1,
+      "reference": 0,
+      "delta": -0.00701568941511449
+    },
+    {
+      "code": "direct",
+      "label": "Conexión directa",
+      "value": 0,
+      "reference": 1,
+      "delta": 0.003975468492569079
+    },
+    {
+      "code": "geo_velocity",
+      "label": "Velocidad geográfica",
+      "value": 0,
+      "reference": 0,
+      "delta": 0
+    },
+    {
+      "code": "unusual_hour",
+      "label": "Horario atípico",
+      "value": 0,
+      "reference": 0,
+      "delta": 0
+    },
+    {
+      "code": "new_device",
+      "label": "Dispositivo nuevo",
+      "value": 0,
+      "reference": 0,
+      "delta": 0
+    },
+    {
+      "code": "failure_burst",
+      "label": "Fallos previos",
+      "value": 0,
+      "reference": 0,
+      "delta": 0
+    },
+    {
+      "code": "hour_cos",
+      "label": "Hora UTC (coseno)",
+      "value": -1.8369701987210297e-16,
+      "reference": -6.123233995736765e-17,
+      "delta": 0
+    }
+  ]
+}

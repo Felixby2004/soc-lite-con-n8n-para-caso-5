@@ -352,7 +352,7 @@ export function Users(): JSX.Element {
 
   return (
     <div className="space-y-4">
-      <header className="flex flex-wrap items-end justify-between gap-3">
+      <header className="soc-page-header">
         <div>
           <h1 className="flex items-center gap-2 text-xl font-semibold text-slate-100">
             <UsersIcon size={20} className="text-cyan-400" aria-hidden="true" />
@@ -491,7 +491,7 @@ export function Users(): JSX.Element {
             </ul>
           ) : null}
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="soc-label" htmlFor="user-username">
                 Usuario *
@@ -575,7 +575,7 @@ export function Users(): JSX.Element {
           {!editing ? (
             <fieldset>
               <legend className="soc-label">Roles iniciales</legend>
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {roles.map((role) => (
                   <label key={role.id} className="flex items-start gap-2 rounded-lg border border-slate-800 bg-slate-950/40 px-3 py-2 text-sm">
                     <input

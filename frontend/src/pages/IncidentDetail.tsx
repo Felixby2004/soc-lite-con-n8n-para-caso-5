@@ -291,7 +291,7 @@ export function IncidentDetail(): JSX.Element {
         </div>
       </section>
 
-      <div className="grid gap-4 xl:grid-cols-[1.5fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         {/* Alertas vinculadas */}
         <section className="soc-panel overflow-hidden">
           <header className="soc-panel-header">
@@ -468,7 +468,7 @@ export function IncidentDetail(): JSX.Element {
         }
       >
         <div className="space-y-3">
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
               <label className="soc-label" htmlFor="edit-status">
                 Estado

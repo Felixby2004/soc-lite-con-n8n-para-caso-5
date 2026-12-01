@@ -80,7 +80,7 @@ function Panel({
   className?: string;
 }): JSX.Element {
   return (
-    <section className={cx('soc-panel', className)}>
+    <section className={cx('soc-panel min-w-0', className)}>
       <header className="soc-panel-header">
         <h2 className="soc-panel-title flex items-center gap-2">
           {icon}
@@ -88,7 +88,7 @@ function Panel({
         </h2>
         {actions}
       </header>
-      <div className="p-4">{children}</div>
+      <div className="p-4 [overflow-wrap:anywhere]">{children}</div>
     </section>
   );
 }
@@ -98,7 +98,7 @@ function Field({ label, children }: { label: string; children: ReactNode }): JSX
   return (
     <div className="min-w-0">
       <p className="text-[11px] uppercase tracking-wide text-slate-500">{label}</p>
-      <div className="mt-0.5 truncate text-sm text-slate-200">{children}</div>
+      <div className="mt-0.5 text-sm text-slate-200 [overflow-wrap:anywhere]">{children}</div>
     </div>
   );
 }
@@ -266,14 +266,14 @@ export function AlertDetail(): JSX.Element {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="alert-detail space-y-4">
       {/* Navegación superior */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button type="button" className="soc-btn-ghost px-2 py-1 text-xs" onClick={() => navigate(-1)}>
           <ArrowLeft size={14} aria-hidden="true" />
           Volver al listado
         </button>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             className="soc-btn-secondary py-1.5 text-xs"
@@ -294,8 +294,8 @@ export function AlertDetail(): JSX.Element {
 
       {/* Cabecera */}
       <section className="soc-panel p-4">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0 flex-1">
+        <div className="grid items-start gap-4 sm:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="min-w-0 [overflow-wrap:anywhere]">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-mono text-sm text-cyan-400">#{alert.id}</span>
               <SeverityBadge severity={alert.severity} />
@@ -350,7 +350,7 @@ export function AlertDetail(): JSX.Element {
             </div>
           </div>
 
-          <div className="flex flex-col items-end gap-2">
+          <div className="flex flex-col items-start gap-2 sm:items-end">
             <p className="text-[11px] uppercase tracking-wide text-slate-500">Riesgo calculado</p>
             <RiskScore score={alert.risk_score} className="text-2xl" />
             {triage?.confidence !== null && triage?.confidence !== undefined && canReadTriage ? (
@@ -360,7 +360,7 @@ export function AlertDetail(): JSX.Element {
         </div>
 
         {/* Ficha técnica */}
-        <div className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-800 pt-4 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="alert-detail-fields mt-4 grid gap-3 border-t border-slate-800 pt-4">
           <Field label="IP origen">
             <span className="font-mono">{alert.source_ip ?? '—'}</span>
           </Field>
@@ -389,9 +389,9 @@ export function AlertDetail(): JSX.Element {
         </div>
       </section>
 
-      <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
+      <div className="alert-detail-grid grid gap-4">
         {/* Columna principal */}
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           {/* Resumen LLM */}
           <Panel
             title="Resumen del modelo de triaje"
@@ -435,7 +435,7 @@ export function AlertDetail(): JSX.Element {
                           <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-slate-700 bg-slate-900 font-mono text-[10px] text-cyan-400">
                             {index + 1}
                           </span>
-                          <span>{step}</span>
+                          <span className="min-w-0">{step}</span>
                         </li>
                       ))}
                     </ol>
@@ -457,9 +457,9 @@ export function AlertDetail(): JSX.Element {
                         .map((action) => (
                           <li
                             key={`${action.order}-${action.action}`}
-                            className="flex items-start justify-between gap-3 rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2"
+                            className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2"
                           >
-                            <span className="flex gap-2 text-sm text-slate-200">
+                            <span className="flex min-w-0 flex-[1_1_12rem] gap-2 text-sm text-slate-200">
                               <span className="font-mono text-xs text-slate-500">{action.order}.</span>
                               {action.action}
                             </span>
@@ -629,7 +629,7 @@ export function AlertDetail(): JSX.Element {
         </div>
 
         {/* Columna lateral: acciones + timeline */}
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <Panel title="Panel de acciones" icon={<ShieldAlert size={14} className="text-cyan-400" aria-hidden="true" />}>
             <div className="space-y-4">
               {/* Cambio de estado */}
@@ -637,10 +637,10 @@ export function AlertDetail(): JSX.Element {
                 <label className="soc-label" htmlFor="alert-status">
                   Cambiar estado
                 </label>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <select
                     id="alert-status"
-                    className="soc-input"
+                    className="soc-input min-w-0 flex-[1_1_10rem]"
                     value={statusDraft}
                     onChange={(event) => setStatusDraft(event.target.value as AlertStatus | '')}
                     disabled={!canWrite}
@@ -654,7 +654,7 @@ export function AlertDetail(): JSX.Element {
                   </select>
                   <button
                     type="button"
-                    className="soc-btn-primary shrink-0"
+                    className="soc-btn-primary ml-auto shrink-0"
                     disabled={!canWrite || !statusDraft || statusMutation.isPending}
                     title={canWrite ? undefined : 'Necesitas el permiso alerts:write'}
                     onClick={() => {
@@ -671,10 +671,10 @@ export function AlertDetail(): JSX.Element {
                 <label className="soc-label" htmlFor="alert-assignee">
                   Asignar analista
                 </label>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <select
                     id="alert-assignee"
-                    className="soc-input"
+                    className="soc-input min-w-0 flex-[1_1_10rem]"
                     value={assignee}
                     onChange={(event) => setAssignee(event.target.value ? Number(event.target.value) : '')}
                     disabled={!canWrite || !canReadUsers}
@@ -690,7 +690,7 @@ export function AlertDetail(): JSX.Element {
                   </select>
                   <button
                     type="button"
-                    className="soc-btn-secondary shrink-0"
+                    className="soc-btn-secondary ml-auto shrink-0"
                     disabled={!canWrite || assignee === '' || statusMutation.isPending}
                     onClick={() => statusMutation.mutate({ assigned_to: assignee === '' ? null : Number(assignee) })}
                   >
@@ -838,25 +838,25 @@ export function AlertDetail(): JSX.Element {
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between gap-3">
                 <dt className="text-slate-500">Activo (agent_name)</dt>
-                <dd className="font-mono text-slate-200">{alert.agent_name ?? '—'}</dd>
+                <dd className="min-w-0 text-right font-mono text-slate-200">{alert.agent_name ?? '—'}</dd>
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-slate-500">ID de agente</dt>
-                <dd className="font-mono text-slate-200">{alert.agent_id ?? '—'}</dd>
+                <dd className="min-w-0 text-right font-mono text-slate-200">{alert.agent_id ?? '—'}</dd>
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-slate-500">Grupos de regla</dt>
-                <dd className="text-right text-slate-200">
+                <dd className="min-w-0 text-right text-slate-200">
                   {alert.rule_groups && alert.rule_groups.length > 0 ? alert.rule_groups.join(', ') : '—'}
                 </dd>
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-slate-500">Fuente</dt>
-                <dd className="text-slate-200">{alert.source_name ?? alert.source_type}</dd>
+                <dd className="min-w-0 text-right text-slate-200">{alert.source_name ?? alert.source_type}</dd>
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-slate-500">ID externo</dt>
-                <dd className="truncate font-mono text-slate-200">{alert.external_id ?? '—'}</dd>
+                <dd className="min-w-0 text-right font-mono text-slate-200">{alert.external_id ?? '—'}</dd>
               </div>
             </dl>
           </Panel>

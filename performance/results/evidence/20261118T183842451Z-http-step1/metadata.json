@@ -1,0 +1,30 @@
+﻿{
+    "think_ms":  1000,
+    "process_exit_code":  0,
+    "os":  "Microsoft Windows 10.0.26300 ",
+    "target":  "Http",
+    "jmeter":  "5.6.3",
+    "host":  "DESKTOP-FE21ERD",
+    "run_id":  "20261118T183842451Z-http-step1",
+    "conditions":  "Frozen backend7dc48346; admin-demo token memory only;5completed runs,7demo-vpn synthetic logs,HTTPdataset1200synthetic; QA/export/build/training paused by coordinator; Chrome26user processes remain,shared host; sequential HTTP only",
+    "finished_utc":  "2026-11-18T18:39:31.1462395Z",
+    "stage":  "Step1",
+    "parameters":  {
+                       "duration":  45,
+                       "rampup":  10,
+                       "threads":  2
+                   },
+    "endpoint":  {
+                     "scope":  "demo",
+                     "api_prefix":  "/api/v1",
+                     "days":  90,
+                     "origin":  "http://localhost:8080"
+                 },
+    "max_elapsed_ms":  5000,
+    "plan_sha256":  "F5B750266CDEBFC39C905B52CDA492D9F9A4BAD499843A25EFB5C12F2F6CF2BC",
+    "heap":  "-Xms128m -Xmx384m -XX:MaxMetaspaceSize=192m",
+    "logical_cpus":  12,
+    "started_utc":  "2026-11-18T18:38:42.4653482Z",
+    "memory_available_mb":  2298,
+    "java_home":  "C:\\Program Files\\Eclipse Adoptium\\jdk-25.0.0.36-hotspot"
+}

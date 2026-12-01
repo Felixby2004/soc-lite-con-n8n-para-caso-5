@@ -1,0 +1,8 @@
+{
+  "status": 409,
+  "detail": {
+    "detail": "Ya hay una ejecución en cola o en curso; se evitó duplicar el trabajo.",
+    "code": "CONFLICT",
+    "trace_id": "edb53074-152a-48e1-91a6-f70713ad0636"
+  }
+}

@@ -1,0 +1,83 @@
+[
+  {
+    "run_id": 3,
+    "scope": "demo",
+    "algorithm": "logistic",
+    "file": "modelo-accesos-demo-run-3.pdf",
+    "bytes": 234833,
+    "dataset_sha256": "45a8da30c3df66687770fa45fd109d9b1aae429da47ad1563c35bdbfb8d84093",
+    "test_sha256": "33e605be15b7af1149eb47621eeee388340baf68da8999cf8c2a513ba15fa65a"
+  },
+  {
+    "run_id": 3,
+    "scope": "demo",
+    "algorithm": "logistic",
+    "file": "modelo-accesos-demo-run-3.docx",
+    "bytes": 233985,
+    "dataset_sha256": "45a8da30c3df66687770fa45fd109d9b1aae429da47ad1563c35bdbfb8d84093",
+    "test_sha256": "33e605be15b7af1149eb47621eeee388340baf68da8999cf8c2a513ba15fa65a"
+  },
+  {
+    "run_id": 3,
+    "scope": "demo",
+    "algorithm": "logistic",
+    "file": "modelo-accesos-demo-run-3.xlsx",
+    "bytes": 18127,
+    "dataset_sha256": "45a8da30c3df66687770fa45fd109d9b1aae429da47ad1563c35bdbfb8d84093",
+    "test_sha256": "33e605be15b7af1149eb47621eeee388340baf68da8999cf8c2a513ba15fa65a"
+  },
+  {
+    "run_id": 4,
+    "scope": "demo",
+    "algorithm": "tree",
+    "file": "modelo-accesos-demo-run-4.pdf",
+    "bytes": 249674,
+    "dataset_sha256": "45a8da30c3df66687770fa45fd109d9b1aae429da47ad1563c35bdbfb8d84093",
+    "test_sha256": "33e605be15b7af1149eb47621eeee388340baf68da8999cf8c2a513ba15fa65a"
+  },
+  {
+    "run_id": 4,
+    "scope": "demo",
+    "algorithm": "tree",
+    "file": "modelo-accesos-demo-run-4.docx",
+    "bytes": 250299,
+    "dataset_sha256": "45a8da30c3df66687770fa45fd109d9b1aae429da47ad1563c35bdbfb8d84093",
+    "test_sha256": "33e605be15b7af1149eb47621eeee388340baf68da8999cf8c2a513ba15fa65a"
+  },
+  {
+    "run_id": 4,
+    "scope": "demo",
+    "algorithm": "tree",
+    "file": "modelo-accesos-demo-run-4.xlsx",
+    "bytes": 16614,
+    "dataset_sha256": "45a8da30c3df66687770fa45fd109d9b1aae429da47ad1563c35bdbfb8d84093",
+    "test_sha256": "33e605be15b7af1149eb47621eeee388340baf68da8999cf8c2a513ba15fa65a"
+  },
+  {
+    "run_id": 5,
+    "scope": "demo",
+    "algorithm": "forest",
+    "file": "modelo-accesos-demo-run-5.pdf",
+    "bytes": 228227,
+    "dataset_sha256": "45a8da30c3df66687770fa45fd109d9b1aae429da47ad1563c35bdbfb8d84093",
+    "test_sha256": "33e605be15b7af1149eb47621eeee388340baf68da8999cf8c2a513ba15fa65a"
+  },
+  {
+    "run_id": 5,
+    "scope": "demo",
+    "algorithm": "forest",
+    "file": "modelo-accesos-demo-run-5.docx",
+    "bytes": 229087,
+    "dataset_sha256": "45a8da30c3df66687770fa45fd109d9b1aae429da47ad1563c35bdbfb8d84093",
+    "test_sha256": "33e605be15b7af1149eb47621eeee388340baf68da8999cf8c2a513ba15fa65a"
+  },
+  {
+    "run_id": 5,
+    "scope": "demo",
+    "algorithm": "forest",
+    "file": "modelo-accesos-demo-run-5.xlsx",
+    "bytes": 18172,
+    "dataset_sha256": "45a8da30c3df66687770fa45fd109d9b1aae429da47ad1563c35bdbfb8d84093",
+    "test_sha256": "33e605be15b7af1149eb47621eeee388340baf68da8999cf8c2a513ba15fa65a"
+  }
+]

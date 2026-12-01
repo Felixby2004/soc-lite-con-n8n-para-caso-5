@@ -12,7 +12,11 @@ import { queryClient } from '@/api/queryClient';
 import { AuthProvider } from '@/context/AuthContext';
 import { ToastProvider } from '@/components/Toast';
 import { ErrorBoundary } from '@/components/States';
+import { ThemeProvider } from '@/context/ThemeContext';
+import { initialTheme } from '@/utils/theme';
 import './index.css';
+
+document.documentElement.dataset.theme = initialTheme();
 
 const container = document.getElementById('root');
 if (!container) {
@@ -21,6 +25,7 @@ if (!container) {
 
 ReactDOM.createRoot(container).render(
   <React.StrictMode>
+    <ThemeProvider>
     <ErrorBoundary>
       <BrowserRouter>
         <QueryClientProvider client={queryClient}>
@@ -32,5 +37,6 @@ ReactDOM.createRoot(container).render(
         </QueryClientProvider>
       </BrowserRouter>
     </ErrorBoundary>
+    </ThemeProvider>
   </React.StrictMode>,
 );

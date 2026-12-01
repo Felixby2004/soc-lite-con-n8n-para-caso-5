@@ -1,0 +1,11 @@
+{
+  "http_base_url": "http://localhost:8080",
+  "api_prefix": "/api/v1",
+  "scope": "demo",
+  "days": 90,
+  "db_url": "jdbc:postgresql://127.0.0.1:55432/soclite?readOnly=true&readOnlyMode=always&connectTimeout=3&socketTimeout=10",
+  "db_user": "soclite_perf_ro",
+  "db_password": "REEMPLAZAR_SOLO_EN_LOCAL_CONFIG_NO_VERSIONADO",
+  "period_start": "2026-01-01T00:00:00Z",
+  "period_end": "2027-01-01T00:00:00Z"
+}

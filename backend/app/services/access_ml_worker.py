@@ -2,6 +2,7 @@
 import asyncio
 import logging
 from datetime import datetime, timezone
+from time import perf_counter
 
 from sqlalchemy import func, select, update
 
@@ -42,10 +43,13 @@ async def execute(run_id: int, configuration: dict, started: datetime) -> None:
     trials = []
     config = ModelConfiguration.model_validate(configuration)
     total_trials = (OUTER_FOLDS + 1) * config.trials
+    clock = perf_counter()
 
     def record(trial: dict) -> None:
         trials.append(trial)
-        progress = {"completed": len(trials), "total": total_trials, "trials": list(trials)}
+        progress = {"completed": len(trials), "total": total_trials, "trials": list(trials),
+                    "stage": trial["stage"], "duration_seconds": perf_counter() - clock,
+                    "deduplication": "Única ejecución activa y bloqueo asesor del trabajador PostgreSQL."}
         asyncio.run_coroutine_threadsafe(save(run_id, progress=progress), loop).result()
 
     try:
@@ -54,13 +58,23 @@ async def execute(run_id: int, configuration: dict, started: datetime) -> None:
         async with AsyncSessionLocal() as db:
             rows, total = await load_training_data(db, config.scope, config.days, started)
         result, artifact = await asyncio.to_thread(train_model, rows, total, config, record)
-        await save(run_id, status="completed", result=result, artifact=artifact, finished_at=datetime.now(timezone.utc))
-    except ValueError as error:
-        await save(run_id, status="failed", error=str(error), finished_at=datetime.now(timezone.utc))
-    except Exception:
-        logger.exception("Falló el entrenamiento %s", run_id)
-        await save(run_id, status="failed", error="El trabajador no pudo completar el entrenamiento.",
-                   finished_at=datetime.now(timezone.utc))
+        await save(run_id, status="completed", result=result, artifact=artifact, finished_at=datetime.now(timezone.utc),
+                   progress={"completed": len(trials), "total": len(trials), "requested_total": total_trials,
+                             "trials": trials, "stage": "frozen", "duration_seconds": perf_counter() - clock,
+                             "stop_reason": "completed", "test_opened": False})
+    except (Exception, asyncio.CancelledError) as error:
+        cancelled = isinstance(error, asyncio.CancelledError)
+        cause = str(error) if isinstance(error, ValueError) else (
+            "Interrupción del trabajador" if cancelled else f"Fallo {type(error).__name__}; consulta el registro del trabajador.")
+        if not isinstance(error, ValueError) and not cancelled:
+            logger.exception("Falló el entrenamiento %s", run_id)
+        await asyncio.shield(save(run_id, status="failed", error=cause, finished_at=datetime.now(timezone.utc),
+                         progress={"completed": len(trials), "total": total_trials, "trials": trials,
+                                   "stage": "failed", "duration_seconds": perf_counter() - clock,
+                                   "failure": {"type": type(error).__name__, "cause": cause,
+                                               "interrupted": cancelled, "at": datetime.now(timezone.utc).isoformat()}}))
+        if cancelled:
+            raise
 
 
 async def serve() -> None:
@@ -76,6 +90,9 @@ async def serve() -> None:
                             await db.execute(update(AccessModelRun).where(AccessModelRun.status == "running").values(
                                 status="failed", error="La ejecución se interrumpió. Inicia una nueva para reintentar.",
                                 finished_at=datetime.now(timezone.utc),
+                                progress=AccessModelRun.progress.op("||")({"stage": "failed", "failure": {
+                                    "type": "WorkerRestart", "cause": "El trabajador reinició con la ejecución activa.",
+                                    "interrupted": True, "at": datetime.now(timezone.utc).isoformat()}}),
                             ))
                         while True:
                             # Comprueba que sigue activa la conexión dueña del bloqueo.
