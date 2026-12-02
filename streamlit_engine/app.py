@@ -1,9 +1,13 @@
 import json
+from pathlib import Path
+import sys
 
 import pandas as pd
 import streamlit as st
 
-from experiment import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from streamlit_engine.experiment import (
     ALGORITHMS, ROOT, chronological_split, dataset_fingerprint,
     run_experiment, simulated_rows,
 )
