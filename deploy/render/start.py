@@ -73,7 +73,9 @@ def main():
                     await worker
 
     app.router.lifespan_context = lifespan
+    app.router.routes[:] = [route for route in app.router.routes if route.path != "/"]
     app.mount("/assets", StaticFiles(directory="web/assets"))
+
     @app.get("/{page:path}", include_in_schema=False)
     async def frontend(page: str):
         if page == "api" or page.startswith("api/"):
