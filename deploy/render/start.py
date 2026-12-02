@@ -1,6 +1,7 @@
 """Start the public demo's web UI, API and model queue in a single process."""
 import asyncio
 from contextlib import asynccontextmanager, closing, suppress
+import mimetypes
 import os
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -74,6 +75,7 @@ def main():
 
     app.router.lifespan_context = lifespan
     app.router.routes[:] = [route for route in app.router.routes if route.path != "/"]
+    mimetypes.add_type("text/javascript", ".js")
     app.mount("/assets", StaticFiles(directory="web/assets"))
 
     @app.get("/{page:path}", include_in_schema=False)
