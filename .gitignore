@@ -42,7 +42,8 @@ yarn-error.log*
 
 # --- Datos locales y artefactos ---
 storage/
-data/
+data/*
+!data/synthetic-auth-v2.csv
 *.sqlite3
 *.db
 backend/storage/

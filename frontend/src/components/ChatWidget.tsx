@@ -63,7 +63,7 @@ export function ChatWidget(): JSX.Element {
     setError('');
     setSending(true);
     try {
-      const { reply } = await sendChatMessage(nextMessages.slice(-20));
+      const { reply } = await sendChatMessage(nextMessages.slice(-20), language);
       setMessages((current) => [...current, { role: 'assistant', content: reply }]);
     } catch (requestError) {
       setError(getErrorMessage(requestError));
@@ -140,14 +140,14 @@ export function ChatWidget(): JSX.Element {
             <span className="soc-chat-avatar"><Bot size={19} aria-hidden="true" /></span>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold text-slate-100">{t('Asistente SOC-Lite')}</p>
-              <p className="text-[11px] text-slate-400">{t('Con Gemini · listo para ayudarte')}</p>
+              <p className="text-[11px] text-slate-400">{t('Ayuda para usar SOC-Lite')}</p>
             </div>
             <button type="button" className="soc-chat-icon" onClick={closeChat} aria-label={t('Cerrar chat')}>
               <X size={18} />
             </button>
           </header>
 
-          <div className="soc-chat-privacy">{t('Los mensajes se envían a Google Gemini. No incluyas datos sensibles ni credenciales.')}</div>
+          <div className="soc-chat-privacy">{t('Si Gemini está configurado, recibe los mensajes del chat. Evita compartir datos sensibles o credenciales.')}</div>
 
           <div className="soc-chat-messages" ref={messagesRef} aria-live="polite">
             {messages.map((message, index) => (
@@ -172,7 +172,7 @@ export function ChatWidget(): JSX.Element {
               </div>
             ))}
             {sending ? (
-              <div className="soc-chat-loading"><LoaderCircle size={15} className="animate-spin" />{t('Gemini está respondiendo…')}</div>
+              <div className="soc-chat-loading"><LoaderCircle size={15} className="animate-spin" />{t('El asistente está respondiendo…')}</div>
             ) : null}
           </div>
 

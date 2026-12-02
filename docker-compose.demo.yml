@@ -1,6 +1,18 @@
 # Uso: docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build
 # Solo escucha en loopback. No ejecuta acciones ni notificaciones externas.
 services:
+  streamlit:
+    build:
+      context: .
+      dockerfile: streamlit_engine/Dockerfile
+    ports:
+      - '127.0.0.1:8501:8501'
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=5)"]
+      interval: 10s
+      timeout: 7s
+      retries: 8
+
   postgres:
     environment:
       TZ: America/Lima

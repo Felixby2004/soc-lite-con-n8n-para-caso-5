@@ -13,15 +13,37 @@ identifica las ejecuciones #3, #4 y #5 y sus límites.
 Despliegue Windows desde esta carpeta:
 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/deploy-demo.ps1`.
 Aplicación: http://localhost:8080/access → **Modelos**.
+Motor Streamlit: http://localhost:8501.
 Usuario de demostración: `admin` / `Admin123!`.
 La demo sintética valida el recorrido, no la eficacia operativa; el triaje LLM
 se ejecuta simulado y no realiza bloqueos ni notificaciones externas.
 
 El asistente de chat de SOC-Lite permite consultas por texto y dictado desde el
-widget inferior derecho. Para habilitar respuestas IA, configura `GEMINI_API_KEY`
-en el `.env` usado por el backend (opcionalmente `GEMINI_MODEL`). La clave se
-mantiene en el servidor; los mensajes enviados al asistente se procesan con
-Google Gemini, por lo que no se deben incluir credenciales ni información sensible.
+widget inferior derecho, con permiso de micrófono en un navegador compatible.
+Sin clave, ofrece ayuda local sobre los módulos. Con `GEMINI_API_KEY` en el
+entorno del backend, Google Gemini procesa los mensajes del chat.
+
+### Datos del artículo y hosting
+
+[synthetic-auth-v2.csv](data/synthetic-auth-v2.csv) contiene los 1 200 accesos
+sintéticos, sus etiquetas, los 13 atributos y la partición temporal
+(840 de desarrollo, 180 de validación, 180 de prueba).
+Se regenera con `python scripts/export_synthetic_dataset.py`. La huella del
+conjunto es `45a8da30c3df66687770fa45fd109d9b1aae429da47ad1563c35bdbfb8d84093`.
+La muestra OpenSSH es independiente del conjunto de entrenamiento.
+
+Streamlit reutiliza las funciones del motor web. Muestra los resultados del
+artículo y permite entrenar en una sesión nueva con validación temporal.
+Para ejecutarlo por separado, instala `streamlit_engine/requirements.txt` en
+un entorno virtual y ejecuta `python -m streamlit run streamlit_engine/app.py`.
+En Streamlit Community Cloud, selecciona `streamlit_engine/app.py` como
+archivo de entrada y Python 3.12. Solo requiere los archivos del repositorio.
+
+La web y PostgreSQL están definidos en [render.yaml](render.yaml) para el plan
+gratuito de Render. Usa una base nueva para la demostración. Render genera
+`CLOUD_ADMIN_PASSWORD` para el usuario `admin` y claves de servicio separadas.
+El PostgreSQL gratuito de Render caduca a los 30 días. La demo alojada incluye
+la web, la API y el trabajador de modelos en un solo servicio.
 
 ## Caso 5 · Monitoreo de accesos
 

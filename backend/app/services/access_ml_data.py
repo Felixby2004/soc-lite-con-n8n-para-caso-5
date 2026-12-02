@@ -1,19 +1,19 @@
 """Datos y características disponibles cuando se puntúa un acceso."""
+from __future__ import annotations
+
 from dataclasses import dataclass
 from math import cos, pi, sin
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import json
 from random import Random
-from typing import Iterable, Sequence
+from typing import TYPE_CHECKING, Iterable, Sequence
 
-from sqlalchemy import func, select
-from sqlalchemy.ext.asyncio import AsyncSession
-
-from app.models import AccessLog, AccessReview
-from app.schemas.access_ml import DataScope
-from app.services.access_service import DEMO_SOURCE
 from app.services.access_ml_methodology import FEATURE_VERSION
+
+if TYPE_CHECKING:
+    from sqlalchemy.ext.asyncio import AsyncSession
+    from app.schemas.access_ml import DataScope
 
 MAX_REVIEWED_EVENTS = 20_000
 OUTER_FOLDS = 5
@@ -104,6 +104,11 @@ async def load_training_data(
     if scope == "demo":
         rows = simulated_rows()
         return rows, len(rows)
+
+    from sqlalchemy import func, select
+
+    from app.models import AccessLog, AccessReview
+    from app.services.access_service import DEMO_SOURCE
 
     filters = (AccessLog.source != DEMO_SOURCE, AccessLog.occurred_at.between(now - timedelta(days=days), now))
     total = await db.scalar(select(func.count()).select_from(AccessLog).where(*filters))

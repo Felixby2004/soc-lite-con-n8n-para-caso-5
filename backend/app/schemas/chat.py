@@ -18,6 +18,7 @@ class ChatMessage(BaseModel):
 
 
 class ChatRequest(BaseModel):
+    language: Literal["es", "en"] = "es"
     messages: list[ChatMessage] = Field(min_length=1, max_length=20)
 
     @model_validator(mode="after")

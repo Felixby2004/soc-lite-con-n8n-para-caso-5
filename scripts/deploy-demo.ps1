@@ -31,6 +31,7 @@ try {
         }
     } finally { [Console]::OutputEncoding = $previousEncoding }
     Write-Host 'SOC-Lite: http://localhost:8080'
+    Write-Host 'Streamlit: http://localhost:8501'
     Write-Host 'API: http://localhost:8080/docs'
     $n8nAddress = & docker @composeArgs port n8n 5678
     Write-Host "n8n: http://$n8nAddress"
