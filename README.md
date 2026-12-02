@@ -27,7 +27,7 @@ En **SQL Editor → New query**, selecciona el rol `postgres`. En GitHub pulsa *
 
 | Paso | Archivo | Resultado esperado |
 | --- | --- | --- |
-| 1. Crear el esquema | [supabase-init.sql](db/supabase-init.sql) | El mensaje `Esquema soclite listo`. |
+| 1. Crear el esquema | [supabase-init.sql](db/supabase-init.sql) | El mensaje `Esquema soclite listo` y las tablas `soclite.users` y `soclite.research_access_samples`. |
 | 2. Poblar las tablas | [supabase-seed.sql](db/supabase-seed.sql) | `desarrollo: 840`, `validacion: 180`, `prueba: 180`, `total: 1200`. Este paso también carga roles, permisos, activos y alertas de demostración. |
 | 3. Preparar los accesos | [supabase-credentials.sql](db/supabase-credentials.sql) | `postgres_password` para Vercel y `admin_password` para ingresar como `admin` a SOC-Lite. Si el paso solicita `pgcrypto`, actívalo en **Database → Extensions** y vuelve a ejecutarlo. |
 

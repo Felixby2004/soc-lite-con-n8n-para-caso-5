@@ -11,7 +11,7 @@ SET search_path TO soclite, public;
 -- ---------------------------------------------------------------------
 -- 1. PERMISOS (catálogo módulo:acción)
 -- ---------------------------------------------------------------------
-INSERT INTO permissions (code, module, action, description) VALUES
+INSERT INTO soclite.permissions (code, module, action, description) VALUES
  ('dashboard:read','dashboard','read','Ver dashboard y métricas'),
  ('alerts:read','alerts','read','Consultar alertas'),
  ('alerts:write','alerts','write','Actualizar/asignar alertas'),
@@ -39,7 +39,7 @@ ON CONFLICT (code) DO NOTHING;
 -- ---------------------------------------------------------------------
 -- 2. ROLES
 -- ---------------------------------------------------------------------
-INSERT INTO roles (code, name, description, is_system) VALUES
+INSERT INTO soclite.roles (code, name, description, is_system) VALUES
  ('admin','Administrador','Control total del sistema y la configuración', TRUE),
  ('soc_manager','Jefe de SOC','Supervisión, métricas, reportes y gestión de incidentes', TRUE),
  ('analyst','Analista SOC','Triaje, gestión de alertas e incidentes', TRUE),
@@ -48,41 +48,41 @@ INSERT INTO roles (code, name, description, is_system) VALUES
 ON CONFLICT (code) DO NOTHING;
 
 -- admin: todos los permisos
-INSERT INTO role_permissions (role_id, permission_id)
-SELECT r.id, p.id FROM roles r CROSS JOIN permissions p WHERE r.code = 'admin'
+INSERT INTO soclite.role_permissions (role_id, permission_id)
+SELECT r.id, p.id FROM soclite.roles r CROSS JOIN soclite.permissions p WHERE r.code = 'admin'
 ON CONFLICT DO NOTHING;
 
 -- soc_manager
-INSERT INTO role_permissions (role_id, permission_id)
-SELECT r.id, p.id FROM roles r JOIN permissions p ON p.code IN (
+INSERT INTO soclite.role_permissions (role_id, permission_id)
+SELECT r.id, p.id FROM soclite.roles r JOIN soclite.permissions p ON p.code IN (
  'dashboard:read','alerts:read','alerts:write','triage:read','triage:run','incidents:read',
  'incidents:write','assets:read','assets:write','reports:read','reports:export',
  'users:read','roles:read','audit:read','audit:export','settings:read')
 WHERE r.code = 'soc_manager' ON CONFLICT DO NOTHING;
 
 -- analyst
-INSERT INTO role_permissions (role_id, permission_id)
-SELECT r.id, p.id FROM roles r JOIN permissions p ON p.code IN (
+INSERT INTO soclite.role_permissions (role_id, permission_id)
+SELECT r.id, p.id FROM soclite.roles r JOIN soclite.permissions p ON p.code IN (
  'dashboard:read','alerts:read','alerts:write','triage:read','triage:run','incidents:read',
  'incidents:write','assets:read','reports:read')
 WHERE r.code = 'analyst' ON CONFLICT DO NOTHING;
 
 -- auditor
-INSERT INTO role_permissions (role_id, permission_id)
-SELECT r.id, p.id FROM roles r JOIN permissions p ON p.code IN (
+INSERT INTO soclite.role_permissions (role_id, permission_id)
+SELECT r.id, p.id FROM soclite.roles r JOIN soclite.permissions p ON p.code IN (
  'dashboard:read','alerts:read','triage:read','incidents:read','reports:read',
  'audit:read','audit:export','users:read','roles:read')
 WHERE r.code = 'auditor' ON CONFLICT DO NOTHING;
 
 -- viewer
-INSERT INTO role_permissions (role_id, permission_id)
-SELECT r.id, p.id FROM roles r JOIN permissions p ON p.code IN ('dashboard:read','alerts:read','triage:read')
+INSERT INTO soclite.role_permissions (role_id, permission_id)
+SELECT r.id, p.id FROM soclite.roles r JOIN soclite.permissions p ON p.code IN ('dashboard:read','alerts:read','triage:read')
 WHERE r.code = 'viewer' ON CONFLICT DO NOTHING;
 
 -- ---------------------------------------------------------------------
 -- 3. USUARIOS DEMO  (bcrypt vía pgcrypto)
 -- ---------------------------------------------------------------------
-INSERT INTO users (username, email, full_name, hashed_password, department, phone, is_system) VALUES
+INSERT INTO soclite.users (username, email, full_name, hashed_password, department, phone, is_system) VALUES
  ('admin','admin@example.org','Administrador SOC-Lite', crypt('Admin123!', gen_salt('bf',12)), 'TI / Seguridad','+56 2 2345 6700', TRUE),
  ('soc_manager','manager@example.org','Rodrigo Salinas (Jefe SOC)', crypt('Manager123!', gen_salt('bf',12)), 'Ciberseguridad','+56 2 2345 6701', FALSE),
  ('analista1','analista1@example.org','Ana Torres', crypt('Analyst123!', gen_salt('bf',12)), 'Ciberseguridad','+56 2 2345 6702', FALSE),
@@ -91,9 +91,9 @@ INSERT INTO users (username, email, full_name, hashed_password, department, phon
  ('visor1','visor@example.org','Diego Fuentes (Dirección)', crypt('Viewer123!', gen_salt('bf',12)), 'Gerencia','+56 2 2345 6705', FALSE)
 ON CONFLICT (username) DO NOTHING;
 
-INSERT INTO user_roles (user_id, role_id, granted_by)
-SELECT u.id, r.id, (SELECT id FROM users WHERE username='admin')
-FROM users u JOIN roles r ON
+INSERT INTO soclite.user_roles (user_id, role_id, granted_by)
+SELECT u.id, r.id, (SELECT id FROM soclite.users WHERE username='admin')
+FROM soclite.users u JOIN soclite.roles r ON
   (u.username = 'admin'      AND r.code = 'admin')      OR
   (u.username = 'soc_manager' AND r.code = 'soc_manager') OR
   (u.username IN ('analista1','analista2') AND r.code = 'analyst') OR
@@ -104,7 +104,7 @@ ON CONFLICT DO NOTHING;
 -- ---------------------------------------------------------------------
 -- 4. INVENTARIO DE ACTIVOS
 -- ---------------------------------------------------------------------
-INSERT INTO assets (hostname, ip_address, asset_type, criticality, business_owner, location, os_family, tags, is_internet_facing) VALUES
+INSERT INTO soclite.assets (hostname, ip_address, asset_type, criticality, business_owner, location, os_family, tags, is_internet_facing) VALUES
  ('SRV-DC01','10.0.0.5','server','critical','TI','Datacenter principal','Windows Server 2022','{dominio,ad}','f'),
  ('SRV-DB01','10.0.0.9','server','critical','TI','Datacenter principal','Ubuntu 22.04','{postgres,datos}','f'),
  ('SRV-WEB01','10.0.1.10','server','high','Marketing','DMZ','Ubuntu 22.04','{nginx,publico}','t'),
@@ -118,7 +118,7 @@ ON CONFLICT (hostname) DO NOTHING;
 -- ---------------------------------------------------------------------
 -- 5. OBJETIVOS KPI (baseline de gestión)
 -- ---------------------------------------------------------------------
-INSERT INTO kpi_targets (kpi_code, description, target_value, unit, direction) VALUES
+INSERT INTO soclite.kpi_targets (kpi_code, description, target_value, unit, direction) VALUES
  ('mttt_critical','MTTT para alertas críticas','900','seconds','lower_is_better'),
  ('mttt_high','MTTT para alertas altas','3600','seconds','lower_is_better'),
  ('fp_rate','Tasa de falsos positivos tolerada','0.30','percent','lower_is_better'),
@@ -130,7 +130,7 @@ ON CONFLICT (kpi_code) DO NOTHING;
 -- ---------------------------------------------------------------------
 -- 6. INTEGRACIONES
 -- ---------------------------------------------------------------------
-INSERT INTO integrations (code, name, category, base_url, config, secret_ref) VALUES
+INSERT INTO soclite.integrations (code, name, category, base_url, config, secret_ref) VALUES
  ('wazuh','Wazuh Manager','siem','https://wazuh.org.local:55000','{"verify_tls": true, "poll_interval_sec": 0}','WAZUH_API_TOKEN'),
  ('opnsense','OPNsense IDS','siem','https://fw.org.local','{"verify_tls": false}','OPNSENSE_API_KEY'),
  ('virustotal','VirusTotal','ti','https://www.virustotal.com/api/v3','{"rate_limit_per_min": 4}','VIRUSTOTAL_API_KEY'),
@@ -146,52 +146,52 @@ ON CONFLICT (code) DO NOTHING;
 -- ---------------------------------------------------------------------
 -- 7. ALERTAS DE DEMOSTRACIÓN
 -- ---------------------------------------------------------------------
-INSERT INTO alerts (alert_fingerprint, source_type, source_name, rule_id, rule_level, rule_description,
+INSERT INTO soclite.alerts (alert_fingerprint, source_type, source_name, rule_id, rule_level, rule_description,
                     rule_groups, severity, severity_raw, status, source_ip, dest_ip, agent_name, asset_id,
                     mitre_technique, full_log, raw_payload, risk_score, verdict, assigned_to, occurred_at, triaged_at)
 VALUES
  ('wazuh:5710:10.0.4.21:2025-01-31T14:20Z','wazuh','wazuh-manager','5710',10,
   'Attempt to login using a non-existent user','{authentication_failed,sshd}', 'high',10,'triaged',
-  '203.0.113.44','10.0.4.21','WKS-CONTAB01',(SELECT id FROM assets WHERE hostname='WKS-CONTAB01'),
+  '203.0.113.44','10.0.4.21','WKS-CONTAB01',(SELECT id FROM soclite.assets WHERE hostname='WKS-CONTAB01'),
   'T1110.001','sshd: Failed password for invalid user admin from 203.0.113.44',
-  '{"decoder":"sshd","location":"/var/log/auth.log"}',82,'true_positive',(SELECT id FROM users WHERE username='analista1'),
+  '{"decoder":"sshd","location":"/var/log/auth.log"}',82,'true_positive',(SELECT id FROM soclite.users WHERE username='analista1'),
   now() - INTERVAL '2 hours', now() - INTERVAL '2 hours' + INTERVAL '3 minutes'),
 
  ('wazuh:60106:10.0.1.10:2025-01-31T13:05Z','wazuh','wazuh-manager','60106',7,
   'Multiple web server 400 error codes from same source IP','{web,appsec}', 'medium',7,'triaged',
-  '198.51.100.77','10.0.1.10','SRV-WEB01',(SELECT id FROM assets WHERE hostname='SRV-WEB01'),
+  '198.51.100.77','10.0.1.10','SRV-WEB01',(SELECT id FROM soclite.assets WHERE hostname='SRV-WEB01'),
   'T1595.002','nginx: 42 requests with status 400 in 60s','{"decoder":"web-accesslog"}',34,'benign',
-  (SELECT id FROM users WHERE username='analista2'), now() - INTERVAL '5 hours', now() - INTERVAL '5 hours' + INTERVAL '8 minutes'),
+  (SELECT id FROM soclite.users WHERE username='analista2'), now() - INTERVAL '5 hours', now() - INTERVAL '5 hours' + INTERVAL '8 minutes'),
 
  ('opnsense:ids_alert:10.0.9.31:2025-01-31T11:40Z','opnsense','opnsense-ids','IDS-9001',12,
   'ET MALWARE Possible Cobalt Strike Beacon','{ids,et_malware}', 'critical',12,'escalated',
-  '10.0.9.31','192.0.2.55','PLC-PLANTA1',(SELECT id FROM assets WHERE hostname='PLC-PLANTA1'),
+  '10.0.9.31','192.0.2.55','PLC-PLANTA1',(SELECT id FROM soclite.assets WHERE hostname='PLC-PLANTA1'),
   'T1071.001','Suricata: ET MALWARE Cobalt Strike Malleable C2','{"sid":"2019141"}',95,'true_positive',
-  (SELECT id FROM users WHERE username='soc_manager'), now() - INTERVAL '1 day', now() - INTERVAL '1 day' + INTERVAL '2 minutes'),
+  (SELECT id FROM soclite.users WHERE username='soc_manager'), now() - INTERVAL '1 day', now() - INTERVAL '1 day' + INTERVAL '2 minutes'),
 
  ('wazuh:5501:10.0.0.9:2025-01-30T09:12Z','wazuh','wazuh-manager','5501',5,
   'PAM: Login session opened','{pam,syslog}', 'info',5,'false_positive',
-  '10.0.4.21','10.0.0.9','SRV-DB01',(SELECT id FROM assets WHERE hostname='SRV-DB01'),
+  '10.0.4.21','10.0.0.9','SRV-DB01',(SELECT id FROM soclite.assets WHERE hostname='SRV-DB01'),
   NULL,'pam_unix(cron:session): session opened for user postgres','{"decoder":"pam"}',5,'false_positive',
-  (SELECT id FROM users WHERE username='analista1'), now() - INTERVAL '2 days', now() - INTERVAL '2 days' + INTERVAL '1 minute'),
+  (SELECT id FROM soclite.users WHERE username='analista1'), now() - INTERVAL '2 days', now() - INTERVAL '2 days' + INTERVAL '1 minute'),
 
  ('wazuh:87105:10.0.0.5:2025-01-31T16:02Z','wazuh','wazuh-manager','87105',12,
   'Possible ransomware behavior detected: mass file encryption','{ransomware,sysmon}', 'critical',12,'pending',
-  '10.0.4.55','10.0.0.5','SRV-DC01',(SELECT id FROM assets WHERE hostname='SRV-DC01'),
+  '10.0.4.55','10.0.0.5','SRV-DC01',(SELECT id FROM soclite.assets WHERE hostname='SRV-DC01'),
   'T1486','sysmon: 1200 file writes with extension .locked in 30s','{"decoder":"sysmon"}',NULL,NULL,
   NULL, now() - INTERVAL '12 minutes', NULL)
 ON CONFLICT (alert_fingerprint) DO NOTHING;
 
 -- Triajes (resultados LLM) para las alertas demo
-INSERT INTO triage_results (alert_id, verdict, severity, risk_score, confidence, summary, reasoning,
+INSERT INTO soclite.triage_results (alert_id, verdict, severity, risk_score, confidence, summary, reasoning,
        recommended_actions, mitre_techniques, iocs, model_name, model_provider, prompt_version,
        tokens_in, tokens_out, latency_ms, tools_used, human_feedback, feedback_by, feedback_at, is_current)
-SELECT a.id, v.verdict::triage_verdict, v.severity::severity_level, v.risk_score, v.confidence,
+SELECT a.id, v.verdict::soclite.triage_verdict, v.severity::soclite.severity_level, v.risk_score, v.confidence,
        v.summary, v.reasoning::jsonb, v.actions::jsonb, v.mitre::text[], v.iocs::jsonb,
        'llama3.1:8b','ollama','triage_v3', 2140, 372, 6180,
        ARRAY['abuseipdb_lookup','geoip_lookup','wazuh_context'], v.feedback,
-       (SELECT id FROM users WHERE username='analista1'), now() - INTERVAL '1 hour', TRUE
-FROM alerts a
+       (SELECT id FROM soclite.users WHERE username='analista1'), now() - INTERVAL '1 hour', TRUE
+FROM soclite.alerts a
 JOIN (VALUES
  ('wazuh:5710:10.0.4.21:2025-01-31T14:20Z','true_positive','high',82,0.91,
   'Ataque de fuerza bruta SSH contra WKS-CONTAB01 desde IP con 94% de reputación maliciosa en AbuseIPDB (312 reportes). 187 intentos en 4 minutos con usuarios inexistentes; no se observa autenticación exitosa.',
@@ -218,63 +218,63 @@ JOIN (VALUES
   '{}','[]','confirmed_fp')
 ) AS v(fp, verdict, severity, risk_score, confidence, summary, reasoning, actions, mitre, iocs, feedback)
   ON a.alert_fingerprint = v.fp
-WHERE NOT EXISTS (SELECT 1 FROM triage_results t WHERE t.alert_id = a.id);
+WHERE NOT EXISTS (SELECT 1 FROM soclite.triage_results t WHERE t.alert_id = a.id);
 
 -- Enriquecimiento de ejemplo
-INSERT INTO enrichment_data (alert_id, provider, indicator, indicator_type, verdict, score, malicious_count, total_engines, country, asn, as_owner, raw_response, cache_hit)
+INSERT INTO soclite.enrichment_data (alert_id, provider, indicator, indicator_type, verdict, score, malicious_count, total_engines, country, asn, as_owner, raw_response, cache_hit)
 SELECT a.id, 'abuseipdb', '203.0.113.44','ip','malicious',94,312,NULL,'CN','AS4134','CHINANET-BACKBONE','{"abuseConfidenceScore":94,"totalReports":312}', FALSE
-FROM alerts a WHERE a.alert_fingerprint='wazuh:5710:10.0.4.21:2025-01-31T14:20Z'
-AND NOT EXISTS (SELECT 1 FROM enrichment_data e WHERE e.alert_id = a.id AND e.provider = 'abuseipdb' AND e.indicator = '203.0.113.44')
+FROM soclite.alerts a WHERE a.alert_fingerprint='wazuh:5710:10.0.4.21:2025-01-31T14:20Z'
+AND NOT EXISTS (SELECT 1 FROM soclite.enrichment_data e WHERE e.alert_id = a.id AND e.provider = 'abuseipdb' AND e.indicator = '203.0.113.44')
 ON CONFLICT DO NOTHING;
 
-INSERT INTO enrichment_data (alert_id, provider, indicator, indicator_type, verdict, score, malicious_count, total_engines, country, asn, as_owner, raw_response, cache_hit)
+INSERT INTO soclite.enrichment_data (alert_id, provider, indicator, indicator_type, verdict, score, malicious_count, total_engines, country, asn, as_owner, raw_response, cache_hit)
 SELECT a.id, 'virustotal', '192.0.2.55','ip','malicious',88,52,72,'NL','AS9009','M247 Europe','{"last_analysis_stats":{"malicious":52,"suspicious":4,"harmless":16}}', FALSE
-FROM alerts a WHERE a.alert_fingerprint='opnsense:ids_alert:10.0.9.31:2025-01-31T11:40Z'
-AND NOT EXISTS (SELECT 1 FROM enrichment_data e WHERE e.alert_id = a.id AND e.provider = 'virustotal' AND e.indicator = '192.0.2.55')
+FROM soclite.alerts a WHERE a.alert_fingerprint='opnsense:ids_alert:10.0.9.31:2025-01-31T11:40Z'
+AND NOT EXISTS (SELECT 1 FROM soclite.enrichment_data e WHERE e.alert_id = a.id AND e.provider = 'virustotal' AND e.indicator = '192.0.2.55')
 ON CONFLICT DO NOTHING;
 
-INSERT INTO enrichment_data (alert_id, provider, indicator, indicator_type, verdict, score, country, asn, as_owner, raw_response, cache_hit)
+INSERT INTO soclite.enrichment_data (alert_id, provider, indicator, indicator_type, verdict, score, country, asn, as_owner, raw_response, cache_hit)
 SELECT a.id, 'geoip', '198.51.100.77','ip','clean',0,'CL','AS27651','ENTEL CHILE','{"city":"Santiago","country":"CL"}', TRUE
-FROM alerts a WHERE a.alert_fingerprint='wazuh:60106:10.0.1.10:2025-01-31T13:05Z'
-AND NOT EXISTS (SELECT 1 FROM enrichment_data e WHERE e.alert_id = a.id AND e.provider = 'geoip' AND e.indicator = '198.51.100.77')
+FROM soclite.alerts a WHERE a.alert_fingerprint='wazuh:60106:10.0.1.10:2025-01-31T13:05Z'
+AND NOT EXISTS (SELECT 1 FROM soclite.enrichment_data e WHERE e.alert_id = a.id AND e.provider = 'geoip' AND e.indicator = '198.51.100.77')
 ON CONFLICT DO NOTHING;
 
 -- Incidente de demostración (caso OT)
-INSERT INTO incidents (incident_code, title, description, status, priority, severity, category,
+INSERT INTO soclite.incidents (incident_code, title, description, status, priority, severity, category,
                        mitre_tactics, detected_at, owner_id, impact, created_by)
 VALUES ('INC-2025-00088','Posible compromiso de PLC en red OT (baliza Cobalt Strike)',
         'Detección de beaconing hacia infraestructura C2 desde activo OT PLC-PLANTA1. Aislado preventivamente.',
         'contained','p1','critical','intrusion','{Command and Control,Lateral Movement}',
-        now() - INTERVAL '1 day', (SELECT id FROM users WHERE username='soc_manager'),
+        now() - INTERVAL '1 day', (SELECT id FROM soclite.users WHERE username='soc_manager'),
         'Potencial interrupción de línea de producción y riesgo de movimiento lateral hacia SCADA.',
-        (SELECT id FROM users WHERE username='analista1'))
+        (SELECT id FROM soclite.users WHERE username='analista1'))
 ON CONFLICT (incident_code) DO NOTHING;
 
-INSERT INTO incident_alerts (incident_id, alert_id, linked_by)
-SELECT i.id, a.id, (SELECT id FROM users WHERE username='soc_manager')
-FROM incidents i, alerts a
+INSERT INTO soclite.incident_alerts (incident_id, alert_id, linked_by)
+SELECT i.id, a.id, (SELECT id FROM soclite.users WHERE username='soc_manager')
+FROM soclite.incidents i CROSS JOIN soclite.alerts a
 WHERE i.incident_code='INC-2025-00088'
   AND a.alert_fingerprint='opnsense:ids_alert:10.0.9.31:2025-01-31T11:40Z'
 ON CONFLICT DO NOTHING;
 
-INSERT INTO incident_actions (incident_id, action_type, description, status, automated, performed_by, started_at, finished_at)
+INSERT INTO soclite.incident_actions (incident_id, action_type, description, status, automated, performed_by, started_at, finished_at)
 SELECT i.id, 'isolate_host', 'Aislamiento de red de PLC-PLANTA1 (microsegmentación)', 'done', TRUE,
-       (SELECT id FROM users WHERE username='soc_manager'), now() - INTERVAL '23 hours', now() - INTERVAL '23 hours' + INTERVAL '2 minutes'
-FROM incidents i WHERE i.incident_code='INC-2025-00088'
-AND NOT EXISTS (SELECT 1 FROM incident_actions a WHERE a.incident_id = i.id AND a.action_type = 'isolate_host')
+       (SELECT id FROM soclite.users WHERE username='soc_manager'), now() - INTERVAL '23 hours', now() - INTERVAL '23 hours' + INTERVAL '2 minutes'
+FROM soclite.incidents i WHERE i.incident_code='INC-2025-00088'
+AND NOT EXISTS (SELECT 1 FROM soclite.incident_actions a WHERE a.incident_id = i.id AND a.action_type = 'isolate_host')
 ON CONFLICT DO NOTHING;
 
-INSERT INTO incident_actions (incident_id, action_type, description, status, automated, performed_by, started_at, finished_at)
+INSERT INTO soclite.incident_actions (incident_id, action_type, description, status, automated, performed_by, started_at, finished_at)
 SELECT i.id, 'block_ip', 'Bloqueo de 192.0.2.55 en perímetro e IDS', 'done', FALSE,
-       (SELECT id FROM users WHERE username='soc_manager'), now() - INTERVAL '22 hours', now() - INTERVAL '22 hours' + INTERVAL '6 minutes'
-FROM incidents i WHERE i.incident_code='INC-2025-00088'
-AND NOT EXISTS (SELECT 1 FROM incident_actions a WHERE a.incident_id = i.id AND a.action_type = 'block_ip')
+       (SELECT id FROM soclite.users WHERE username='soc_manager'), now() - INTERVAL '22 hours', now() - INTERVAL '22 hours' + INTERVAL '6 minutes'
+FROM soclite.incidents i WHERE i.incident_code='INC-2025-00088'
+AND NOT EXISTS (SELECT 1 FROM soclite.incident_actions a WHERE a.incident_id = i.id AND a.action_type = 'block_ip')
 ON CONFLICT DO NOTHING;
 
 -- ---------------------------------------------------------------------
 -- 8. BITÁCORA DE AUDITORÍA (eventos de ejemplo con entrada/salida por módulo)
 -- ---------------------------------------------------------------------
-INSERT INTO audit_log (occurred_at, user_id, username, module, action, entity, entity_id, result,
+INSERT INTO soclite.audit_log (occurred_at, user_id, username, module, action, entity, entity_id, result,
                        detail, ip_address, user_agent, http_method, http_path, http_status, duration_ms, severity)
 VALUES
  (now() - INTERVAL '3 hours','3','analista1','auth','LOGIN','session',NULL,'success','Inicio de sesión exitoso','10.10.2.44','Mozilla/5.0','POST','/api/v1/auth/login',200,142,'info'),

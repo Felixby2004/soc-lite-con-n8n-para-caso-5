@@ -5,7 +5,6 @@ import re
 
 DB = Path(__file__).resolve().parents[1] / "db"
 LOCK = "SELECT pg_advisory_xact_lock(hashtextextended('soclite:supabase:bootstrap', 0));"
-SEARCH_PATH = "SET LOCAL search_path TO soclite, extensions, public;"
 
 RESEARCH_TABLE = """CREATE TABLE IF NOT EXISTS soclite.research_access_samples (
     source TEXT NOT NULL CHECK (source = 'synthetic-auth-v2'),
@@ -27,7 +26,7 @@ def body(name: str) -> str:
 def portable_schema() -> str:
     schema = "\n".join(
         line for line in body("schema.sql").splitlines()
-        if not line.startswith("CREATE EXTENSION") and "idx_alerts_desc_trgm" not in line
+        if not line.startswith(("CREATE EXTENSION", "SET search_path")) and "idx_alerts_desc_trgm" not in line
     )
 
     def enum(match: re.Match[str]) -> str:
@@ -39,18 +38,17 @@ BEGIN
     END IF;
 END $enum$;"""
 
-    schema = re.sub(r"^CREATE TYPE (\w+)\s+AS ENUM\s*\(.*?\);", enum, schema, flags=re.MULTILINE | re.DOTALL)
+    schema = re.sub(r"^CREATE TYPE soclite\.(\w+)\s+AS ENUM\s*\(.*?\);", enum, schema, flags=re.MULTILINE | re.DOTALL)
     schema = re.sub(r"^CREATE (TABLE|(?:UNIQUE )?INDEX) ", r"CREATE \1 IF NOT EXISTS ", schema, flags=re.MULTILINE)
-    return (schema.replace("CREATE TRIGGER ", "CREATE OR REPLACE TRIGGER ")
-            .replace("SET search_path TO soclite, public;", SEARCH_PATH))
+    return schema.replace("CREATE TRIGGER ", "CREATE OR REPLACE TRIGGER ")
 
 
 def migrations() -> tuple[list[str], list[str]]:
     schema = []
     seed = []
     for path in sorted(DB.glob("0[3-7]-*.sql")):
-        sql = body(path.name).replace("soclite, public;", "soclite, extensions, public;")
-        ddl, marker, dml = sql.partition("INSERT INTO permissions")
+        sql = body(path.name)
+        ddl, marker, dml = sql.partition("INSERT INTO soclite.permissions")
         schema.append(ddl.rstrip())
         if marker:
             seed.append(marker + dml)
@@ -85,7 +83,7 @@ ON CONFLICT (event_key) DO NOTHING;"""
 
 def setup_sql(schema_migrations: list[str]) -> str:
     return "\n\n".join((
-        """-- SOC-Lite · Paso 1 de 3 · Crear el esquema.
+        """-- SOC-Lite · Paso 1 de 3 · Crear el esquema soclite con nombres explícitos.
 -- Generado por scripts/build_supabase_sql.py. Ejecuta todo el archivo como postgres.
 BEGIN;""",
         LOCK,
@@ -101,6 +99,8 @@ REVOKE ALL ON SCHEMA soclite FROM PUBLIC;
 
 -- Índice auxiliar. Un proyecto con extensiones restringidas puede omitirlo.
 DO $trgm$
+DECLARE
+    extension_schema text;
 BEGIN
     IF has_schema_privilege(to_regnamespace('extensions')::oid, 'CREATE')
        AND EXISTS (SELECT 1 FROM pg_available_extensions WHERE name = 'pg_trgm') THEN
@@ -111,32 +111,32 @@ BEGIN
         END;
     END IF;
 
-    IF EXISTS (
-        SELECT 1 FROM pg_opclass
-        WHERE opcname = 'gin_trgm_ops' AND pg_opclass_is_visible(oid)
-    ) THEN
-        CREATE INDEX IF NOT EXISTS idx_alerts_desc_trgm
-            ON soclite.alerts USING GIN (rule_description gin_trgm_ops);
+    SELECT n.nspname INTO extension_schema
+    FROM pg_extension AS e JOIN pg_namespace AS n ON n.oid = e.extnamespace
+    WHERE e.extname = 'pg_trgm' AND has_schema_privilege(n.oid, 'USAGE');
+    IF extension_schema IS NOT NULL THEN
+        EXECUTE format('CREATE INDEX IF NOT EXISTS idx_alerts_desc_trgm
+                        ON soclite.alerts USING GIN (rule_description %I.gin_trgm_ops)', extension_schema);
     END IF;
 END $trgm$;
 
 COMMIT;
 
 SELECT 'Esquema soclite listo' AS resultado,
+       to_regclass('soclite.users') AS tabla_usuarios,
        to_regclass('soclite.research_access_samples') AS tabla_dataset;""",
     )) + "\n"
 
 
 def seed_sql(permission_migrations: list[str]) -> str:
     seed = body("seed.sql")
-    permissions = seed[seed.index("INSERT INTO permissions"):seed.index("-- 3. USUARIOS DEMO")]
-    fixtures = seed[seed.index("INSERT INTO assets"):seed.index("-- 8. BITÁCORA")]
+    permissions = seed[seed.index("INSERT INTO soclite.permissions"):seed.index("-- 3. USUARIOS DEMO")]
+    fixtures = seed[seed.index("INSERT INTO soclite.assets"):seed.index("-- 8. BITÁCORA")]
     return "\n\n".join((
         """-- SOC-Lite · Paso 2 de 3 · Poblar el esquema.
 -- Generado por scripts/build_supabase_sql.py. Ejecuta todo después del paso 1.
 BEGIN;""",
         LOCK,
-        SEARCH_PATH,
         """DO $precheck$
 BEGIN
     IF to_regclass('soclite.research_access_samples') IS NULL THEN

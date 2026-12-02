@@ -1,8 +1,7 @@
 BEGIN;
-SET LOCAL search_path TO soclite, public;
 
 -- Todos los escritores reservan el siguiente código hasta confirmar el incidente.
-CREATE OR REPLACE FUNCTION next_incident_code() RETURNS text
+CREATE OR REPLACE FUNCTION soclite.next_incident_code() RETURNS text
 LANGUAGE plpgsql AS $$
 DECLARE
     prefix text := 'INC-' || to_char(now() AT TIME ZONE 'UTC', 'YYYY') || '-';

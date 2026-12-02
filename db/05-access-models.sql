@@ -1,10 +1,9 @@
 BEGIN;
-SET LOCAL search_path TO soclite, public;
 SELECT pg_advisory_xact_lock(hashtextextended('soclite:05-access-models', 0));
 
-CREATE TABLE IF NOT EXISTS access_model_runs (
+CREATE TABLE IF NOT EXISTS soclite.access_model_runs (
     id BIGSERIAL PRIMARY KEY,
-    requested_by BIGINT REFERENCES users(id) ON DELETE SET NULL,
+    requested_by BIGINT REFERENCES soclite.users(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     started_at TIMESTAMPTZ,
     finished_at TIMESTAMPTZ,
@@ -16,14 +15,14 @@ CREATE TABLE IF NOT EXISTS access_model_runs (
     error TEXT
 );
 CREATE UNIQUE INDEX IF NOT EXISTS uq_access_model_active_run
-    ON access_model_runs ((1)) WHERE status IN ('queued', 'running');
+    ON soclite.access_model_runs ((1)) WHERE status IN ('queued', 'running');
 
-INSERT INTO permissions (code, module, action, description)
+INSERT INTO soclite.permissions (code, module, action, description)
 VALUES ('access:train', 'access', 'train', 'Entrenar modelos y ejecutar estudios de Optuna')
 ON CONFLICT (code) DO NOTHING;
 
-INSERT INTO role_permissions (role_id, permission_id)
-SELECT r.id, p.id FROM roles r JOIN permissions p ON p.code IN ('access:train')
+INSERT INTO soclite.role_permissions (role_id, permission_id)
+SELECT r.id, p.id FROM soclite.roles r JOIN soclite.permissions p ON p.code IN ('access:train')
 WHERE r.code IN ('admin', 'soc_manager')
 ON CONFLICT DO NOTHING;
 
