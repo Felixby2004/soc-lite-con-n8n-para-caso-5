@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from typing import Any
+import logging
 import re
 from unicodedata import normalize
 
@@ -13,6 +14,58 @@ from app.core.config import settings
 from app.schemas.chat import ChatRequest, ChatResponse
 
 router = APIRouter(prefix="/chat", tags=["Asistente IA"])
+logger = logging.getLogger("soclite.chat")
+
+
+def gemini_error(response: httpx.Response, language: str) -> HTTPException:
+    try:
+        body = response.json()
+    except ValueError:
+        body = {}
+    error = body.get("error", {}) if isinstance(body, dict) else {}
+    error = error if isinstance(error, dict) else {}
+    details = error.get("details", [])
+    reasons = {
+        item.get("reason") for item in details
+        if isinstance(item, dict) and isinstance(item.get("reason"), str)
+    } if isinstance(details, list) else set()
+    code = response.status_code
+    provider_message = str(error.get("message", "")).lower()
+    if reasons & {"API_KEY_INVALID", "API_KEY_EXPIRED"} or "api key not valid" in provider_message or code == 401:
+        category = "invalid_key"
+        es = "Gemini rechazó la clave API. Revisa GEMINI_API_KEY en Vercel y vuelve a desplegar."
+        en = "Gemini rejected the API key. Check GEMINI_API_KEY in Vercel and redeploy."
+    elif "leaked" in provider_message:
+        category = "blocked_key"
+        es = "Google bloqueó la clave API. Crea una nueva clave en Google AI Studio, actualiza GEMINI_API_KEY en Vercel y vuelve a desplegar."
+        en = "Google blocked the API key. Create a new key in Google AI Studio, update GEMINI_API_KEY in Vercel and redeploy."
+    elif code == 429:
+        category = "quota"
+        es = "Gemini alcanzó la cuota o el límite de solicitudes del proyecto. Revisa Usage y Rate limits en Google AI Studio y vuelve a intentar cuando haya cuota disponible."
+        en = "Gemini reached the project's quota or request limit. Check Usage and Rate limits in Google AI Studio and retry when quota is available."
+    elif code == 404:
+        category = "model"
+        es = "El modelo configurado no está disponible para esta API. Revisa GEMINI_MODEL en Vercel con los modelos disponibles para tu proyecto."
+        en = "The configured model is unavailable for this API. Check GEMINI_MODEL in Vercel against the models available to your project."
+    elif code == 403:
+        category = "permissions"
+        es = "Google denegó el acceso a Gemini. Revisa los permisos y restricciones de la clave y que la API esté habilitada en su proyecto de Google."
+        en = "Google denied access to Gemini. Check the key's permissions and restrictions and that the API is enabled in its Google project."
+    elif code == 400 and error.get("status") == "FAILED_PRECONDITION":
+        category = "precondition"
+        es = "El proyecto de Google no cumple los requisitos para usar Gemini. Revisa la disponibilidad por región y la configuración de facturación en Google AI Studio."
+        en = "The Google project does not meet Gemini's requirements. Check regional availability and billing settings in Google AI Studio."
+    elif code >= 500:
+        category = "unavailable"
+        es = "Gemini está temporalmente fuera de servicio. Inténtalo nuevamente en unos momentos."
+        en = "Gemini is temporarily unavailable. Please retry shortly."
+    else:
+        category = "request"
+        es = f"Gemini rechazó la solicitud (HTTP {code}). Revisa la configuración de la clave y del modelo."
+        en = f"Gemini rejected the request (HTTP {code}). Check the API key and model settings."
+    logger.warning("Gemini rechazó la solicitud: HTTP %s; causa %s", code, category)
+    return HTTPException(status_code=503 if code == 429 or code >= 500 else 502,
+                         detail=en if language == "en" else es)
 
 LOCAL_TOPICS = (
     ({"jmeter", "jdbc", "http", "latencia", "latency", "rendimiento", "performance"},
@@ -48,8 +101,12 @@ async def chat_with_gemini(payload: ChatRequest, _current: AuthenticatedUser) ->
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="El último mensaje debe ser una consulta del usuario.",
         )
-    if not settings.GEMINI_API_KEY:
+    api_key = (settings.GEMINI_API_KEY or "").strip()
+    if not api_key:
         return ChatResponse(reply=local_reply(payload.messages[-1].content, payload.language))
+    model = settings.GEMINI_MODEL.strip().removeprefix("models/")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", model):
+        raise HTTPException(502, "Revisa GEMINI_MODEL en Vercel. Debe contener el identificador del modelo.")
 
     contents: list[dict[str, Any]] = []
     for message in payload.messages:
@@ -78,11 +135,11 @@ async def chat_with_gemini(payload: ChatRequest, _current: AuthenticatedUser) ->
 
     url = (
         "https://generativelanguage.googleapis.com/v1beta/models/"
-        f"{settings.GEMINI_MODEL}:generateContent"
+        f"{model}:generateContent"
     )
     try:
         async with httpx.AsyncClient(timeout=30.0) as client:
-            response = await client.post(url, params={"key": settings.GEMINI_API_KEY}, json=request_body)
+            response = await client.post(url, headers={"x-goog-api-key": api_key}, json=request_body)
             response.raise_for_status()
     except httpx.TimeoutException as exc:
         raise HTTPException(
@@ -90,10 +147,7 @@ async def chat_with_gemini(payload: ChatRequest, _current: AuthenticatedUser) ->
             detail="Gemini tardó demasiado en responder. Inténtalo nuevamente.",
         ) from exc
     except httpx.HTTPStatusError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail="No fue posible obtener una respuesta de Gemini. Verifica la configuración e inténtalo nuevamente.",
-        ) from exc
+        raise gemini_error(exc.response, payload.language) from None
     except httpx.RequestError as exc:
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
