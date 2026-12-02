@@ -93,6 +93,9 @@ def simulated_rows() -> list[TrainingRow]:
             timestamp = start + timedelta(days=day, hours=2 * index)
             geo = rng.random() < 0.75
             features = feature_vector("failure" if failed else "success", ip, device, network, history, codes, timestamp, geo)
+            if timestamp.hour == 16:
+                # Preserve the published synthetic dataset across platform libm variants.
+                features = (*features[:10], -0.8660254037844384, *features[11:])
             rows.append(TrainingRow(timestamp, label, features, min(100, score),
                                     event_key=f"synthetic:{day}:{index}", geo_available=geo))
     return rows
