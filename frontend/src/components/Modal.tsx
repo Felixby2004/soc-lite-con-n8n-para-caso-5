@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n/language';
 /**
  * SOC-Lite · Modal accesible (role=dialog, cierre con Escape, focus trap básico)
  * y ConfirmDialog construido sobre él.
@@ -45,6 +46,7 @@ export function Modal({
   preventClose = false,
   className,
 }: ModalProps): JSX.Element | null {
+  useLanguage();
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
 
@@ -113,7 +115,7 @@ export function Modal({
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label={typeof title === 'string' ? title : undefined}
+        aria-label={t(typeof title === 'string' ? title : undefined)}
         className={cx(
           'soc-panel relative z-10 my-4 w-full animate-fade-in',
           SIZE_CLASSES[size],
@@ -122,14 +124,14 @@ export function Modal({
       >
         <header className="flex items-start justify-between gap-4 border-b border-slate-800 px-5 py-4">
           <div>
-            <h2 className="text-base font-semibold text-slate-100">{title}</h2>
-            {description ? <p className="mt-1 text-sm text-slate-400">{description}</p> : null}
+            <h2 className="text-base font-semibold text-slate-100">{t(title)}</h2>
+            {description ? <p className="mt-1 text-sm text-slate-400">{t(description)}</p> : null}
           </div>
           <button
             type="button"
             onClick={close}
             className="soc-icon-btn -mr-1 -mt-1"
-            aria-label="Cerrar diálogo"
+            aria-label={t("Cerrar diálogo")}
             disabled={preventClose}
           >
             <X size={18} aria-hidden="true" />
@@ -140,7 +142,7 @@ export function Modal({
 
         {footer ? (
           <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-800 px-5 py-3">
-            {footer}
+            {t(footer)}
           </footer>
         ) : null}
       </div>
@@ -196,6 +198,7 @@ export function ConfirmDialog({
   onCancel,
   details,
 }: ConfirmDialogProps): JSX.Element {
+  useLanguage();
   return (
     <Modal
       open={open}
@@ -211,17 +214,17 @@ export function ConfirmDialog({
       footer={
         <>
           <button type="button" className="soc-btn-secondary" onClick={onCancel} disabled={loading}>
-            {cancelLabel}
+            {t(cancelLabel)}
           </button>
           <button type="button" className={TONE_BUTTON[tone]} onClick={onConfirm} disabled={loading}>
-            {loading ? 'Procesando…' : confirmLabel}
+            {t(loading ? 'Procesando…' : confirmLabel)}
           </button>
         </>
       }
     >
       <div className="space-y-3 text-sm text-slate-300">
-        <div>{message}</div>
-        {details ? <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-3 text-xs">{details}</div> : null}
+        <div>{t(message)}</div>
+        {details ? <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-3 text-xs">{t(details)}</div> : null}
       </div>
     </Modal>
   );
@@ -250,6 +253,7 @@ export function DecisionDialog({
   details,
   icon,
 }: DecisionDialogProps): JSX.Element {
+  useLanguage();
   return (
     <Modal
       open={open}
@@ -265,22 +269,22 @@ export function DecisionDialog({
       footer={
         <>
           <button type="button" className="soc-btn-secondary" onClick={onCancel} disabled={loading}>
-            {cancelLabel}
+            {t(cancelLabel)}
           </button>
           {secondaryLabel && onSecondary ? (
             <button type="button" className={TONE_BUTTON[secondaryTone]} onClick={onSecondary} disabled={loading}>
-              {secondaryLabel}
+              {t(secondaryLabel)}
             </button>
           ) : null}
           <button type="button" className="soc-btn-primary" onClick={onConfirm} disabled={loading}>
-            {loading ? 'Procesando…' : confirmLabel}
+            {t(loading ? 'Procesando…' : confirmLabel)}
           </button>
         </>
       }
     >
       <div className="space-y-3 text-sm text-slate-300">
-        <div>{message}</div>
-        {details ? <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-3 text-xs">{details}</div> : null}
+        <div>{t(message)}</div>
+        {details ? <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-3 text-xs">{t(details)}</div> : null}
       </div>
     </Modal>
   );

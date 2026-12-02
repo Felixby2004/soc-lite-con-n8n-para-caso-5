@@ -1,3 +1,5 @@
+import { locale } from '@/i18n/locale';
+import { t, useLanguage } from '@/i18n/language';
 /**
  * SOC-Lite · Listado de alertas.
  * Filtros (severidad, estado, origen, fechas, búsqueda, riesgo mínimo), paginación y
@@ -48,6 +50,7 @@ interface FiltersState {
 
 /** Listado de alertas con filtros y acciones masivas. */
 export function Alerts(): JSX.Element {
+  useLanguage();
   const { permissions } = useAuth();
   const toast = useToast();
   const queryClient = useQueryClient();
@@ -230,12 +233,12 @@ export function Alerts(): JSX.Element {
       sortable: true,
       render: (row) => (
         <div className="min-w-0">
-          <p className="truncate text-sm text-slate-200" title={row.rule_description ?? ''}>
-            {truncate(row.rule_description, 70)}
+          <p className="truncate text-sm text-slate-200" title={t(row.rule_description ?? '')}>
+            {truncate(t(row.rule_description), 70)}
           </p>
           <p className="font-mono text-[11px] text-slate-500">
-            {row.rule_id ? `rule ${row.rule_id}` : 'sin regla'}
-            {row.rule_groups && row.rule_groups.length > 0 ? ` · ${row.rule_groups.slice(0, 2).join(', ')}` : ''}
+            {t(row.rule_id ? `rule ${row.rule_id}` : 'sin regla')}
+            {t(row.rule_groups && row.rule_groups.length > 0 ? ` · ${row.rule_groups.slice(0, 2).join(', ')}` : '')}
           </p>
         </div>
       ),
@@ -248,9 +251,9 @@ export function Alerts(): JSX.Element {
       render: (row) => (
         <div className="flex flex-col gap-1">
           <SourceTypeBadge source={row.source_type} />
-          {row.source_name ? <span className="text-[10px] text-cyan-300">{row.source_name === PUBLIC_SOURCE ? 'Dataset real' : row.source_name}</span> : null}
-          <span className="truncate font-mono text-[11px] text-slate-500" title={row.agent_name ?? ''}>
-            {row.agent_name ?? '—'}
+          {row.source_name ? <span className="text-[10px] text-cyan-300">{t(row.source_name === PUBLIC_SOURCE ? 'Dataset real' : row.source_name)}</span> : null}
+          <span className="truncate font-mono text-[11px] text-slate-500" title={t(row.agent_name ?? '')}>
+            {t(row.agent_name ?? '—')}
           </span>
         </div>
       ),
@@ -261,9 +264,9 @@ export function Alerts(): JSX.Element {
       hideOnMobile: true,
       render: (row) => (
         <span className="font-mono text-xs text-slate-300">
-          {row.source_ip ?? '—'}
+          {t(row.source_ip ?? '—')}
           <span className="mx-1 text-slate-600">→</span>
-          {row.dest_ip ?? '—'}
+          {t(row.dest_ip ?? '—')}
         </span>
       ),
     },
@@ -281,10 +284,10 @@ export function Alerts(): JSX.Element {
       width: '140px',
       render: (row) => (
         <div>
-          <p className="text-xs text-slate-300" title={formatDateTime(row.occurred_at)}>
-            {formatRelative(row.occurred_at)}
+          <p className="text-xs text-slate-300" title={t(formatDateTime(row.occurred_at))}>
+            {t(formatRelative(row.occurred_at))}
           </p>
-          <p className="font-mono text-[10px] text-slate-500">{formatDateTime(row.occurred_at).slice(0, 16)}</p>
+          <p className="font-mono text-[10px] text-slate-500">{t(formatDateTime(row.occurred_at))}</p>
         </div>
       ),
     },
@@ -294,7 +297,7 @@ export function Alerts(): JSX.Element {
       sortable: true,
       width: '90px',
       hideOnMobile: true,
-      render: (row) => <span className="font-mono text-xs text-slate-400">{formatDuration(row.mttt_seconds)}</span>,
+      render: (row) => <span className="font-mono text-xs text-slate-400">{t(formatDuration(row.mttt_seconds))}</span>,
     },
     {
       key: 'actions',
@@ -305,7 +308,7 @@ export function Alerts(): JSX.Element {
         <Link
           to={`/alerts/${row.id}`}
           className="inline-flex rounded p-1.5 text-slate-500 hover:bg-slate-800 hover:text-cyan-300"
-          aria-label={`Ver detalle de la alerta ${row.id}`}
+          aria-label={t(`Ver detalle de la alerta ${row.id}`)}
         >
           <ExternalLink size={14} aria-hidden="true" />
         </Link>
@@ -318,13 +321,11 @@ export function Alerts(): JSX.Element {
       <header className="soc-page-header">
         <div>
           <h1 className="flex items-center gap-2 text-xl font-semibold text-slate-100">
-            <BellRing size={20} className="text-cyan-400" aria-hidden="true" />
-            Alertas
-          </h1>
+            <BellRing size={20} className="text-cyan-400" aria-hidden="true" />{t("Alertas")}</h1>
           <p className="mt-0.5 text-sm text-slate-400">
-            {alertsQuery.data
-              ? `${alertsQuery.data.total.toLocaleString('es-CL')} alertas coinciden con los filtros`
-              : 'Correlación de Wazuh, OPNsense, Suricata y Zeek'}
+            {t(alertsQuery.data
+              ? `${alertsQuery.data.total.toLocaleString(locale('es-CL'))} alertas coinciden con los filtros`
+              : 'Correlación de Wazuh, OPNsense, Suricata y Zeek')}
           </p>
         </div>
 
@@ -347,9 +348,7 @@ export function Alerts(): JSX.Element {
             ]}
             trigger={
               <>
-                <Download size={15} aria-hidden="true" />
-                Exportar
-              </>
+                <Download size={15} aria-hidden="true" />{t("Exportar")}</>
             }
           />
         </div>
@@ -366,68 +365,68 @@ export function Alerts(): JSX.Element {
         }}
         searchPlaceholder="Buscar por descripción, IP, agente o fingerprint…"
       >
-        <FilterField label="Severidad" htmlFor="filter-severity">
+        <FilterField label={t("Severidad")} htmlFor="filter-severity">
           <select
             id="filter-severity"
             className="soc-input"
             value={filters.severity}
             onChange={(event) => updateFilters({ severity: event.target.value })}
           >
-            <option value="">Todas</option>
+            <option value="">{t("Todas")}</option>
             {SEVERITY_LEVELS.map((level) => (
               <option key={level} value={level}>
-                {SEVERITY_LABELS[level]}
+                {t(SEVERITY_LABELS[level])}
               </option>
             ))}
           </select>
         </FilterField>
 
-        <FilterField label="Estado" htmlFor="filter-status">
+        <FilterField label={t("Estado")} htmlFor="filter-status">
           <select
             id="filter-status"
             className="soc-input"
             value={filters.status}
             onChange={(event) => updateFilters({ status: event.target.value })}
           >
-            <option value="">Todos</option>
+            <option value="">{t("Todos")}</option>
             {ALERT_STATUSES.map((status) => (
               <option key={status} value={status}>
-                {ALERT_STATUS_LABELS[status]}
+                {t(ALERT_STATUS_LABELS[status])}
               </option>
             ))}
           </select>
         </FilterField>
 
-        <FilterField label="Origen" htmlFor="filter-source">
+        <FilterField label={t("Origen")} htmlFor="filter-source">
           <select
             id="filter-source"
             className="soc-input"
             value={filters.sourceType}
             onChange={(event) => updateFilters({ sourceType: event.target.value })}
           >
-            <option value="">Todos</option>
+            <option value="">{t("Todos")}</option>
             {SOURCE_TYPES.map((source) => (
               <option key={source} value={source}>
-                {SOURCE_TYPE_LABELS[source]}
+                {t(SOURCE_TYPE_LABELS[source])}
               </option>
             ))}
           </select>
         </FilterField>
 
-        <FilterField label="Procedencia del dataset" htmlFor="filter-dataset">
+        <FilterField label={t("Procedencia del dataset")} htmlFor="filter-dataset">
           <select id="filter-dataset" className="soc-input" value={filters.sourceName} onChange={(event) => updateFilters({ sourceName: event.target.value })}>
-            <option value="">Todas las fuentes</option>
-            <option value={PUBLIC_SOURCE}>Loghub OpenSSH · datos reales</option>
+            <option value="">{t("Todas las fuentes")}</option>
+            <option value={PUBLIC_SOURCE}>{t("Loghub OpenSSH · datos reales")}</option>
           </select>
         </FilterField>
 
-        <FilterField label="Rango de fechas" htmlFor="filter-range">
+        <FilterField label={t("Rango de fechas")} htmlFor="filter-range">
           <div id="filter-range">
             <DateRangePicker value={filters.range} onChange={(value) => updateFilters({ range: value })} presets={[1, 7, 30, 90]} />
           </div>
         </FilterField>
 
-        <FilterField label="Score de riesgo mínimo" htmlFor="filter-risk">
+        <FilterField label={t("Score de riesgo mínimo")} htmlFor="filter-risk">
           <div className="flex items-center gap-2">
             <input
               id="filter-risk"
@@ -442,7 +441,7 @@ export function Alerts(): JSX.Element {
               aria-valuemax={100}
               aria-valuenow={Number(filters.minRisk || 0)}
             />
-            <span className="w-10 shrink-0 text-right font-mono text-xs text-slate-300">{filters.minRisk || 0}</span>
+            <span className="w-10 shrink-0 text-right font-mono text-xs text-slate-300">{t(filters.minRisk || 0)}</span>
           </div>
         </FilterField>
       </FilterBar>
@@ -452,22 +451,19 @@ export function Alerts(): JSX.Element {
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-cyan-800/60 bg-cyan-950/30 px-4 py-3">
           <p className="text-sm text-cyan-200">
             <ShieldCheck size={15} className="mr-1.5 inline" aria-hidden="true" />
-            {selectedIds.length} alerta(s) seleccionada(s)
-          </p>
+            {selectedIds.length}{t(" alerta(s) seleccionada(s)")}</p>
           <div className="flex flex-wrap items-center gap-2">
-            <label className="flex items-center gap-2 text-xs text-slate-300">
-              Cambiar estado a
-              <select
+            <label className="flex items-center gap-2 text-xs text-slate-300">{t("Cambiar estado a")}<select
                 className="soc-input w-auto py-1 text-xs"
                 value={bulkStatus ?? ''}
                 onChange={(event) => setBulkStatus((event.target.value || null) as AlertStatus | null)}
                 disabled={!canWrite}
-                aria-label="Nuevo estado para las alertas seleccionadas"
+                aria-label={t("Nuevo estado para las alertas seleccionadas")}
               >
-                <option value="">Selecciona…</option>
+                <option value="">{t("Selecciona…")}</option>
                 {ALERT_STATUSES.map((status) => (
                   <option key={status} value={status}>
-                    {ALERT_STATUS_LABELS[status]}
+                    {t(ALERT_STATUS_LABELS[status])}
                   </option>
                 ))}
               </select>
@@ -476,17 +472,15 @@ export function Alerts(): JSX.Element {
               type="button"
               className="soc-btn-primary py-1.5 text-xs"
               disabled={!canWrite || !bulkStatus || bulkMutation.isPending}
-              title={canWrite ? undefined : 'Necesitas el permiso alerts:write'}
+              title={t(canWrite ? undefined : 'Necesitas el permiso alerts:write')}
               onClick={() => {
                 if (bulkStatus) bulkMutation.mutate({ ids: selectedIds, status: bulkStatus });
               }}
             >
               <Zap size={13} aria-hidden="true" />
-              {bulkMutation.isPending ? 'Aplicando…' : 'Aplicar a seleccionadas'}
+              {t(bulkMutation.isPending ? 'Aplicando…' : 'Aplicar a seleccionadas')}
             </button>
-            <button type="button" className="soc-btn-ghost py-1.5 text-xs" onClick={() => setSelected([])}>
-              Cancelar selección
-            </button>
+            <button type="button" className="soc-btn-ghost py-1.5 text-xs" onClick={() => setSelected([])}>{t("Cancelar selección")}</button>
           </div>
         </div>
       ) : null}
@@ -520,9 +514,7 @@ export function Alerts(): JSX.Element {
           emptyTitle="No hay alertas con estos criterios"
           emptyDescription="Ajusta los filtros, amplía el rango de fechas o limpia la búsqueda."
           emptyAction={
-            <button type="button" className="soc-btn-secondary" onClick={resetFilters}>
-              Limpiar filtros
-            </button>
+            <button type="button" className="soc-btn-secondary" onClick={resetFilters}>{t("Limpiar filtros")}</button>
           }
           caption="Listado paginado de alertas de seguridad"
           maxHeight="62vh"
@@ -532,23 +524,22 @@ export function Alerts(): JSX.Element {
       <ConfirmDialog
         open={bulkStatus !== null}
         tone="warning"
-        title="Confirmar cambio masivo de estado"
+        title={t("Confirmar cambio masivo de estado")}
         message={
           <>
             Se cambiará el estado de <strong>{selectedIds.length}</strong> alerta(s) a{' '}
             <strong>{bulkStatus ? ALERT_STATUS_LABELS[bulkStatus] : ''}</strong>.
           </>
         }
-        confirmLabel="Aplicar cambio"
+        confirmLabel={t("Aplicar cambio")}
         loading={bulkMutation.isPending}
         onConfirm={() => {
           if (bulkStatus) bulkMutation.mutate({ ids: selectedIds, status: bulkStatus });
         }}
         onCancel={() => setBulkStatus(null)}
         details={
-          <span className="font-mono">
-            IDs: {selectedIds.slice(0, 30).join(', ')}
-            {selectedIds.length > 30 ? ` … (+${selectedIds.length - 30})` : ''}
+          <span className="font-mono">{t("IDs: ")}{t(selectedIds.slice(0, 30).join(', '))}
+            {t(selectedIds.length > 30 ? ` … (+${selectedIds.length - 30})` : '')}
           </span>
         }
       />

@@ -57,7 +57,7 @@ async def list_logs(
     return Page.build([AuditLogRead.model_validate(r) for r in page_data.items], page_data.total, page, page_size)
 
 
-@router.get("/logs/{log_id}", response_model=AuditLogDetail, summary="Detalle de un evento con diff antes/después")
+@router.get("/logs/{log_id:int}", response_model=AuditLogDetail, summary="Detalle de un evento con diff antes/después")
 async def get_log(log_id: int, db: DbSession, current: AuditReader) -> AuditLogDetail:
     entry = (await db.execute(select(AuditLog).where(AuditLog.id == log_id))).scalar_one_or_none()
     if entry is None:

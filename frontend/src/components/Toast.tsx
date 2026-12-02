@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n/language';
 /**
  * SOC-Lite · Sistema de notificaciones (toasts).
  * `<ToastProvider>` escucha el evento de ventana `soclite:toast` que emite la capa
@@ -59,6 +60,7 @@ let toastSequence = 0;
 
 /** Proveedor de toasts: debe envolver la aplicación (una sola instancia). */
 export function ToastProvider({ children }: { children: ReactNode }): JSX.Element {
+  useLanguage();
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   const dismiss = useCallback((id: string) => {
@@ -116,11 +118,12 @@ export function ToastViewport({
   toasts: ToastItem[];
   onDismiss: (id: string) => void;
 }): JSX.Element {
+  useLanguage();
   return (
     <div
       className="pointer-events-none fixed bottom-4 right-4 z-[60] flex w-full max-w-sm flex-col gap-2"
       role="region"
-      aria-label="Notificaciones"
+      aria-label={t("Notificaciones")}
     >
       <div aria-live="polite" aria-atomic="false" className="flex flex-col gap-2">
         {toasts.map((toastItem) => {
@@ -134,18 +137,18 @@ export function ToastViewport({
                 variant.container,
               )}
             >
-              <span className="mt-0.5 shrink-0">{variant.icon}</span>
+              <span className="mt-0.5 shrink-0">{t(variant.icon)}</span>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold">{toastItem.message}</p>
+                <p className="text-sm font-semibold">{t(toastItem.message)}</p>
                 {toastItem.description ? (
-                  <p className="mt-0.5 break-words text-xs opacity-80">{toastItem.description}</p>
+                  <p className="mt-0.5 break-words text-xs opacity-80">{t(toastItem.description)}</p>
                 ) : null}
               </div>
               <button
                 type="button"
                 onClick={() => onDismiss(toastItem.id)}
                 className="shrink-0 rounded p-1 text-current/70 transition-colors hover:bg-black/20 hover:text-current"
-                aria-label="Cerrar notificación"
+                aria-label={t("Cerrar notificación")}
               >
                 <X size={14} aria-hidden="true" />
               </button>

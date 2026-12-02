@@ -14,8 +14,10 @@ services:
       - ./db/03-access-monitoring.sql:/docker-entrypoint-initdb.d/03-access-monitoring.sql:ro
       - ./db/04-access-evaluation.sql:/docker-entrypoint-initdb.d/04-access-evaluation.sql:ro
       - ./db/05-access-models.sql:/docker-entrypoint-initdb.d/05-access-models.sql:ro
+      - ./db/06-audit-chain.sql:/docker-entrypoint-initdb.d/06-audit-chain.sql:ro
+      - ./db/07-incident-code.sql:/docker-entrypoint-initdb.d/07-incident-code.sql:ro
   redis:
-    command: [redis-server, --appendonly, 'yes', --maxmemory, 256mb, --maxmemory-policy, allkeys-lru]
+    command: [redis-server, --appendonly, 'yes', --maxmemory, 256mb, --maxmemory-policy, allkeys-lru, --requirepass, "${REDIS_PASSWORD:-}"]
   ollama:
     profiles: [llm]
   ollama-pull:
@@ -70,7 +72,7 @@ services:
       N8N_HOST: localhost
       N8N_PROTOCOL: http
       N8N_SECURE_COOKIE: 'false'
-      WEBHOOK_URL: http://localhost:5678/
+      WEBHOOK_URL: http://localhost:${N8N_PORT:-5678}/
       N8N_DIAGNOSTICS_ENABLED: 'false'
       N8N_VERSION_NOTIFICATIONS_ENABLED: 'false'
     volumes: !override

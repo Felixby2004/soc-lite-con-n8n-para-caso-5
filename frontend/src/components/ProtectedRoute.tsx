@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n/language';
 /**
  * SOC-Lite · Rutas protegidas.
  * Verifica la sesión y, opcionalmente, los permisos RBAC antes de renderizar la ruta.
@@ -24,10 +25,11 @@ export interface ProtectedRouteProps {
  * 3. Con sesión pero sin permisos muestra la pantalla 403.
  */
 export function ProtectedRoute({ permission, role, requireAll = false, children }: ProtectedRouteProps): JSX.Element {
+  useLanguage();
   const { isAuthenticated, isBootstrapping, hasPermission, hasAnyPermission, hasRole } = useAuth();
   const location = useLocation();
 
-  if (isBootstrapping) return <Loading label="Validando sesión…" className="min-h-screen" />;
+  if (isBootstrapping) return <Loading label={t("Validando sesión…")} className="min-h-screen" />;
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace state={{ from: `${location.pathname}${location.search}` }} />;

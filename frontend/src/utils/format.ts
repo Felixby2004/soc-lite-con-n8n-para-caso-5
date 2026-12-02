@@ -3,7 +3,7 @@
  * Capa pura: sin React, sin acceso a red.
  */
 
-const LOCALE = 'es-CL';
+import { locale } from '@/i18n/locale';
 
 const toDate = (value?: string | number | Date | null): Date | null => {
   if (value === undefined || value === null || value === '') return null;
@@ -17,6 +17,7 @@ const pad = (n: number): string => String(n).padStart(2, '0');
 export function formatDateTime(value?: string | Date | null): string {
   const d = toDate(value);
   if (!d) return '—';
+  if (locale() === 'en-US') return d.toLocaleString('en-US');
   return `${pad(d.getDate())}-${pad(d.getMonth() + 1)}-${d.getFullYear()} ${pad(d.getHours())}:${pad(
     d.getMinutes(),
   )}:${pad(d.getSeconds())}`;
@@ -26,6 +27,7 @@ export function formatDateTime(value?: string | Date | null): string {
 export function formatDate(value?: string | Date | null): string {
   const d = toDate(value);
   if (!d) return '—';
+  if (locale() === 'en-US') return d.toLocaleDateString('en-US');
   return `${pad(d.getDate())}-${pad(d.getMonth() + 1)}-${d.getFullYear()}`;
 }
 
@@ -40,13 +42,20 @@ export function formatTime(value?: string | Date | null): string {
 export function formatShortDate(value?: string | Date | null): string {
   const d = toDate(value);
   if (!d) return '—';
-  return d.toLocaleDateString(LOCALE, { day: '2-digit', month: 'short', year: 'numeric' });
+  return d.toLocaleDateString(locale(), { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
 /** `hace 5 min`, `hace 3 h`, `hace 2 días`. */
 export function formatRelative(value?: string | Date | null): string {
   const d = toDate(value);
   if (!d) return '—';
+  if (locale() === 'en-US') {
+    const seconds = (d.getTime() - Date.now()) / 1000;
+    if (Math.abs(seconds) < 45) return seconds > 0 ? 'in a moment' : 'a moment ago';
+    const unit = Math.abs(seconds) < 3600 ? 'minute' : Math.abs(seconds) < 86400 ? 'hour' : Math.abs(seconds) < 2592000 ? 'day' : 'month';
+    const duration = { minute: 60, hour: 3600, day: 86400, month: 2592000 }[unit];
+    return new Intl.RelativeTimeFormat('en-US').format(Math.round(seconds / duration), unit);
+  }
   const diffMs = Date.now() - d.getTime();
   const future = diffMs < 0;
   const sec = Math.abs(Math.round(diffMs / 1000));
@@ -81,13 +90,13 @@ export function formatDuration(seconds?: number | null): string {
 export function formatMillis(ms?: number | null): string {
   if (ms === undefined || ms === null || Number.isNaN(ms)) return '—';
   if (ms < 1000) return `${Math.round(ms)} ms`;
-  return `${(ms / 1000).toLocaleString(LOCALE, { maximumFractionDigits: 1 })} s`;
+  return `${(ms / 1000).toLocaleString(locale(), { maximumFractionDigits: 1 })} s`;
 }
 
 /** Número con separador de miles local. */
 export function formatNumber(value?: number | null, decimals = 0): string {
   if (value === undefined || value === null || Number.isNaN(value)) return '—';
-  return value.toLocaleString(LOCALE, {
+  return value.toLocaleString(locale(), {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   });
@@ -100,7 +109,7 @@ export function formatNumber(value?: number | null, decimals = 0): string {
 export function formatPercent(value?: number | null, decimals = 1): string {
   if (value === undefined || value === null || Number.isNaN(value)) return '—';
   const ratio = Math.abs(value) <= 1 ? value * 100 : value;
-  return `${ratio.toLocaleString(LOCALE, {
+  return `${ratio.toLocaleString(locale(), {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   })} %`;
@@ -124,7 +133,7 @@ export function formatBytes(bytes?: number | null): string {
     value /= 1024;
     i += 1;
   }
-  return `${value.toLocaleString(LOCALE, { maximumFractionDigits: 1 })} ${units[i]}`;
+  return `${value.toLocaleString(locale(), { maximumFractionDigits: 1 })} ${units[i]}`;
 }
 
 /** `yyyy-MM-dd` en hora local (para inputs date y query params). */

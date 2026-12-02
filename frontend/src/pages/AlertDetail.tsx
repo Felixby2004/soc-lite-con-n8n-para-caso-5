@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n/language';
 /**
  * SOC-Lite · Detalle de alerta.
  * Cabecera (severidad/estado/riesgo), resumen del LLM con badge de confianza, razonamiento,
@@ -79,32 +80,35 @@ function Panel({
   children: ReactNode;
   className?: string;
 }): JSX.Element {
+  useLanguage();
   return (
     <section className={cx('soc-panel min-w-0', className)}>
       <header className="soc-panel-header">
         <h2 className="soc-panel-title flex items-center gap-2">
-          {icon}
-          {title}
+          {t(icon)}
+          {t(title)}
         </h2>
-        {actions}
+        {t(actions)}
       </header>
-      <div className="p-4 [overflow-wrap:anywhere]">{children}</div>
+      <div className="p-4 [overflow-wrap:anywhere]">{t(children)}</div>
     </section>
   );
 }
 
 /** Fila etiqueta/valor de la ficha técnica. */
 function Field({ label, children }: { label: string; children: ReactNode }): JSX.Element {
+  useLanguage();
   return (
     <div className="min-w-0">
-      <p className="text-[11px] uppercase tracking-wide text-slate-500">{label}</p>
-      <div className="mt-0.5 text-sm text-slate-200 [overflow-wrap:anywhere]">{children}</div>
+      <p className="text-[11px] uppercase tracking-wide text-slate-500">{t(label)}</p>
+      <div className="mt-0.5 text-sm text-slate-200 [overflow-wrap:anywhere]">{t(children)}</div>
     </div>
   );
 }
 
 /** Página de detalle de una alerta. */
 export function AlertDetail(): JSX.Element {
+  useLanguage();
   const { id } = useParams<{ id: string }>();
   const alertId = Number(id);
   const navigate = useNavigate();
@@ -240,13 +244,13 @@ export function AlertDetail(): JSX.Element {
     return [...new Set([...fromTriage, ...legacy])];
   }, [triage, alert]);
 
-  if (detailQuery.isPending) return <Loading label="Cargando detalle de la alerta…" />;
+  if (detailQuery.isPending) return <Loading label={t("Cargando detalle de la alerta…")} />;
 
   if (detailQuery.isError || !alert) {
     return (
       <ErrorState
-        title="No se pudo cargar la alerta"
-        message={getErrorMessage(detailQuery.error)}
+        title={t("No se pudo cargar la alerta")}
+        message={t(getErrorMessage(detailQuery.error))}
         onRetry={() => void detailQuery.refetch()}
       />
     );
@@ -270,9 +274,7 @@ export function AlertDetail(): JSX.Element {
       {/* Navegación superior */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button type="button" className="soc-btn-ghost px-2 py-1 text-xs" onClick={() => navigate(-1)}>
-          <ArrowLeft size={14} aria-hidden="true" />
-          Volver al listado
-        </button>
+          <ArrowLeft size={14} aria-hidden="true" />{t("Volver al listado")}</button>
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -280,13 +282,10 @@ export function AlertDetail(): JSX.Element {
             onClick={() => void detailQuery.refetch()}
             disabled={detailQuery.isFetching}
           >
-            <RefreshCw size={13} className={cx(detailQuery.isFetching && 'animate-spin')} aria-hidden="true" />
-            Actualizar
-          </button>
+            <RefreshCw size={13} className={cx(detailQuery.isFetching && 'animate-spin')} aria-hidden="true" />{t("Actualizar")}</button>
           {alert.incident_id ? (
             <Link to={`/incidents/${alert.incident_id}`} className="soc-btn-secondary py-1.5 text-xs">
-              <Siren size={13} aria-hidden="true" />
-              Ver incidente #{alert.incident_id}
+              <Siren size={13} aria-hidden="true" />{t("Ver incidente #")}{t(alert.incident_id)}
             </Link>
           ) : null}
         </div>
@@ -302,31 +301,29 @@ export function AlertDetail(): JSX.Element {
               <StatusBadge status={alert.status} />
               <VerdictBadge verdict={alert.verdict} />
               <SourceTypeBadge source={alert.source_type} />
-              {alert.raw_payload?.data_origin === 'public_dataset' && <span className="soc-badge border-cyan-800 bg-cyan-950/50 text-cyan-300">Registro real de Loghub</span>}
+              {alert.raw_payload?.data_origin === 'public_dataset' && <span className="soc-badge border-cyan-800 bg-cyan-950/50 text-cyan-300">{t("Registro real de Loghub")}</span>}
               {alert.is_suppressed ? (
-                <span className="soc-badge border-slate-600 bg-slate-800 text-slate-400">Suprimida</span>
+                <span className="soc-badge border-slate-600 bg-slate-800 text-slate-400">{t("Suprimida")}</span>
               ) : null}
               {alert.dedup_count && alert.dedup_count > 1 ? (
                 <span className="soc-badge border-cyan-800 bg-cyan-950/50 text-cyan-300">
-                  {alert.dedup_count} eventos deduplicados
-                </span>
+                  {t(alert.dedup_count)}{t(" eventos deduplicados")}</span>
               ) : null}
             </div>
             <h1 className="mt-2 text-lg font-semibold leading-snug text-slate-100">
-              {alert.rule_description ?? 'Sin descripción de regla'}
+              {t(alert.rule_description ?? 'Sin descripción de regla')}
             </h1>
-            {alert.raw_payload?.data_origin === 'public_dataset' && <p className="mt-2 text-xs text-cyan-200">Fecha original: {String(alert.raw_payload.original_timestamp)} (año y zona horaria no disponibles). Severidad asignada por reglas locales; sin etiqueta de ataque confirmada. El triaje del despliegue sigue simulado.</p>}
+            {alert.raw_payload?.data_origin === 'public_dataset' && <p className="mt-2 text-xs text-cyan-200">{t("Fecha original: ")}{t(String(alert.raw_payload.original_timestamp))}{t(" (año y zona horaria no disponibles). Severidad asignada por reglas locales; sin etiqueta de ataque confirmada. El triaje del despliegue sigue simulado.")}</p>}
             <p className="mt-1 font-mono text-xs text-slate-500">
-              {alert.alert_fingerprint}
+              {t(alert.alert_fingerprint)}
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-400">
               <span className="flex items-center gap-1.5">
                 <Clock size={13} aria-hidden="true" />
-                {alert.raw_payload?.data_origin === 'public_dataset' ? 'Importado' : 'Ocurrió'} {formatRelative(alert.occurred_at)} · {formatDateTime(alert.occurred_at)}
+                {t(alert.raw_payload?.data_origin === 'public_dataset' ? 'Importado' : 'Ocurrió')} {t(formatRelative(alert.occurred_at))} · {t(formatDateTime(alert.occurred_at))}
               </span>
               <span className="flex items-center gap-1.5">
-                <Cpu size={13} aria-hidden="true" />
-                MTTT {formatDuration(alert.mttt_seconds)}
+                <Cpu size={13} aria-hidden="true" />{t("MTTT ")}{t(formatDuration(alert.mttt_seconds))}
               </span>
               {alert.sla_due_at ? (
                 <span
@@ -335,23 +332,21 @@ export function AlertDetail(): JSX.Element {
                     new Date(alert.sla_due_at).getTime() < Date.now() ? 'text-red-400' : 'text-emerald-400',
                   )}
                 >
-                  <Flag size={13} aria-hidden="true" />
-                  SLA {formatDateTime(alert.sla_due_at)}
+                  <Flag size={13} aria-hidden="true" />{t("SLA ")}{t(formatDateTime(alert.sla_due_at))}
                 </span>
               ) : null}
               {alert.assigned_to_user ? (
                 <span className="flex items-center gap-1.5">
-                  <UserCheck size={13} aria-hidden="true" />
-                  Asignada a {alert.assigned_to_user.full_name}
+                  <UserCheck size={13} aria-hidden="true" />{t("Asignada a ")}{alert.assigned_to_user.full_name}
                 </span>
               ) : (
-                <span className="text-amber-400">Sin asignar</span>
+                <span className="text-amber-400">{t("Sin asignar")}</span>
               )}
             </div>
           </div>
 
           <div className="flex flex-col items-start gap-2 sm:items-end">
-            <p className="text-[11px] uppercase tracking-wide text-slate-500">Riesgo calculado</p>
+            <p className="text-[11px] uppercase tracking-wide text-slate-500">{t("Riesgo calculado")}</p>
             <RiskScore score={alert.risk_score} className="text-2xl" />
             {triage?.confidence !== null && triage?.confidence !== undefined && canReadTriage ? (
               <ConfidenceBadge confidence={triage.confidence} />
@@ -361,30 +356,30 @@ export function AlertDetail(): JSX.Element {
 
         {/* Ficha técnica */}
         <div className="alert-detail-fields mt-4 grid gap-3 border-t border-slate-800 pt-4">
-          <Field label="IP origen">
-            <span className="font-mono">{alert.source_ip ?? '—'}</span>
+          <Field label={t("IP origen")}>
+            <span className="font-mono">{t(alert.source_ip ?? '—')}</span>
           </Field>
-          <Field label="IP destino">
-            <span className="font-mono">{alert.dest_ip ?? '—'}</span>
+          <Field label={t("IP destino")}>
+            <span className="font-mono">{t(alert.dest_ip ?? '—')}</span>
           </Field>
-          <Field label="Puertos">
+          <Field label={t("Puertos")}>
             <span className="font-mono">
-              {alert.source_port ?? '—'} → {alert.dest_port ?? '—'} {alert.protocol ? `(${alert.protocol})` : ''}
+              {t(alert.source_port ?? '—')} → {t(alert.dest_port ?? '—')} {t(alert.protocol ? `(${alert.protocol})` : '')}
             </span>
           </Field>
-          <Field label="Agente / activo">
+          <Field label={t("Agente / activo")}>
             <span className="flex items-center gap-1">
               <Server size={12} aria-hidden="true" />
-              {alert.agent_name ?? '—'}
+              {t(alert.agent_name ?? '—')}
             </span>
           </Field>
-          <Field label="Regla">
+          <Field label={t("Regla")}>
             <span className="font-mono">
-              {alert.rule_id ?? '—'} {alert.rule_level ? `(nivel ${alert.rule_level})` : ''}
+              {t(alert.rule_id ?? '—')} {t(alert.rule_level ? `(nivel ${alert.rule_level})` : '')}
             </span>
           </Field>
-          <Field label="Ingresada">
-            <span>{formatDateTime(alert.created_at)}</span>
+          <Field label={t("Ingresada")}>
+            <span>{t(formatDateTime(alert.created_at))}</span>
           </Field>
         </div>
       </section>
@@ -394,7 +389,7 @@ export function AlertDetail(): JSX.Element {
         <div className="min-w-0 space-y-4">
           {/* Resumen LLM */}
           <Panel
-            title="Resumen del modelo de triaje"
+            title={t("Resumen del modelo de triaje")}
             icon={<Bot size={14} className="text-cyan-400" aria-hidden="true" />}
             actions={
               <div className="flex items-center gap-2">
@@ -404,38 +399,34 @@ export function AlertDetail(): JSX.Element {
             }
           >
             {!canReadTriage ? (
-              <p className="text-sm text-slate-500">No tienes el permiso triage:read para ver el análisis del modelo.</p>
+              <p className="text-sm text-slate-500">{t("No tienes el permiso triage:read para ver el análisis del modelo.")}</p>
             ) : triage ? (
               <div className="space-y-4">
-                <p className="text-sm leading-relaxed text-slate-200">{triage.summary}</p>
+                <p className="text-sm leading-relaxed text-slate-200">{t(triage.summary)}</p>
 
                 <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
                   <span className="font-mono">
-                    {triage.model_name} · {triage.prompt_version}
+                    {t(triage.model_name)} · {t(triage.prompt_version)}
                   </span>
-                  <span>Latencia {formatMillis(triage.latency_ms)}</span>
-                  <span>
-                    Tokens {triage.tokens_in ?? '—'} in / {triage.tokens_out ?? '—'} out
-                  </span>
-                  {triage.tools_used.length > 0 ? <span>Herramientas: {triage.tools_used.join(', ')}</span> : null}
-                  <span>{formatDateTime(triage.created_at)}</span>
+                  <span>{t("Latencia ")}{t(formatMillis(triage.latency_ms))}</span>
+                  <span>{t("Tokens ")}{t(triage.tokens_in ?? '—')}{t(" in / ")}{t(triage.tokens_out ?? '—')}{t(" out")}</span>
+                  {triage.tools_used.length > 0 ? <span>{t("Herramientas: ")}{t(triage.tools_used.join(', '))}</span> : null}
+                  <span>{t(formatDateTime(triage.created_at))}</span>
                 </div>
 
                 {/* Razonamiento */}
                 <div>
-                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    Cadena de razonamiento
-                  </h3>
+                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">{t("Cadena de razonamiento")}</h3>
                   {triage.reasoning.length === 0 ? (
-                    <p className="text-sm text-slate-500">El modelo no devolvió pasos de razonamiento.</p>
+                    <p className="text-sm text-slate-500">{t("El modelo no devolvió pasos de razonamiento.")}</p>
                   ) : (
                     <ol className="space-y-2">
                       {triage.reasoning.map((step, index) => (
                         <li key={index} className="flex gap-2.5 text-sm text-slate-300">
                           <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-slate-700 bg-slate-900 font-mono text-[10px] text-cyan-400">
-                            {index + 1}
+                            {t(index + 1)}
                           </span>
-                          <span className="min-w-0">{step}</span>
+                          <span className="min-w-0">{t(step)}</span>
                         </li>
                       ))}
                     </ol>
@@ -445,11 +436,9 @@ export function AlertDetail(): JSX.Element {
                 {/* Acciones recomendadas */}
                 <div>
                   <h3 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    <ListChecks size={13} aria-hidden="true" />
-                    Acciones recomendadas
-                  </h3>
+                    <ListChecks size={13} aria-hidden="true" />{t("Acciones recomendadas")}</h3>
                   {triage.recommended_actions.length === 0 ? (
-                    <p className="text-sm text-slate-500">Sin acciones sugeridas.</p>
+                    <p className="text-sm text-slate-500">{t("Sin acciones sugeridas.")}</p>
                   ) : (
                     <ul className="space-y-1.5">
                       {[...triage.recommended_actions]
@@ -460,8 +449,8 @@ export function AlertDetail(): JSX.Element {
                             className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2"
                           >
                             <span className="flex min-w-0 flex-[1_1_12rem] gap-2 text-sm text-slate-200">
-                              <span className="font-mono text-xs text-slate-500">{action.order}.</span>
-                              {action.action}
+                              <span className="font-mono text-xs text-slate-500">{t(action.order)}.</span>
+                              {t(action.action)}
                             </span>
                             <PriorityBadge priority={action.priority} />
                           </li>
@@ -473,7 +462,7 @@ export function AlertDetail(): JSX.Element {
             ) : (
               <div className="flex flex-col items-center gap-3 py-6 text-center">
                 <Bot size={22} className="text-slate-600" aria-hidden="true" />
-                <p className="text-sm text-slate-400">Esta alerta aún no tiene un triaje registrado.</p>
+                <p className="text-sm text-slate-400">{t("Esta alerta aún no tiene un triaje registrado.")}</p>
                 {canRunTriage ? (
                   <button
                     type="button"
@@ -482,7 +471,7 @@ export function AlertDetail(): JSX.Element {
                     disabled={triageMutation.isPending}
                   >
                     <Cpu size={15} aria-hidden="true" />
-                    {triageMutation.isPending ? 'Ejecutando triaje…' : 'Ejecutar triaje ahora'}
+                    {t(triageMutation.isPending ? 'Ejecutando triaje…' : 'Ejecutar triaje ahora')}
                   </button>
                 ) : null}
               </div>
@@ -491,25 +480,25 @@ export function AlertDetail(): JSX.Element {
 
           {/* IOCs enriquecidos */}
           <Panel
-            title="Indicadores enriquecidos (IOC)"
+            title={t("Indicadores enriquecidos (IOC)")}
             icon={<Globe2 size={14} className="text-cyan-400" aria-hidden="true" />}
-            actions={<span className="text-[11px] text-slate-500">{iocs.length} indicador(es)</span>}
+            actions={<span className="text-[11px] text-slate-500">{iocs.length}{t(" indicador(es)")}</span>}
           >
             {!canReadTriage ? (
-              <p className="text-sm text-slate-500">Permiso triage:read requerido.</p>
+              <p className="text-sm text-slate-500">{t("Permiso triage:read requerido.")}</p>
             ) : iocs.length === 0 ? (
-              <p className="text-sm text-slate-500">No se consultaron indicadores externos para esta alerta.</p>
+              <p className="text-sm text-slate-500">{t("No se consultaron indicadores externos para esta alerta.")}</p>
             ) : (
               <div className="soc-scroll-x">
                 <table className="soc-table">
                   <thead>
                     <tr>
-                      <th className="soc-th">Tipo</th>
-                      <th className="soc-th">Indicador</th>
-                      <th className="soc-th">Veredicto</th>
-                      <th className="soc-th">Proveedor</th>
-                      <th className="soc-th">Score</th>
-                      <th className="soc-th">Geolocalización / ASN</th>
+                      <th className="soc-th">{t("Tipo")}</th>
+                      <th className="soc-th">{t("Indicador")}</th>
+                      <th className="soc-th">{t("Veredicto")}</th>
+                      <th className="soc-th">{t("Proveedor")}</th>
+                      <th className="soc-th">{t("Score")}</th>
+                      <th className="soc-th">{t("Geolocalización / ASN")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -517,7 +506,7 @@ export function AlertDetail(): JSX.Element {
                       <tr key={`${ioc.type}-${ioc.value}-${index}`}>
                         <td className="soc-td">
                           <span className="soc-badge border-slate-700 bg-slate-800/60 font-mono uppercase text-slate-300">
-                            {ioc.type}
+                            {t(ioc.type)}
                           </span>
                         </td>
                         <td className="soc-td">
@@ -529,20 +518,20 @@ export function AlertDetail(): JSX.Element {
                                 if (ok) toast.success('Indicador copiado', ioc.value);
                               });
                             }}
-                            title="Copiar indicador"
+                            title={t("Copiar indicador")}
                           >
-                            {ioc.value}
+                            {t(ioc.value)}
                           </button>
                         </td>
                         <td className="soc-td">
-                          <span className={cx('soc-badge', iocVerdictClass(ioc.verdict))}>{ioc.verdict ?? 'unknown'}</span>
+                          <span className={cx('soc-badge', iocVerdictClass(ioc.verdict))}>{t(ioc.verdict ?? 'unknown')}</span>
                         </td>
-                        <td className="soc-td text-xs text-slate-400">{ioc.source ?? '—'}</td>
-                        <td className="soc-td font-mono text-xs text-slate-300">{ioc.score ?? '—'}</td>
+                        <td className="soc-td text-xs text-slate-400">{t(ioc.source ?? '—')}</td>
+                        <td className="soc-td font-mono text-xs text-slate-300">{t(ioc.score ?? '—')}</td>
                         <td className="soc-td text-xs text-slate-400">
-                          {ioc.country ?? '—'}
-                          {ioc.asn ? ` · ${ioc.asn}` : ''}
-                          {ioc.as_owner ? ` · ${ioc.as_owner}` : ''}
+                          {t(ioc.country ?? '—')}
+                          {t(ioc.asn ? ` · ${ioc.asn}` : '')}
+                          {t(ioc.as_owner ? ` · ${ioc.as_owner}` : '')}
                         </td>
                       </tr>
                     ))}
@@ -552,16 +541,15 @@ export function AlertDetail(): JSX.Element {
             )}
 
             {enrichmentQuery.isError ? (
-              <p className="mt-2 text-xs text-amber-400">
-                No se pudo consultar /alerts/{alert.id}/enrichment: {getErrorMessage(enrichmentQuery.error)}
+              <p className="mt-2 text-xs text-amber-400">{t("No se pudo consultar /alerts/")}{alert.id}{t("/enrichment: ")}{t(getErrorMessage(enrichmentQuery.error))}
               </p>
             ) : null}
           </Panel>
 
           {/* MITRE ATT&CK */}
-          <Panel title="MITRE ATT&CK" icon={<Tag size={14} className="text-cyan-400" aria-hidden="true" />}>
+          <Panel title={t("MITRE ATT&CK")} icon={<Tag size={14} className="text-cyan-400" aria-hidden="true" />}>
             {mitreTechniques.length === 0 ? (
-              <p className="text-sm text-slate-500">No se identificaron técnicas MITRE para esta alerta.</p>
+              <p className="text-sm text-slate-500">{t("No se identificaron técnicas MITRE para esta alerta.")}</p>
             ) : (
               <div className="flex flex-wrap gap-2">
                 {mitreTechniques.map((technique) => (
@@ -571,15 +559,14 @@ export function AlertDetail(): JSX.Element {
                     target="_blank"
                     rel="noreferrer noopener"
                     className="soc-badge border-cyan-800/70 bg-cyan-950/40 font-mono text-cyan-200 hover:border-cyan-600"
-                    title={`Ver ${technique} en MITRE ATT&CK`}
+                    title={t(`Ver ${technique} en MITRE ATT&CK`)}
                   >
                     <Network size={12} aria-hidden="true" />
-                    {technique}
+                    {t(technique)}
                   </a>
                 ))}
                 {alert.mitre_tactic ? (
-                  <span className="soc-badge border-indigo-800/70 bg-indigo-950/40 text-indigo-200">
-                    Táctica: {alert.mitre_tactic}
+                  <span className="soc-badge border-indigo-800/70 bg-indigo-950/40 text-indigo-200">{t("Táctica: ")}{t(alert.mitre_tactic)}
                   </span>
                 ) : null}
               </div>
@@ -588,7 +575,7 @@ export function AlertDetail(): JSX.Element {
 
           {/* Log completo */}
           <Panel
-            title="Log completo"
+            title={t("Log completo")}
             icon={<Hash size={14} className="text-cyan-400" aria-hidden="true" />}
             actions={
               alert.full_log ? (
@@ -601,9 +588,7 @@ export function AlertDetail(): JSX.Element {
                     });
                   }}
                 >
-                  <ClipboardCopy size={13} aria-hidden="true" />
-                  Copiar
-                </button>
+                  <ClipboardCopy size={13} aria-hidden="true" />{t("Copiar")}</button>
               ) : null
             }
           >
@@ -612,14 +597,12 @@ export function AlertDetail(): JSX.Element {
                 {alert.full_log}
               </pre>
             ) : (
-              <p className="text-sm text-slate-500">El evento no incluye log completo.</p>
+              <p className="text-sm text-slate-500">{t("El evento no incluye log completo.")}</p>
             )}
 
             {alert.raw_payload && Object.keys(alert.raw_payload).length > 0 ? (
               <details className="mt-3">
-                <summary className="cursor-pointer text-xs uppercase tracking-wider text-slate-400 hover:text-cyan-300">
-                  Payload crudo (JSON)
-                </summary>
+                <summary className="cursor-pointer text-xs uppercase tracking-wider text-slate-400 hover:text-cyan-300">{t("Payload crudo (JSON)")}</summary>
                 <pre className="mt-2 max-h-72 overflow-auto rounded-lg border border-slate-800 bg-slate-950 p-3 font-mono text-xs text-slate-400">
                   {JSON.stringify(alert.raw_payload, null, 2)}
                 </pre>
@@ -630,13 +613,11 @@ export function AlertDetail(): JSX.Element {
 
         {/* Columna lateral: acciones + timeline */}
         <div className="min-w-0 space-y-4">
-          <Panel title="Panel de acciones" icon={<ShieldAlert size={14} className="text-cyan-400" aria-hidden="true" />}>
+          <Panel title={t("Panel de acciones")} icon={<ShieldAlert size={14} className="text-cyan-400" aria-hidden="true" />}>
             <div className="space-y-4">
               {/* Cambio de estado */}
               <div>
-                <label className="soc-label" htmlFor="alert-status">
-                  Cambiar estado
-                </label>
+                <label className="soc-label" htmlFor="alert-status">{t("Cambiar estado")}</label>
                 <div className="flex flex-wrap gap-2">
                   <select
                     id="alert-status"
@@ -645,10 +626,10 @@ export function AlertDetail(): JSX.Element {
                     onChange={(event) => setStatusDraft(event.target.value as AlertStatus | '')}
                     disabled={!canWrite}
                   >
-                    <option value="">Selecciona un estado…</option>
+                    <option value="">{t("Selecciona un estado…")}</option>
                     {ALERT_STATUSES.map((status) => (
                       <option key={status} value={status}>
-                        {ALERT_STATUS_LABELS[status]}
+                        {t(ALERT_STATUS_LABELS[status])}
                       </option>
                     ))}
                   </select>
@@ -656,21 +637,17 @@ export function AlertDetail(): JSX.Element {
                     type="button"
                     className="soc-btn-primary ml-auto shrink-0"
                     disabled={!canWrite || !statusDraft || statusMutation.isPending}
-                    title={canWrite ? undefined : 'Necesitas el permiso alerts:write'}
+                    title={t(canWrite ? undefined : 'Necesitas el permiso alerts:write')}
                     onClick={() => {
                       if (statusDraft) statusMutation.mutate({ status: statusDraft });
                     }}
-                  >
-                    Aplicar
-                  </button>
+                  >{t("Aplicar")}</button>
                 </div>
               </div>
 
               {/* Asignación */}
               <div>
-                <label className="soc-label" htmlFor="alert-assignee">
-                  Asignar analista
-                </label>
+                <label className="soc-label" htmlFor="alert-assignee">{t("Asignar analista")}</label>
                 <div className="flex flex-wrap gap-2">
                   <select
                     id="alert-assignee"
@@ -680,7 +657,7 @@ export function AlertDetail(): JSX.Element {
                     disabled={!canWrite || !canReadUsers}
                   >
                     <option value="">
-                      {canReadUsers ? 'Selecciona un analista…' : 'Permiso users:read requerido'}
+                      {t(canReadUsers ? 'Selecciona un analista…' : 'Permiso users:read requerido')}
                     </option>
                     {(usersQuery.data?.items ?? []).map((candidate) => (
                       <option key={candidate.id} value={candidate.id}>
@@ -694,9 +671,7 @@ export function AlertDetail(): JSX.Element {
                     disabled={!canWrite || assignee === '' || statusMutation.isPending}
                     onClick={() => statusMutation.mutate({ assigned_to: assignee === '' ? null : Number(assignee) })}
                   >
-                    <UserCheck size={14} aria-hidden="true" />
-                    Asignar
-                  </button>
+                    <UserCheck size={14} aria-hidden="true" />{t("Asignar")}</button>
                 </div>
               </div>
 
@@ -706,11 +681,11 @@ export function AlertDetail(): JSX.Element {
                   type="button"
                   className="soc-btn-primary w-full"
                   disabled={!canRunTriage || triageMutation.isPending}
-                  title={canRunTriage ? undefined : 'Necesitas el permiso triage:run'}
+                  title={t(canRunTriage ? undefined : 'Necesitas el permiso triage:run')}
                   onClick={() => triageMutation.mutate(Boolean(triage))}
                 >
                   <Cpu size={15} className={cx(triageMutation.isPending && 'animate-spin')} aria-hidden="true" />
-                  {triageMutation.isPending ? 'Ejecutando triaje…' : triage ? 'Re-ejecutar triaje (force)' : 'Ejecutar triaje'}
+                  {t(triageMutation.isPending ? 'Ejecutando triaje…' : triage ? 'Re-ejecutar triaje (force)' : 'Ejecutar triaje')}
                 </button>
 
                 {/* Falso positivo */}
@@ -718,12 +693,10 @@ export function AlertDetail(): JSX.Element {
                   type="button"
                   className="soc-btn-secondary w-full"
                   disabled={!canWrite || feedbackMutation.isPending}
-                  title={canWrite ? undefined : 'Necesitas el permiso alerts:write'}
+                  title={t(canWrite ? undefined : 'Necesitas el permiso alerts:write')}
                   onClick={() => feedbackMutation.mutate(true)}
                 >
-                  <CheckCircle2 size={15} aria-hidden="true" />
-                  Marcar falso positivo
-                </button>
+                  <CheckCircle2 size={15} aria-hidden="true" />{t("Marcar falso positivo")}</button>
 
                 {/* Confirmar verdadero positivo */}
                 <button
@@ -732,9 +705,7 @@ export function AlertDetail(): JSX.Element {
                   disabled={!canWrite || feedbackMutation.isPending}
                   onClick={() => feedbackMutation.mutate(false)}
                 >
-                  <ShieldAlert size={15} aria-hidden="true" />
-                  Confirmar verdadero positivo
-                </button>
+                  <ShieldAlert size={15} aria-hidden="true" />{t("Confirmar verdadero positivo")}</button>
 
                 {/* Crear incidente */}
                 <button
@@ -742,16 +713,16 @@ export function AlertDetail(): JSX.Element {
                   className="soc-btn-secondary w-full"
                   disabled={!canWriteIncidents || Boolean(alert.incident_id)}
                   title={
-                    alert.incident_id
+                    t(alert.incident_id
                       ? 'La alerta ya está vinculada a un incidente'
                       : canWriteIncidents
                         ? undefined
-                        : 'Necesitas el permiso incidents:write'
+                        : 'Necesitas el permiso incidents:write')
                   }
                   onClick={openIncidentModal}
                 >
                   <Siren size={15} aria-hidden="true" />
-                  {alert.incident_id ? `Incidente #${alert.incident_id}` : 'Crear incidente'}
+                  {t(alert.incident_id ? `Incidente #${alert.incident_id}` : 'Crear incidente')}
                 </button>
 
                 {/* Crear ticket externo */}
@@ -781,23 +752,19 @@ export function AlertDetail(): JSX.Element {
                     }
                   }}
                 >
-                  <Ticket size={15} aria-hidden="true" />
-                  Crear ticket
-                </button>
-                {ticketInfo ? <p className="text-[11px] text-emerald-400">{ticketInfo}</p> : null}
+                  <Ticket size={15} aria-hidden="true" />{t("Crear ticket")}</button>
+                {ticketInfo ? <p className="text-[11px] text-emerald-400">{t(ticketInfo)}</p> : null}
               </div>
 
               {!canWrite ? (
-                <p className="rounded-lg border border-amber-900/60 bg-amber-950/30 px-3 py-2 text-[11px] text-amber-300">
-                  Tu rol tiene acceso de solo lectura sobre alertas. Las acciones de escritura están deshabilitadas.
-                </p>
+                <p className="rounded-lg border border-amber-900/60 bg-amber-950/30 px-3 py-2 text-[11px] text-amber-300">{t("Tu rol tiene acceso de solo lectura sobre alertas. Las acciones de escritura están deshabilitadas.")}</p>
               ) : null}
             </div>
           </Panel>
 
           {/* Timeline */}
           <Panel
-            title="Timeline de la alerta"
+            title={t("Timeline de la alerta")}
             icon={<Clock size={14} className="text-cyan-400" aria-hidden="true" />}
             actions={
               timelineQuery.isFetching ? <RefreshCw size={12} className="animate-spin text-slate-500" aria-hidden="true" /> : null
@@ -810,7 +777,7 @@ export function AlertDetail(): JSX.Element {
                 <Skeleton className="h-4 w-1/2" />
               </div>
             ) : timeline.length === 0 ? (
-              <p className="text-sm text-slate-500">Sin eventos registrados en el timeline.</p>
+              <p className="text-sm text-slate-500">{t("Sin eventos registrados en el timeline.")}</p>
             ) : (
               <ol className="relative space-y-4 border-l border-slate-800 pl-4">
                 {[...timeline]
@@ -821,11 +788,11 @@ export function AlertDetail(): JSX.Element {
                         className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full border border-slate-700 bg-cyan-500"
                         aria-hidden="true"
                       />
-                      <p className="text-sm text-slate-200">{event.description}</p>
+                      <p className="text-sm text-slate-200">{t(event.description)}</p>
                       <p className="mt-0.5 text-[11px] text-slate-500">
-                        {formatDateTime(event.occurred_at)}
-                        {event.actor_username ?? event.actor ? ` · ${event.actor_username ?? event.actor}` : ''}
-                        {event.event_type ? ` · ${event.event_type}` : ''}
+                        {t(formatDateTime(event.occurred_at))}
+                        {t(event.actor_username ?? event.actor ? ` · ${event.actor_username ?? event.actor}` : '')}
+                        {t(event.event_type ? ` · ${event.event_type}` : '')}
                       </p>
                     </li>
                   ))}
@@ -834,29 +801,29 @@ export function AlertDetail(): JSX.Element {
           </Panel>
 
           {/* Contexto del activo */}
-          <Panel title="Contexto del activo" icon={<Building2 size={14} className="text-cyan-400" aria-hidden="true" />}>
+          <Panel title={t("Contexto del activo")} icon={<Building2 size={14} className="text-cyan-400" aria-hidden="true" />}>
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between gap-3">
-                <dt className="text-slate-500">Activo (agent_name)</dt>
-                <dd className="min-w-0 text-right font-mono text-slate-200">{alert.agent_name ?? '—'}</dd>
+                <dt className="text-slate-500">{t("Activo (agent_name)")}</dt>
+                <dd className="min-w-0 text-right font-mono text-slate-200">{t(alert.agent_name ?? '—')}</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-slate-500">ID de agente</dt>
-                <dd className="min-w-0 text-right font-mono text-slate-200">{alert.agent_id ?? '—'}</dd>
+                <dt className="text-slate-500">{t("ID de agente")}</dt>
+                <dd className="min-w-0 text-right font-mono text-slate-200">{t(alert.agent_id ?? '—')}</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-slate-500">Grupos de regla</dt>
+                <dt className="text-slate-500">{t("Grupos de regla")}</dt>
                 <dd className="min-w-0 text-right text-slate-200">
-                  {alert.rule_groups && alert.rule_groups.length > 0 ? alert.rule_groups.join(', ') : '—'}
+                  {t(alert.rule_groups && alert.rule_groups.length > 0 ? alert.rule_groups.join(', ') : '—')}
                 </dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-slate-500">Fuente</dt>
-                <dd className="min-w-0 text-right text-slate-200">{alert.source_name ?? alert.source_type}</dd>
+                <dt className="text-slate-500">{t("Fuente")}</dt>
+                <dd className="min-w-0 text-right text-slate-200">{t(alert.source_name ?? alert.source_type)}</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-slate-500">ID externo</dt>
-                <dd className="min-w-0 text-right font-mono text-slate-200">{alert.external_id ?? '—'}</dd>
+                <dt className="text-slate-500">{t("ID externo")}</dt>
+                <dd className="min-w-0 text-right font-mono text-slate-200">{t(alert.external_id ?? '—')}</dd>
               </div>
             </dl>
           </Panel>
@@ -867,31 +834,27 @@ export function AlertDetail(): JSX.Element {
       <Modal
         open={showIncidentModal}
         onClose={() => setShowIncidentModal(false)}
-        title="Crear incidente desde la alerta"
-        description={`La alerta #${alert.id} quedará vinculada automáticamente al incidente.`}
+        title={t("Crear incidente desde la alerta")}
+        description={t(`La alerta #${alert.id} quedará vinculada automáticamente al incidente.`)}
         size="md"
         preventClose={incidentMutation.isPending}
         footer={
           <>
-            <button type="button" className="soc-btn-secondary" onClick={() => setShowIncidentModal(false)}>
-              Cancelar
-            </button>
+            <button type="button" className="soc-btn-secondary" onClick={() => setShowIncidentModal(false)}>{t("Cancelar")}</button>
             <button
               type="button"
               className="soc-btn-primary"
               disabled={incidentMutation.isPending || incidentForm.title.trim().length < 5}
               onClick={() => incidentMutation.mutate()}
             >
-              {incidentMutation.isPending ? 'Creando…' : 'Crear incidente'}
+              {t(incidentMutation.isPending ? 'Creando…' : 'Crear incidente')}
             </button>
           </>
         }
       >
         <div className="space-y-3">
           <div>
-            <label className="soc-label" htmlFor="incident-title">
-              Título
-            </label>
+            <label className="soc-label" htmlFor="incident-title">{t("Título")}</label>
             <input
               id="incident-title"
               className="soc-input"
@@ -902,61 +865,53 @@ export function AlertDetail(): JSX.Element {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="soc-label" htmlFor="incident-priority">
-                Prioridad
-              </label>
+              <label className="soc-label" htmlFor="incident-priority">{t("Prioridad")}</label>
               <select
                 id="incident-priority"
                 className="soc-input"
                 value={incidentForm.priority}
                 onChange={(event) => setIncidentForm({ ...incidentForm, priority: event.target.value as Priority })}
               >
-                <option value="p1">P1 · Crítica</option>
-                <option value="p2">P2 · Alta</option>
-                <option value="p3">P3 · Media</option>
-                <option value="p4">P4 · Baja</option>
+                <option value="p1">{t("P1 · Crítica")}</option>
+                <option value="p2">{t("P2 · Alta")}</option>
+                <option value="p3">{t("P3 · Media")}</option>
+                <option value="p4">{t("P4 · Baja")}</option>
               </select>
             </div>
             <div>
-              <label className="soc-label" htmlFor="incident-severity">
-                Severidad
-              </label>
+              <label className="soc-label" htmlFor="incident-severity">{t("Severidad")}</label>
               <select
                 id="incident-severity"
                 className="soc-input"
                 value={incidentForm.severity}
                 onChange={(event) => setIncidentForm({ ...incidentForm, severity: event.target.value as SeverityLevel })}
               >
-                <option value="critical">Crítica</option>
-                <option value="high">Alta</option>
-                <option value="medium">Media</option>
-                <option value="low">Baja</option>
-                <option value="info">Informativa</option>
+                <option value="critical">{t("Crítica")}</option>
+                <option value="high">{t("Alta")}</option>
+                <option value="medium">{t("Media")}</option>
+                <option value="low">{t("Baja")}</option>
+                <option value="info">{t("Informativa")}</option>
               </select>
             </div>
           </div>
           <div>
-            <label className="soc-label" htmlFor="incident-category">
-              Categoría
-            </label>
+            <label className="soc-label" htmlFor="incident-category">{t("Categoría")}</label>
             <select
               id="incident-category"
               className="soc-input"
               value={incidentForm.category}
               onChange={(event) => setIncidentForm({ ...incidentForm, category: event.target.value })}
             >
-              <option value="malware">Malware</option>
-              <option value="intrusion">Intrusión</option>
-              <option value="phishing">Phishing</option>
-              <option value="dos">Denegación de servicio</option>
-              <option value="insider">Amenaza interna</option>
-              <option value="other">Otra</option>
+              <option value="malware">{t("Malware")}</option>
+              <option value="intrusion">{t("Intrusión")}</option>
+              <option value="phishing">{t("Phishing")}</option>
+              <option value="dos">{t("Denegación de servicio")}</option>
+              <option value="insider">{t("Amenaza interna")}</option>
+              <option value="other">{t("Otra")}</option>
             </select>
           </div>
           <div>
-            <label className="soc-label" htmlFor="incident-description">
-              Descripción
-            </label>
+            <label className="soc-label" htmlFor="incident-description">{t("Descripción")}</label>
             <textarea
               id="incident-description"
               className="soc-input min-h-24"

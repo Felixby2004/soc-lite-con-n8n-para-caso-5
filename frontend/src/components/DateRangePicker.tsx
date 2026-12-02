@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n/language';
 /**
  * SOC-Lite · Selector de rango de fechas con presets y conversión a ISO-8601.
  * Los valores `from`/`to` que expone son cadenas `yyyy-MM-dd` (aptas para <input type="date">)
@@ -50,6 +51,7 @@ export function DateRangePicker({
   className,
   disabled = false,
 }: DateRangePickerProps): JSX.Element {
+  useLanguage();
   const [open, setOpen] = useState(false);
 
   const activePreset = useMemo(() => {
@@ -64,7 +66,7 @@ export function DateRangePicker({
   };
 
   return (
-    <div className={cx('relative', className)} role="group" aria-label={label}>
+    <div className={cx('relative', className)} role="group" aria-label={t(label)}>
       <button
         type="button"
         className="soc-btn-secondary w-full justify-between"
@@ -76,7 +78,7 @@ export function DateRangePicker({
         <span className="flex items-center gap-2 truncate">
           <CalendarDays size={15} aria-hidden="true" className="text-cyan-400" />
           <span className="truncate font-mono text-xs">
-            {value.from || 'inicio'} → {value.to || 'hoy'}
+            {t(value.from || 'inicio')} → {t(value.to || 'hoy')}
           </span>
         </span>
         <ChevronDown size={14} aria-hidden="true" className={cx('transition-transform', open && 'rotate-180')} />
@@ -86,7 +88,7 @@ export function DateRangePicker({
         <div
           className="soc-panel absolute right-0 z-30 mt-2 w-80 max-w-[calc(100vw-3rem)] animate-fade-in p-3"
           role="dialog"
-          aria-label="Seleccionar rango de fechas"
+          aria-label={t("Seleccionar rango de fechas")}
         >
           {showPresets ? (
             <div className="mb-3 flex flex-wrap gap-1.5">
@@ -98,7 +100,7 @@ export function DateRangePicker({
                   onClick={() => applyPreset(days)}
                   className="soc-tab px-2 py-1 text-xs"
                 >
-                  {days === 1 ? '24 h' : `${days} días`}
+                  {t(days === 1 ? '24 h' : `${days} días`)}
                 </button>
               ))}
             </div>
@@ -106,9 +108,7 @@ export function DateRangePicker({
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="soc-label" htmlFor="date-range-from">
-                Desde
-              </label>
+              <label className="soc-label" htmlFor="date-range-from">{t("Desde")}</label>
               <input
                 id="date-range-from"
                 type="date"
@@ -120,9 +120,7 @@ export function DateRangePicker({
               />
             </div>
             <div>
-              <label className="soc-label" htmlFor="date-range-to">
-                Hasta
-              </label>
+              <label className="soc-label" htmlFor="date-range-to">{t("Hasta")}</label>
               <input
                 id="date-range-to"
                 type="date"
@@ -140,12 +138,8 @@ export function DateRangePicker({
               type="button"
               className="soc-btn-ghost px-2 py-1 text-xs"
               onClick={() => onChange({ from: '', to: '' })}
-            >
-              Limpiar
-            </button>
-            <button type="button" className="soc-btn-primary px-3 py-1 text-xs" onClick={() => setOpen(false)}>
-              Aplicar
-            </button>
+            >{t("Limpiar")}</button>
+            <button type="button" className="soc-btn-primary px-3 py-1 text-xs" onClick={() => setOpen(false)}>{t("Aplicar")}</button>
           </div>
         </div>
       ) : null}

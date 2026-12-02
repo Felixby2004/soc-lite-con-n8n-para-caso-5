@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n/language';
 /**
  * SOC-Lite · Roles y matriz de permisos.
  * CRUD de roles (los de sistema son inmutables en su baja) y matriz de permisos
@@ -38,6 +39,7 @@ const EMPTY_FORM: RoleFormState = { code: '', name: '', description: '', permiss
 
 /** Pantalla de administración de roles y permisos. */
 export function Roles(): JSX.Element {
+  useLanguage();
   const { permissions } = useAuth();
   const toast = useToast();
   const queryClient = useQueryClient();
@@ -200,12 +202,12 @@ export function Roles(): JSX.Element {
     createMutation.mutate(form);
   };
 
-  if (rolesQuery.isPending) return <Loading label="Cargando roles y permisos…" />;
+  if (rolesQuery.isPending) return <Loading label={t("Cargando roles y permisos…")} />;
   if (rolesQuery.isError) {
     return (
       <ErrorState
-        title="No se pudieron cargar los roles"
-        message={getErrorMessage(rolesQuery.error)}
+        title={t("No se pudieron cargar los roles")}
+        message={t(getErrorMessage(rolesQuery.error))}
         onRetry={() => void rolesQuery.refetch()}
       />
     );
@@ -216,30 +218,24 @@ export function Roles(): JSX.Element {
       <header className="soc-page-header">
         <div>
           <h1 className="flex items-center gap-2 text-xl font-semibold text-slate-100">
-            <KeyRound size={20} className="text-cyan-400" aria-hidden="true" />
-            Roles y permisos
-          </h1>
-          <p className="mt-0.5 text-sm text-slate-400">
-            Matriz RBAC por módulo y acción · {catalog.length} permisos en {groups.length} módulos
-          </p>
+            <KeyRound size={20} className="text-cyan-400" aria-hidden="true" />{t("Roles y permisos")}</h1>
+          <p className="mt-0.5 text-sm text-slate-400">{t("Matriz RBAC por módulo y acción · ")}{catalog.length}{t(" permisos en ")}{groups.length}{t(" módulos")}</p>
         </div>
         <button
           type="button"
           className="soc-btn-primary"
           disabled={!canWrite}
-          title={canWrite ? undefined : 'Necesitas el permiso roles:write'}
+          title={t(canWrite ? undefined : 'Necesitas el permiso roles:write')}
           onClick={openCreate}
         >
-          <Plus size={15} aria-hidden="true" />
-          Nuevo rol
-        </button>
+          <Plus size={15} aria-hidden="true" />{t("Nuevo rol")}</button>
       </header>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
         {/* Lista de roles */}
         <aside className="soc-panel h-fit">
           <header className="soc-panel-header">
-            <h2 className="soc-panel-title">Roles ({roles.length})</h2>
+            <h2 className="soc-panel-title">{t("Roles (")}{roles.length})</h2>
           </header>
           <ul className="divide-y divide-slate-800">
             {roles.map((role) => {
@@ -260,15 +256,13 @@ export function Roles(): JSX.Element {
                     aria-current={isSelected ? 'true' : undefined}
                   >
                     <span className="flex items-center justify-between gap-2">
-                      <span className="truncate text-sm font-medium text-slate-200">{role.name}</span>
+                      <span className="truncate text-sm font-medium text-slate-200">{t(role.name)}</span>
                       {role.is_system ? (
-                        <span className="shrink-0 rounded border border-cyan-800 bg-cyan-950/40 px-1 text-[10px] text-cyan-300">
-                          sistema
-                        </span>
+                        <span className="shrink-0 rounded border border-cyan-800 bg-cyan-950/40 px-1 text-[10px] text-cyan-300">{t("sistema")}</span>
                       ) : null}
                     </span>
                     <span className="mt-0.5 flex items-center gap-2 text-[11px] text-slate-500">
-                      <span className="font-mono">{role.code}</span>
+                      <span className="font-mono">{t(role.code)}</span>
                       <span className="flex items-center gap-1">
                         <ShieldCheck size={10} aria-hidden="true" />
                         {role.permissions.length}
@@ -276,7 +270,7 @@ export function Roles(): JSX.Element {
                       {typeof role.users_count === 'number' ? (
                         <span className="flex items-center gap-1">
                           <Users size={10} aria-hidden="true" />
-                          {role.users_count}
+                          {t(role.users_count)}
                         </span>
                       ) : null}
                     </span>
@@ -292,10 +286,10 @@ export function Roles(): JSX.Element {
           <header className="soc-panel-header">
             <div className="min-w-0">
               <h2 className="soc-panel-title">
-                {selectedRole ? `Matriz de permisos · ${selectedRole.name}` : 'Matriz de permisos'}
+                {t(selectedRole ? `Matriz de permisos · ${selectedRole.name}` : 'Matriz de permisos')}
               </h2>
               <p className="mt-0.5 text-xs text-slate-500">
-                {selectedRole?.description ?? 'Selecciona un rol para editar sus permisos.'}
+                {t(selectedRole?.description ?? 'Selecciona un rol para editar sus permisos.')}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -308,9 +302,7 @@ export function Roles(): JSX.Element {
                       setDraftPermissions(selectedRole.permissions);
                       setDirty(false);
                     }}
-                  >
-                    Descartar
-                  </button>
+                  >{t("Descartar")}</button>
                   <button
                     type="button"
                     className="soc-btn-primary px-3 py-1 text-xs"
@@ -318,7 +310,7 @@ export function Roles(): JSX.Element {
                     onClick={() => matrixMutation.mutate({ id: selectedRole.id, payload: { permissions: draftPermissions } })}
                   >
                     <Check size={13} aria-hidden="true" />
-                    {matrixMutation.isPending ? 'Guardando…' : 'Guardar permisos'}
+                    {t(matrixMutation.isPending ? 'Guardando…' : 'Guardar permisos')}
                   </button>
                 </>
               ) : null}
@@ -330,19 +322,17 @@ export function Roles(): JSX.Element {
                     disabled={!canWrite}
                     onClick={() => openEdit(selectedRole)}
                   >
-                    <UserCog size={13} aria-hidden="true" />
-                    Editar rol
-                  </button>
+                    <UserCog size={13} aria-hidden="true" />{t("Editar rol")}</button>
                   <button
                     type="button"
                     className="soc-btn-ghost px-2 py-1 text-xs text-red-400 hover:text-red-300"
                     disabled={!canDelete || selectedRole.is_system}
                     title={
-                      selectedRole.is_system
+                      t(selectedRole.is_system
                         ? 'Los roles de sistema no se pueden eliminar'
                         : canDelete
                           ? 'Eliminar rol'
-                          : 'Necesitas el permiso roles:delete'
+                          : 'Necesitas el permiso roles:delete')
                     }
                     onClick={() => setDeleteTarget(selectedRole)}
                   >
@@ -355,30 +345,28 @@ export function Roles(): JSX.Element {
 
           <div className="p-4">
             {permissionsQuery.isPending ? (
-              <Loading label="Cargando catálogo de permisos…" />
+              <Loading label={t("Cargando catálogo de permisos…")} />
             ) : permissionsQuery.isError ? (
               <ErrorState
-                title="No se pudo cargar el catálogo"
-                message={getErrorMessage(permissionsQuery.error)}
+                title={t("No se pudo cargar el catálogo")}
+                message={t(getErrorMessage(permissionsQuery.error))}
                 onRetry={() => void permissionsQuery.refetch()}
               />
             ) : groups.length === 0 ? (
-              <p className="text-sm text-slate-500">El catálogo de permisos está vacío.</p>
+              <p className="text-sm text-slate-500">{t("El catálogo de permisos está vacío.")}</p>
             ) : (
               <div className="soc-scroll-x">
                 <table className="soc-table min-w-[640px]">
-                  <caption className="sr-only">
-                    Matriz de permisos por módulo (filas) y acción (columnas) para el rol seleccionado
-                  </caption>
+                  <caption className="sr-only">{t("Matriz de permisos por módulo (filas) y acción (columnas) para el rol seleccionado")}</caption>
                   <thead>
                     <tr>
-                      <th className="soc-th sticky left-0 bg-slate-900">Módulo</th>
+                      <th className="soc-th sticky left-0 bg-slate-900">{t("Módulo")}</th>
                       {actionColumns.map((action) => (
                         <th key={action} className="soc-th text-center">
-                          {ACTION_LABELS[action] ?? action}
+                          {t(ACTION_LABELS[action] ?? action)}
                         </th>
                       ))}
-                      <th className="soc-th text-center">Todos</th>
+                      <th className="soc-th text-center">{t("Todos")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -389,9 +377,9 @@ export function Roles(): JSX.Element {
                         <tr key={group.module} className="hover:bg-slate-800/30">
                           <th scope="row" className="soc-td sticky left-0 bg-slate-900/95 text-left">
                             <span className="block text-sm font-medium text-slate-200">
-                              {MODULE_LABELS[group.module] ?? group.label}
+                              {t(MODULE_LABELS[group.module] ?? group.label)}
                             </span>
-                            <span className="block font-mono text-[11px] text-slate-500">{group.module}</span>
+                            <span className="block font-mono text-[11px] text-slate-500">{t(group.module)}</span>
                           </th>
                           {actionColumns.map((action) => {
                             const permission = group.permissions.find((item) => item.action === action);
@@ -412,10 +400,10 @@ export function Roles(): JSX.Element {
                                     checked={checked}
                                     disabled={!canWrite}
                                     onChange={() => togglePermission(permission.code)}
-                                    aria-label={`${permission.description ?? permission.code} (${permission.code})`}
+                                    aria-label={t(`${permission.description ?? permission.code} (${permission.code})`)}
                                   />
                                 </label>
-                                <span className="mt-0.5 block font-mono text-[9px] text-slate-600">{permission.action}</span>
+                                <span className="mt-0.5 block font-mono text-[9px] text-slate-600">{t(permission.action)}</span>
                               </td>
                             );
                           })}
@@ -427,7 +415,7 @@ export function Roles(): JSX.Element {
                                 checked={allChecked}
                                 disabled={!canWrite}
                                 onChange={(event) => toggleModule(group.module, event.target.checked)}
-                                aria-label={`Seleccionar todos los permisos del módulo ${group.module}`}
+                                aria-label={t(`Seleccionar todos los permisos del módulo ${group.module}`)}
                               />
                             </label>
                           </td>
@@ -438,9 +426,9 @@ export function Roles(): JSX.Element {
                   <tfoot>
                     <tr>
                       <td className="soc-td text-xs text-slate-500" colSpan={actionColumns.length + 2}>
-                        {activePermissions.length} de {catalog.length} permisos concedidos a{' '}
-                        <span className="font-mono text-slate-300">{selectedRole?.code ?? '—'}</span>
-                        {dirty ? <span className="ml-2 text-amber-400">cambios sin guardar</span> : null}
+                        {activePermissions.length}{t(" de ")}{catalog.length}{t(" permisos concedidos a")}{' '}
+                        <span className="font-mono text-slate-300">{t(selectedRole?.code ?? '—')}</span>
+                        {dirty ? <span className="ml-2 text-amber-400">{t("cambios sin guardar")}</span> : null}
                       </td>
                     </tr>
                   </tfoot>
@@ -455,26 +443,24 @@ export function Roles(): JSX.Element {
       <Modal
         open={formOpen}
         onClose={() => setFormOpen(false)}
-        title={editing ? `Editar rol · ${editing.code}` : 'Nuevo rol'}
-        description="El código del rol no puede cambiarse después de crearlo."
+        title={t(editing ? `Editar rol · ${editing.code}` : 'Nuevo rol')}
+        description={t("El código del rol no puede cambiarse después de crearlo.")}
         size="lg"
         preventClose={createMutation.isPending || updateRoleMutation.isPending}
         footer={
           <>
-            <button type="button" className="soc-btn-secondary" onClick={() => setFormOpen(false)}>
-              Cancelar
-            </button>
+            <button type="button" className="soc-btn-secondary" onClick={() => setFormOpen(false)}>{t("Cancelar")}</button>
             <button
               type="button"
               className="soc-btn-primary"
               disabled={createMutation.isPending || updateRoleMutation.isPending}
               onClick={submitForm}
             >
-              {createMutation.isPending || updateRoleMutation.isPending
+              {t(createMutation.isPending || updateRoleMutation.isPending
                 ? 'Guardando…'
                 : editing
                   ? 'Guardar cambios'
-                  : 'Crear rol'}
+                  : 'Crear rol')}
             </button>
           </>
         }
@@ -483,59 +469,53 @@ export function Roles(): JSX.Element {
           {formErrors.length > 0 ? (
             <ul role="alert" className="space-y-1 rounded-lg border border-red-800 bg-red-950/40 px-3 py-2 text-xs text-red-200">
               {formErrors.map((error) => (
-                <li key={error}>• {error}</li>
+                <li key={error}>• {t(error)}</li>
               ))}
             </ul>
           ) : null}
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="soc-label" htmlFor="role-code">
-                Código *
-              </label>
+              <label className="soc-label" htmlFor="role-code">{t("Código *")}</label>
               <input
                 id="role-code"
                 className="soc-input font-mono"
                 value={form.code}
                 disabled={Boolean(editing)}
                 onChange={(event) => setForm({ ...form, code: event.target.value })}
-                placeholder="analyst_tier2"
+                placeholder={t("analyst_tier2")}
               />
             </div>
             <div>
-              <label className="soc-label" htmlFor="role-name">
-                Nombre *
-              </label>
+              <label className="soc-label" htmlFor="role-name">{t("Nombre *")}</label>
               <input
                 id="role-name"
                 className="soc-input"
                 value={form.name}
                 onChange={(event) => setForm({ ...form, name: event.target.value })}
-                placeholder="Analista Nivel 2"
+                placeholder={t("Analista Nivel 2")}
               />
             </div>
           </div>
 
           <div>
-            <label className="soc-label" htmlFor="role-description">
-              Descripción
-            </label>
+            <label className="soc-label" htmlFor="role-description">{t("Descripción")}</label>
             <textarea
               id="role-description"
               className="soc-input min-h-16"
               value={form.description}
               onChange={(event) => setForm({ ...form, description: event.target.value })}
-              placeholder="Responsabilidades y alcance del rol"
+              placeholder={t("Responsabilidades y alcance del rol")}
             />
           </div>
 
           <fieldset>
-            <legend className="soc-label">Permisos ({form.permissions.length} seleccionados)</legend>
+            <legend className="soc-label">{t("Permisos (")}{form.permissions.length}{t(" seleccionados)")}</legend>
             <div className="max-h-72 space-y-3 overflow-y-auto rounded-lg border border-slate-800 bg-slate-950/40 p-3">
               {groups.map((group) => (
                 <div key={group.module}>
                   <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-                    {MODULE_LABELS[group.module] ?? group.module}
+                    {t(MODULE_LABELS[group.module] ?? group.module)}
                   </p>
                   <div className="grid gap-1.5 sm:grid-cols-2">
                     {group.permissions.map((permission) => (
@@ -554,8 +534,8 @@ export function Roles(): JSX.Element {
                           }
                         />
                         <span>
-                          <span className="font-mono text-[11px] text-slate-400">{permission.code}</span>
-                          <span className="block text-[11px] text-slate-500">{permission.description ?? ''}</span>
+                          <span className="font-mono text-[11px] text-slate-400">{t(permission.code)}</span>
+                          <span className="block text-[11px] text-slate-500">{t(permission.description ?? '')}</span>
                         </span>
                       </label>
                     ))}
@@ -570,14 +550,14 @@ export function Roles(): JSX.Element {
       <ConfirmDialog
         open={deleteTarget !== null}
         tone="danger"
-        title="Eliminar rol"
+        title={t("Eliminar rol")}
         message={
           <>
             Se eliminará el rol <strong>{deleteTarget?.name}</strong> ({deleteTarget?.code}). Los usuarios que lo tuvieran
             asignado perderán esos permisos.
           </>
         }
-        confirmLabel="Eliminar rol"
+        confirmLabel={t("Eliminar rol")}
         loading={deleteMutation.isPending}
         onConfirm={() => {
           if (deleteTarget) deleteMutation.mutate(deleteTarget.id);

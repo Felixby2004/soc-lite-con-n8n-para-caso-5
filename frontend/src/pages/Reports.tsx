@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n/language';
 /**
  * SOC-Lite · Pantalla de reportes exportables.
  *
@@ -43,6 +44,7 @@ import {
   cx,
   daysAgoIso,
   formatBytes,
+  formatDate,
   formatDateTime,
   saveBlob,
   shortTrace,
@@ -106,6 +108,7 @@ const FORMAT_ICONS: Record<ReportFormat, JSX.Element> = {
 /* ------------------------------------------------------------------ */
 
 export function Reports(): JSX.Element {
+  useLanguage();
   const toast = useToast();
   const auth = useAuth();
   const queryClient = useQueryClient();
@@ -212,7 +215,7 @@ export function Reports(): JSX.Element {
         key: 'created_at',
         header: 'Generado',
         render: (row) => (
-          <span className="whitespace-nowrap text-slate-300">{formatDateTime(row.created_at)}</span>
+          <span className="whitespace-nowrap text-slate-300">{t(formatDateTime(row.created_at))}</span>
         ),
         getValue: (row) => row.created_at,
       },
@@ -221,7 +224,7 @@ export function Reports(): JSX.Element {
         header: 'Tipo',
         render: (row) => (
           <span className="font-medium text-slate-200">
-            {REPORT_TYPE_LABELS[row.report_type as ReportType] ?? row.report_type}
+            {t(REPORT_TYPE_LABELS[row.report_type as ReportType] ?? row.report_type)}
           </span>
         ),
       },
@@ -232,8 +235,8 @@ export function Reports(): JSX.Element {
           const fmt = row.report_format as ReportFormat;
           return (
             <span className="inline-flex items-center gap-1.5">
-              {FORMAT_ICONS[fmt] ?? null}
-              <span className="uppercase text-slate-300">{fmt}</span>
+              {t(FORMAT_ICONS[fmt] ?? null)}
+              <span className="uppercase text-slate-300">{t(fmt)}</span>
             </span>
           );
         },
@@ -242,8 +245,8 @@ export function Reports(): JSX.Element {
         key: 'title',
         header: 'Título',
         render: (row) => (
-          <span className="text-slate-300" title={row.title}>
-            {truncate(row.title, 70)}
+          <span className="text-slate-300" title={t(row.title)}>
+            {truncate(t(row.title), 70)}
           </span>
         ),
       },
@@ -253,8 +256,8 @@ export function Reports(): JSX.Element {
         hideOnMobile: true,
         render: (row) => (
           <span className="whitespace-nowrap text-xs text-slate-400">
-            {row.period_from ? formatDateTime(row.period_from).slice(0, 10) : '—'} →{' '}
-            {row.period_to ? formatDateTime(row.period_to).slice(0, 10) : '—'}
+            {t(row.period_from ? formatDate(row.period_from) : '—')} →{' '}
+            {t(row.period_to ? formatDate(row.period_to) : '—')}
           </span>
         ),
       },
@@ -263,7 +266,7 @@ export function Reports(): JSX.Element {
         header: 'Tamaño',
         align: 'right',
         hideOnMobile: true,
-        render: (row) => <span className="font-mono text-xs text-slate-400">{formatBytes(row.file_size)}</span>,
+        render: (row) => <span className="font-mono text-xs text-slate-400">{t(formatBytes(row.file_size))}</span>,
       },
       {
         key: 'checksum_sha256',
@@ -271,8 +274,8 @@ export function Reports(): JSX.Element {
         hideOnMobile: true,
         render: (row) =>
           row.checksum_sha256 ? (
-            <span className="font-mono text-xs text-emerald-400/80" title={row.checksum_sha256}>
-              {shortTrace(row.checksum_sha256, 10)}…
+            <span className="font-mono text-xs text-emerald-400/80" title={t(row.checksum_sha256)}>
+              {t(shortTrace(row.checksum_sha256, 10))}…
             </span>
           ) : (
             <span className="text-xs text-slate-500">—</span>
@@ -291,15 +294,13 @@ export function Reports(): JSX.Element {
               downloadMutation.mutate(row);
             }}
             disabled={downloadMutation.isPending}
-            aria-label={`Descargar ${row.title}`}
+            aria-label={t(`Descargar ${row.title}`)}
           >
             {downloadMutation.isPending && downloadMutation.variables?.id === row.id ? (
               <Loader2 size={13} className="animate-spin" aria-hidden="true" />
             ) : (
               <Download size={13} aria-hidden="true" />
-            )}
-            Descargar
-          </button>
+            )}{t("Descargar")}</button>
         ),
       },
     ],
@@ -314,12 +315,8 @@ export function Reports(): JSX.Element {
       <header className="soc-page-header">
         <div>
           <h1 className="flex items-center gap-2 text-xl font-semibold text-slate-100">
-            <FileText size={20} className="text-cyan-400" aria-hidden="true" />
-            Reportes
-          </h1>
-          <p className="mt-0.5 max-w-3xl text-sm text-slate-400">
-            Generación de reportes operativos, gerenciales y de auditoría exportables en PDF, Word (docx),
-            Excel (xlsx) y CSV. Cada exportación se registra en la bitácora con acción <code>EXPORT</code>.
+            <FileText size={20} className="text-cyan-400" aria-hidden="true" />{t("Reportes")}</h1>
+          <p className="mt-0.5 max-w-3xl text-sm text-slate-400">{t("Generación de reportes operativos, gerenciales y de auditoría exportables en PDF, Word (docx), Excel (xlsx) y CSV. Cada exportación se registra en la bitácora con acción ")}<code>{t("EXPORT")}</code>.
           </p>
         </div>
         <button
@@ -328,15 +325,13 @@ export function Reports(): JSX.Element {
           onClick={() => void inventoryQuery.refetch()}
           disabled={inventoryQuery.isFetching}
         >
-          <RefreshCw size={15} className={cx(inventoryQuery.isFetching && 'animate-spin')} aria-hidden="true" />
-          Actualizar historial
-        </button>
+          <RefreshCw size={15} className={cx(inventoryQuery.isFetching && 'animate-spin')} aria-hidden="true" />{t("Actualizar historial")}</button>
       </header>
 
       {/* KPIs del historial */}
-      <section className="grid gap-4 soc-grid-auto" aria-label="Resumen del historial de reportes">
+      <section className="grid gap-4 soc-grid-auto" aria-label={t("Resumen del historial de reportes")}>
         <KpiCard
-          label="Reportes generados"
+          label={t("Reportes generados")}
           value={inventoryTotal}
           hint="Últimos registrados en el sistema"
           tone="accent"
@@ -344,21 +339,21 @@ export function Reports(): JSX.Element {
           loading={inventoryQuery.isLoading}
         />
         <KpiCard
-          label="Operativos"
+          label={t("Operativos")}
           value={inventoryKpis.byType.operational ?? 0}
           hint="En la página actual"
           tone="default"
           loading={inventoryQuery.isLoading}
         />
         <KpiCard
-          label="Gerenciales"
+          label={t("Gerenciales")}
           value={inventoryKpis.byType.management ?? 0}
           hint="En la página actual"
           tone="default"
           loading={inventoryQuery.isLoading}
         />
         <KpiCard
-          label="Auditoría"
+          label={t("Auditoría")}
           value={inventoryKpis.byType.audit ?? 0}
           hint="En la página actual"
           tone="ok"
@@ -366,14 +361,14 @@ export function Reports(): JSX.Element {
           loading={inventoryQuery.isLoading}
         />
         <KpiCard
-          label="Volumen total"
+          label={t("Volumen total")}
           value={formatBytes(inventoryKpis.bytes)}
           hint="Tamaño de los artefactos listados"
           tone="default"
           loading={inventoryQuery.isLoading}
         />
         <KpiCard
-          label="Último reporte"
+          label={t("Último reporte")}
           value={inventoryKpis.last ? formatDateTime(inventoryKpis.last) : '—'}
           hint="Marca temporal de generación"
           tone="default"
@@ -388,20 +383,15 @@ export function Reports(): JSX.Element {
         permissions={auth.permissions ?? []}
         roles={auth.roles}
         fallback={
-          <section className="soc-panel p-4 text-sm text-slate-400">
-            Tu rol no incluye permisos de exportación (<code>reports:export</code> /{' '}
-            <code>audit:export</code>). Puedes consultar el historial, pero no generar ni descargar
-            artefactos.
-          </section>
+          <section className="soc-panel p-4 text-sm text-slate-400">{t("Tu rol no incluye permisos de exportación (")}<code>{t("reports:export")}</code> /{' '}
+            <code>{t("audit:export")}</code>{t("). Puedes consultar el historial, pero no generar ni descargar artefactos.")}</section>
         }
       >
-        <section className="soc-panel p-4" aria-label="Generador de reportes">
-          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Generar nuevo reporte
-          </h2>
+        <section className="soc-panel p-4" aria-label={t("Generador de reportes")}>
+          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">{t("Generar nuevo reporte")}</h2>
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
-            <FilterField label="Tipo de reporte" htmlFor="report-type">
+            <FilterField label={t("Tipo de reporte")} htmlFor="report-type">
               <select
                 id="report-type"
                 className="soc-input"
@@ -417,13 +407,13 @@ export function Reports(): JSX.Element {
               >
                 {REPORT_DEFINITIONS.map((item) => (
                   <option key={item.type} value={item.type}>
-                    {REPORT_TYPE_LABELS[item.type]}
+                    {t(REPORT_TYPE_LABELS[item.type])}
                   </option>
                 ))}
               </select>
             </FilterField>
 
-            <FilterField label="Formato de salida" htmlFor="report-format">
+            <FilterField label={t("Formato de salida")} htmlFor="report-format">
               <select
                 id="report-format"
                 className="soc-input"
@@ -432,14 +422,14 @@ export function Reports(): JSX.Element {
               >
                 {definition.formats.map((fmt) => (
                   <option key={fmt} value={fmt}>
-                    {REPORT_FORMAT_LABELS[fmt]}
+                    {t(REPORT_FORMAT_LABELS[fmt])}
                   </option>
                 ))}
               </select>
             </FilterField>
 
             {definition.supportsPeriod ? (
-              <FilterField label="Periodicidad" htmlFor="report-period">
+              <FilterField label={t("Periodicidad")} htmlFor="report-period">
                 <select
                   id="report-period"
                   className="soc-input"
@@ -450,22 +440,21 @@ export function Reports(): JSX.Element {
                 >
                   {PERIOD_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>
-                      {option.label}
+                      {t(option.label)}
                     </option>
                   ))}
                 </select>
               </FilterField>
             ) : null}
 
-            <DateRangePicker value={range} onChange={setRange} label="Rango del reporte" />
+            <DateRangePicker value={range} onChange={setRange} label={t("Rango del reporte")} />
           </div>
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-4">
-            <p className="max-w-2xl text-xs text-slate-400">{definition.description}</p>
+            <p className="max-w-2xl text-xs text-slate-400">{t(definition.description)}</p>
             <div className="flex items-center gap-2">
               {!canGenerateSelected ? (
-                <span className="text-xs text-amber-400">
-                  Falta el permiso {definition.type === 'audit' ? 'audit:export' : 'reports:export'}
+                <span className="text-xs text-amber-400">{t("Falta el permiso ")}{t(definition.type === 'audit' ? 'audit:export' : 'reports:export')}
                 </span>
               ) : null}
               <button
@@ -478,32 +467,28 @@ export function Reports(): JSX.Element {
                   <Loader2 size={15} className="animate-spin" aria-hidden="true" />
                 ) : (
                   <Download size={15} aria-hidden="true" />
-                )}
-                Generar y descargar
-              </button>
+                )}{t("Generar y descargar")}</button>
             </div>
           </div>
         </section>
       </PermissionGate>
 
       {/* Historial */}
-      <section aria-label="Historial de reportes generados">
+      <section aria-label={t("Historial de reportes generados")}>
         <div className="mb-3 flex items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-slate-200">Historial de reportes generados</h2>
+          <h2 className="text-sm font-semibold text-slate-200">{t("Historial de reportes generados")}</h2>
           {canReadAudit ? (
-            <span className="text-xs text-slate-500">
-              Los metadatos incluyen el checksum sha256 para verificación de integridad.
-            </span>
+            <span className="text-xs text-slate-500">{t("Los metadatos incluyen el checksum sha256 para verificación de integridad.")}</span>
           ) : null}
         </div>
 
         {inventoryQuery.isError ? (
           <ErrorState
-            message={getErrorMessage(inventoryQuery.error)}
+            message={t(getErrorMessage(inventoryQuery.error))}
             onRetry={() => void inventoryQuery.refetch()}
           />
         ) : inventoryQuery.isLoading ? (
-          <Loading label="Cargando historial de reportes…" />
+          <Loading label={t("Cargando historial de reportes…")} />
         ) : (
           <DataTable<GeneratedReport>
             columns={columns}

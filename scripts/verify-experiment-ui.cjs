@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 (async()=>{
- const out=path.resolve(__dirname,'../docs/evidencias');fs.mkdirSync(out,{recursive:true});
+ const out=process.env.SOC_EVIDENCE_DIR || path.resolve(__dirname,'../docs/evidencias');fs.mkdirSync(out,{recursive:true});
  const browser=await chromium.launch({channel:'chrome',headless:true});
  const page=await browser.newPage({viewport:{width:1440,height:1050},colorScheme:'light',acceptDownloads:true});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));

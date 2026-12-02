@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n/language';
 /**
  * SOC-Lite · Layout principal: sidebar colapsable + topbar + breadcrumb + contenido.
  * El layout es el ÚNICO componente que consulta permisos concretos y los publica a las
@@ -28,6 +29,8 @@ import {
 import { useAuth, usePermission } from '@/context/AuthContext';
 import { ConfirmDialog } from './Modal';
 import { ThemeSelector } from './ThemeSelector';
+import { LanguageSelector } from './LanguageSelector';
+import { ChatWidget } from './ChatWidget';
 import { cx, formatDateTime } from '@/utils/format';
 
 /* ------------------------------------------------------------------ */
@@ -122,18 +125,17 @@ function SidebarContent({
   roles: string[];
   onNavigate?: () => void;
 }): JSX.Element {
+  useLanguage();
   return (
-    <nav className="flex h-full flex-col gap-6 overflow-y-auto px-3 py-4" aria-label="Navegación principal">
+    <nav className="flex h-full flex-col gap-6 overflow-y-auto px-3 py-4" aria-label={t("Navegación principal")}>
       <Link to="/" className="flex items-center gap-2.5 border-b border-slate-800 px-2 pb-4" onClick={onNavigate}>
         <span className="soc-brand-symbol">
           <ShieldHalf size={20} aria-hidden="true" />
         </span>
         {!collapsed ? (
           <span className="min-w-0">
-            <span className="block truncate text-sm font-semibold tracking-wide text-slate-100">SOC-Lite</span>
-            <span className="block truncate text-[11px] text-slate-500">
-              Operaciones de seguridad
-            </span>
+            <span className="block truncate text-sm font-semibold tracking-wide text-slate-100">{t("SOC-Lite")}</span>
+            <span className="block truncate text-[11px] text-slate-500">{t("Operaciones de seguridad")}</span>
           </span>
         ) : null}
       </Link>
@@ -149,7 +151,7 @@ function SidebarContent({
           <div key={section.title}>
             {!collapsed ? (
               <p className="mb-1.5 px-2 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
-                {section.title}
+                {t(section.title)}
               </p>
             ) : null}
             <ul className="space-y-0.5">
@@ -159,11 +161,11 @@ function SidebarContent({
                     to={item.to}
                     end={item.end}
                     onClick={onNavigate}
-                    title={collapsed ? item.label : undefined}
+                    title={t(collapsed ? item.label : undefined)}
                     className={cx('soc-nav-link', collapsed && 'justify-center px-0')}
                   >
-                    <span aria-hidden="true">{item.icon}</span>
-                    {!collapsed ? <span className="truncate">{item.label}</span> : null}
+                    <span aria-hidden="true">{t(item.icon)}</span>
+                    {!collapsed ? <span className="truncate">{t(item.label)}</span> : null}
                   </NavLink>
                 </li>
               ))}
@@ -209,6 +211,7 @@ export function deriveLayoutContext(permissions: string[] | undefined): LayoutCo
 
 /** Marco principal de la aplicación autenticada. */
 export function Layout(): JSX.Element {
+  useLanguage();
   const { user, permissions, roles, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -246,9 +249,7 @@ export function Layout(): JSX.Element {
       <a
         href="#contenido-principal"
         className="soc-btn-primary sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50"
-      >
-        Saltar al contenido principal
-      </a>
+      >{t("Saltar al contenido principal")}</a>
 
       {/* Sidebar fijo (escritorio) */}
       <aside
@@ -262,7 +263,7 @@ export function Layout(): JSX.Element {
           type="button"
           onClick={() => setCollapsed((current) => !current)}
           className="absolute bottom-4 right-[-13px] hidden h-7 w-7 items-center justify-center rounded-full border border-slate-700 bg-slate-900 text-slate-400 transition-colors hover:text-cyan-300 lg:flex"
-          aria-label={collapsed ? 'Expandir menú lateral' : 'Colapsar menú lateral'}
+          aria-label={t(collapsed ? 'Expandir menú lateral' : 'Colapsar menú lateral')}
         >
           {collapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
         </button>
@@ -277,7 +278,7 @@ export function Layout(): JSX.Element {
               type="button"
               onClick={() => setMobileOpen(false)}
               className="soc-icon-btn absolute right-2 top-3"
-              aria-label="Cerrar menú"
+              aria-label={t("Cerrar menú")}
             >
               <X size={18} />
             </button>
@@ -294,24 +295,24 @@ export function Layout(): JSX.Element {
               type="button"
               onClick={() => setMobileOpen(true)}
               className="soc-icon-btn lg:hidden"
-              aria-label="Abrir menú de navegación"
+              aria-label={t("Abrir menú de navegación")}
             >
               <Menu size={18} />
             </button>
 
             {/* Breadcrumb */}
-            <nav aria-label="Ruta de navegación" className="hidden min-w-0 flex-1 sm:block">
+            <nav aria-label={t("Ruta de navegación")} className="hidden min-w-0 flex-1 sm:block">
               <ol className="flex flex-wrap items-center gap-1 text-xs text-slate-500">
                 {crumbs.map((crumb, index) => (
                   <li key={`${crumb.label}-${index}`} className="flex items-center gap-1">
                     {index > 0 ? <ChevronRight size={12} aria-hidden="true" className="text-slate-700" /> : null}
                     {crumb.to ? (
                       <Link to={crumb.to} className="hover:text-cyan-300">
-                        {crumb.label}
+                        {t(crumb.label)}
                       </Link>
                     ) : (
                       <span className="font-medium text-slate-300" aria-current="page">
-                        {crumb.label}
+                        {t(crumb.label)}
                       </span>
                     )}
                   </li>
@@ -319,7 +320,7 @@ export function Layout(): JSX.Element {
               </ol>
             </nav>
 
-            <ThemeSelector />
+            <div className="flex items-center gap-1.5"><ThemeSelector /><LanguageSelector /></div>
 
             {/* Estado del sistema + perfil */}
             <div className="flex items-center gap-3">
@@ -327,7 +328,7 @@ export function Layout(): JSX.Element {
               <div className="hidden text-right md:block">
                 <p className="truncate text-xs font-medium text-slate-200">{user?.full_name ?? '—'}</p>
                 <p className="truncate text-[10px] uppercase tracking-wide text-slate-500">
-                  {(user?.roles ?? []).join(', ') || 'sin rol'}
+                  {t((user?.roles ?? []).join(', ') || 'sin rol')}
                 </p>
               </div>
 
@@ -342,8 +343,8 @@ export function Layout(): JSX.Element {
                 <Link
                   to="/alerts?status=pending"
                   className="soc-icon-btn hidden sm:inline-flex"
-                  aria-label="Ver alertas pendientes"
-                  title="Alertas pendientes"
+                  aria-label={t("Ver alertas pendientes")}
+                  title={t("Alertas pendientes")}
                 >
                   <Activity size={17} aria-hidden="true" />
                 </Link>
@@ -353,8 +354,8 @@ export function Layout(): JSX.Element {
                 type="button"
                 onClick={() => setConfirmLogout(true)}
                 className="soc-icon-btn"
-                aria-label="Cerrar sesión"
-                title="Cerrar sesión"
+                aria-label={t("Cerrar sesión")}
+                title={t("Cerrar sesión")}
               >
                 <LogOut size={17} aria-hidden="true" />
               </button>
@@ -370,12 +371,10 @@ export function Layout(): JSX.Element {
         <footer className="border-t border-slate-800 px-4 py-3 text-[11px] text-slate-600 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="flex items-center gap-1.5">
-              <Gauge size={12} aria-hidden="true" />
-              SOC-Lite v1.0 · ISO/IEC 27001:2022 (A.8.15, A.5.24, A.5.28) · NIST CSF 2.0
-            </span>
+              <Gauge size={12} aria-hidden="true" />{t("SOC-Lite v1.0 · ISO/IEC 27001:2022 (A.8.15, A.5.24, A.5.28) · NIST CSF 2.0")}</span>
             <span className="flex items-center gap-1.5">
               <ClipboardList size={12} aria-hidden="true" />
-              {user?.last_login_at ? `Último acceso ${formatDateTime(user.last_login_at)}` : 'Sesión activa'}
+              {t(user?.last_login_at ? `Último acceso ${formatDateTime(user.last_login_at)}` : 'Sesión activa')}
             </span>
           </div>
         </footer>
@@ -384,13 +383,14 @@ export function Layout(): JSX.Element {
       <ConfirmDialog
         open={confirmLogout}
         tone="warning"
-        title="Cerrar sesión"
-        message="Se revocará el refresh token en el servidor y volverás a la pantalla de acceso."
-        confirmLabel="Cerrar sesión"
+        title={t("Cerrar sesión")}
+        message={t("Se revocará el refresh token en el servidor y volverás a la pantalla de acceso.")}
+        confirmLabel={t("Cerrar sesión")}
         loading={loggingOut}
         onConfirm={() => void handleLogout()}
         onCancel={() => setConfirmLogout(false)}
       />
+      <ChatWidget />
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n/language';
 /**
  * SOC-Lite · Dashboard de métricas.
  *
@@ -89,25 +90,26 @@ function Widget({
   children: JSX.Element;
   className?: string;
 }): JSX.Element {
+  useLanguage();
   return (
     <section className={cx('soc-panel flex min-w-0 flex-col', className)}>
       <header className="soc-panel-header">
         <div className="min-w-0">
           <h2 className="soc-panel-title flex items-center gap-2">
-            {icon}
-            {title}
+            {t(icon)}
+            {t(title)}
           </h2>
-          {description ? <p className="mt-0.5 text-xs text-slate-500">{description}</p> : null}
+          {description ? <p className="mt-0.5 text-xs text-slate-500">{t(description)}</p> : null}
         </div>
-        {actions}
+        {t(actions)}
       </header>
       <div className="p-3" style={{ minHeight: height }}>
         {error ? (
-          <ErrorState message={error} onRetry={onRetry} className="py-6" />
+          <ErrorState message={t(error)} onRetry={onRetry} className="py-6" />
         ) : loading ? (
           <div className="flex h-full items-center justify-center py-10">
             <RefreshCw size={20} className="animate-spin text-cyan-500/70" aria-hidden="true" />
-            <span className="sr-only">Cargando gráfico {title}</span>
+            <span className="sr-only">{t("Cargando gráfico ")}{t(title)}</span>
           </div>
         ) : (
           children
@@ -119,6 +121,7 @@ function Widget({
 
 /** Dashboard principal del SOC. */
 export function Dashboard(): JSX.Element {
+  const language = useLanguage();
   const [range, setRange] = useState<DateRangeValue>(() => {
     const today = new Date();
     const start = new Date();
@@ -182,7 +185,7 @@ export function Dashboard(): JSX.Element {
   const severityBars = useMemo(
     () =>
       SEVERITY_LEVELS.map((level) => ({
-        severity: SEVERITY_LABELS[level],
+        severity: t(SEVERITY_LABELS[level]),
         key: level,
         total: toNumber(summary?.by_severity?.[level]),
       })),
@@ -216,43 +219,43 @@ export function Dashboard(): JSX.Element {
     const distribution = statsQuery.data?.verdict_distribution;
     if (!distribution) return [];
     return Object.entries(distribution).map(([verdict, count]) => ({
-      name: VERDICT_LABELS[verdict as TriageVerdict] ?? verdict,
+      name: t(VERDICT_LABELS[verdict as TriageVerdict] ?? verdict),
       verdict,
       value: toNumber(count),
     }));
-  }, [statsQuery.data]);
+  }, [statsQuery.data, language]);
 
   const topIps = useMemo(
     () => (topQuery.data?.source_ips ?? []).slice(0, 10).map((item) => ({ name: sourceLabel(item), total: toNumber(item.count) })),
-    [topQuery.data],
+    [topQuery.data, language],
   );
 
   const topRules = useMemo(
     () =>
       (topQuery.data?.rules ?? []).slice(0, 10).map((item) => ({
-        name: item.rule_id ? `${item.rule_id} · ${item.rule_description ?? ''}`.slice(0, 42) : sourceLabel(item),
+        name: item.rule_id ? `${item.rule_id} · ${t(item.rule_description ?? '')}`.slice(0, 42) : sourceLabel(item),
         total: toNumber(item.count),
       })),
-    [topQuery.data],
+    [topQuery.data, language],
   );
 
   const slaRows = useMemo(() => {
     const items = slaQuery.data?.items;
     if (items && items.length > 0) {
       return items.map((item) => ({
-        severity: SEVERITY_LABELS[item.severity] ?? item.severity,
+        severity: t(SEVERITY_LABELS[item.severity] ?? item.severity),
         cumplimiento: toPercentNumber(item.compliance),
       }));
     }
     const map = slaQuery.data?.by_severity;
     if (map) {
       return SEVERITY_LEVELS.filter((level) => map[level] !== undefined).map((level) => ({
-        severity: SEVERITY_LABELS[level],
+        severity: t(SEVERITY_LABELS[level]),
         cumplimiento: toPercentNumber(map[level]),
       }));
     }
     return [];
-  }, [slaQuery.data]);
+  }, [slaQuery.data, language]);
 
   const workloadRows = useMemo(
     () =>
@@ -269,18 +272,15 @@ export function Dashboard(): JSX.Element {
 
   return (
     <div className="space-y-5">
-      <p className="rounded-lg border border-cyan-900 bg-cyan-950/30 p-3 text-sm text-cyan-100">Esta vista operativa combina las fuentes cargadas, incluida la demo. <Link to="/datasets" className="font-semibold underline">Abrir el panel exclusivo de datos reales de OpenSSH →</Link></p>
+      <p className="rounded-lg border border-cyan-900 bg-cyan-950/30 p-3 text-sm text-cyan-100">{t("Esta vista operativa combina las fuentes cargadas, incluida la demo. ")}<Link to="/datasets" className="font-semibold underline">{t("Abrir el panel exclusivo de datos reales de OpenSSH →")}</Link></p>
       {/* Encabezado */}
       <header className="soc-page-header">
         <div>
-          <h1><Gauge size={20} aria-hidden="true" /> Dashboard operativo</h1>
-          <p className="mt-0.5 text-sm text-slate-400">
-            Métricas de triaje, ruido y cumplimiento de SLA
-            {summary?.period ? (
+          <h1><Gauge size={20} aria-hidden="true" />{t(" Dashboard operativo")}</h1>
+          <p className="mt-0.5 text-sm text-slate-400">{t("Métricas de triaje, ruido y cumplimiento de SLA")}{summary?.period ? (
               <>
-                {' '}
-                · periodo <span className="font-mono text-xs text-slate-300">
-                  {summary.period.from.slice(0, 10)} → {summary.period.to.slice(0, 10)}
+                {' '}{t("· periodo ")}<span className="font-mono text-xs text-slate-300">
+                  {t(summary.period.from.slice(0, 10))} → {t(summary.period.to.slice(0, 10))}
                 </span>
               </>
             ) : null}
@@ -288,9 +288,7 @@ export function Dashboard(): JSX.Element {
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <span className="flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/60 px-2.5 py-1.5 text-xs text-slate-400">
-            <RefreshCw size={12} className="text-cyan-400" aria-hidden="true" />
-            Actualización cada 30 s
-          </span>
+            <RefreshCw size={12} className="text-cyan-400" aria-hidden="true" />{t("Actualización cada 30 s")}</span>
           <DateRangePicker value={range} onChange={setRange} presets={[7, 30, 90]} className="w-full min-[420px]:w-auto" />
         </div>
       </header>
@@ -301,42 +299,42 @@ export function Dashboard(): JSX.Element {
       ) : summaryError ? (
         <div className="soc-panel p-4">
           <ErrorState
-            title="No se pudieron cargar los KPI"
-            message={summaryError}
+            title={t("No se pudieron cargar los KPI")}
+            message={t(summaryError)}
             onRetry={() => void summaryQuery.refetch()}
           />
         </div>
       ) : (
         <div className="grid gap-4 soc-grid-auto">
           <KpiCard
-            label="Alertas totales"
+            label={t("Alertas totales")}
             value={formatNumber(summary?.alerts_total)}
             hint="En el periodo seleccionado"
             icon={<Bell size={15} />}
             tone="accent"
           />
           <KpiCard
-            label="Pendientes"
+            label={t("Pendientes")}
             value={formatNumber(summary?.alerts_pending)}
             hint="Requieren triaje o cierre"
             icon={<Activity size={15} />}
             tone={toNumber(summary?.alerts_pending) > 100 ? 'warn' : 'default'}
           />
           <KpiCard
-            label="MTTT promedio"
+            label={t("MTTT promedio")}
             value={formatDuration(summary?.mttt_seconds?.avg)}
             hint="Tiempo medio hasta el triaje"
             icon={<Clock size={15} />}
             target={formatDuration(900)}
           />
           <KpiCard
-            label="MTTT mediana"
+            label={t("MTTT mediana")}
             value={formatDuration(summary?.mttt_seconds?.median)}
             hint="Valor central (p50)"
             icon={<Clock size={15} />}
           />
           <KpiCard
-            label="MTTT p95"
+            label={t("MTTT p95")}
             value={formatDuration(summary?.mttt_seconds?.p95)}
             hint="95 % de las alertas por debajo"
             icon={<Gauge size={15} />}
@@ -344,7 +342,7 @@ export function Dashboard(): JSX.Element {
             target={formatDuration(3600)}
           />
           <KpiCard
-            label="Tasa de falsos positivos"
+            label={t("Tasa de falsos positivos")}
             value={formatPercent(summary?.false_positive_rate)}
             hint="Etiquetado humano + modelo"
             icon={<Percent size={15} />}
@@ -352,7 +350,7 @@ export function Dashboard(): JSX.Element {
             target="< 30 %"
           />
           <KpiCard
-            label="Automatización"
+            label={t("Automatización")}
             value={formatPercent(summary?.automation_rate)}
             hint="Alertas triadas sin intervención"
             icon={<Bot size={15} />}
@@ -360,7 +358,7 @@ export function Dashboard(): JSX.Element {
             target="≥ 85 %"
           />
           <KpiCard
-            label="Reducción de ruido"
+            label={t("Reducción de ruido")}
             value={formatPercent(summary?.noise_reduction)}
             hint="Frente al volumen crudo del SIEM"
             icon={<Filter size={15} />}
@@ -368,7 +366,7 @@ export function Dashboard(): JSX.Element {
             target="≥ 70 %"
           />
           <KpiCard
-            label="Incidentes abiertos"
+            label={t("Incidentes abiertos")}
             value={formatNumber(summary?.incidents_open)}
             hint="Estado distinto de cerrado"
             icon={<Siren size={15} />}
@@ -381,8 +379,8 @@ export function Dashboard(): JSX.Element {
       {/* Gráficos principales */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <Widget
-          title="Alertas por severidad"
-          description="Distribución del volumen en el periodo"
+          title={t("Alertas por severidad")}
+          description={t("Distribución del volumen en el periodo")}
           icon={<BarChart3 size={14} className="text-cyan-400" aria-hidden="true" />}
           loading={summaryQuery.isPending}
           error={summaryError}
@@ -394,7 +392,7 @@ export function Dashboard(): JSX.Element {
               <XAxis dataKey="severity" stroke={CHART_THEME.axis} fontSize={11} />
               <YAxis stroke={CHART_THEME.axis} fontSize={11} allowDecimals={false} />
               <Tooltip {...chartTooltip} cursor={{ fill: 'rgba(34,211,238,0.06)' }} />
-              <Bar dataKey="total" name="Alertas" radius={[4, 4, 0, 0]}>
+              <Bar dataKey="total" name={t("Alertas")} radius={[4, 4, 0, 0]}>
                 {severityBars.map((entry) => (
                   <Cell key={entry.key} fill={SEVERITY_CHART_COLORS[entry.key as SeverityLevel]} />
                 ))}
@@ -404,8 +402,8 @@ export function Dashboard(): JSX.Element {
         </Widget>
 
         <Widget
-          title="Evolución por severidad"
-          description="Serie temporal diaria del volumen, apilada por severidad"
+          title={t("Evolución por severidad")}
+          description={t("Serie temporal diaria del volumen, apilada por severidad")}
           icon={<BarChart3 size={14} className="text-cyan-400" aria-hidden="true" />}
           loading={severityQuery.isPending}
           error={severityQuery.isError ? getErrorMessage(severityQuery.error) : null}
@@ -423,13 +421,13 @@ export function Dashboard(): JSX.Element {
               <YAxis stroke={CHART_THEME.axis} fontSize={11} allowDecimals={false} />
               <Tooltip {...chartTooltip} cursor={{ fill: 'rgba(34,211,238,0.06)' }} />
               <Legend wrapperStyle={{ fontSize: 11, color: 'var(--chart-text)' }} />
-              <Bar dataKey="info" name="Informativa" stackId="sev" fill={SEVERITY_CHART_COLORS.info} />
-              <Bar dataKey="low" name="Baja" stackId="sev" fill={SEVERITY_CHART_COLORS.low} />
-              <Bar dataKey="medium" name="Media" stackId="sev" fill={SEVERITY_CHART_COLORS.medium} />
-              <Bar dataKey="high" name="Alta" stackId="sev" fill={SEVERITY_CHART_COLORS.high} />
+              <Bar dataKey="info" name={t("Informativa")} stackId="sev" fill={SEVERITY_CHART_COLORS.info} />
+              <Bar dataKey="low" name={t("Baja")} stackId="sev" fill={SEVERITY_CHART_COLORS.low} />
+              <Bar dataKey="medium" name={t("Media")} stackId="sev" fill={SEVERITY_CHART_COLORS.medium} />
+              <Bar dataKey="high" name={t("Alta")} stackId="sev" fill={SEVERITY_CHART_COLORS.high} />
               <Bar
                 dataKey="critical"
-                name="Crítica"
+                name={t("Crítica")}
                 stackId="sev"
                 fill={SEVERITY_CHART_COLORS.critical}
                 radius={[4, 4, 0, 0]}
@@ -439,8 +437,8 @@ export function Dashboard(): JSX.Element {
         </Widget>
 
         <Widget
-          title="Tendencia MTTT vs objetivo SLA"
-          description="Minutos medios hasta el triaje, por día"
+          title={t("Tendencia MTTT vs objetivo SLA")}
+          description={t("Minutos medios hasta el triaje, por día")}
           icon={<TrendingDown size={14} className="text-cyan-400" aria-hidden="true" />}
           loading={mtttQuery.isPending}
           error={mtttQuery.isError ? getErrorMessage(mtttQuery.error) : null}
@@ -450,12 +448,11 @@ export function Dashboard(): JSX.Element {
               className="rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-slate-300"
               value={mtttDays}
               onChange={(event) => setMtttDays(Number(event.target.value))}
-              aria-label="Días de la tendencia MTTT"
+              aria-label={t("Días de la tendencia MTTT")}
             >
               {[7, 14, 30, 60, 90].map((days) => (
                 <option key={days} value={days}>
-                  {days} días
-                </option>
+                  {t(days)}{t(" días")}</option>
               ))}
             </select>
           }
@@ -470,12 +467,12 @@ export function Dashboard(): JSX.Element {
                 formatter={(value: number, name: string) => [`${formatDuration(value)}`, name]}
               />
               <Legend wrapperStyle={{ fontSize: 11, color: 'var(--chart-text)' }} />
-              <Line type="monotone" dataKey="mttt" name="MTTT promedio" stroke="#22d3ee" strokeWidth={2} dot={false} />
-              <Line type="monotone" dataKey="p95" name="MTTT p95" stroke="#f59e0b" strokeWidth={1.5} dot={false} strokeDasharray="4 3" />
+              <Line type="monotone" dataKey="mttt" name={t("MTTT promedio")} stroke="#22d3ee" strokeWidth={2} dot={false} />
+              <Line type="monotone" dataKey="p95" name={t("MTTT p95")} stroke="#f59e0b" strokeWidth={1.5} dot={false} strokeDasharray="4 3" />
               <Line
                 type="monotone"
                 dataKey="objetivo"
-                name="Objetivo SLA"
+                name={t("Objetivo SLA")}
                 stroke={CHART_THEME.target}
                 strokeWidth={1}
                 strokeDasharray="6 4"
@@ -487,8 +484,8 @@ export function Dashboard(): JSX.Element {
         </Widget>
 
         <Widget
-          title="Distribución de veredictos"
-          description="Salida del modelo de triaje"
+          title={t("Distribución de veredictos")}
+          description={t("Salida del modelo de triaje")}
           icon={<Bot size={14} className="text-cyan-400" aria-hidden="true" />}
           loading={statsQuery.isPending}
           error={statsQuery.isError ? getErrorMessage(statsQuery.error) : null}
@@ -496,11 +493,7 @@ export function Dashboard(): JSX.Element {
         >
           {verdictPie.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-2 py-10 text-center text-sm text-slate-500">
-              <AlertOctagon size={22} aria-hidden="true" />
-              Aún no hay triajes registrados en el periodo.
-              <Link to="/triage" className="soc-link text-xs">
-                Ver estadísticas de triaje
-              </Link>
+              <AlertOctagon size={22} aria-hidden="true" />{t("Aún no hay triajes registrados en el periodo.")}<Link to="/triage" className="soc-link text-xs">{t("Ver estadísticas de triaje")}</Link>
             </div>
           ) : (
             <ResponsiveContainer width="100%" height={260}>
@@ -529,8 +522,8 @@ export function Dashboard(): JSX.Element {
         </Widget>
 
         <Widget
-          title="Cumplimiento SLA por severidad"
-          description="Porcentaje de alertas triadas dentro del objetivo"
+          title={t("Cumplimiento SLA por severidad")}
+          description={t("Porcentaje de alertas triadas dentro del objetivo")}
           icon={<Gauge size={14} className="text-cyan-400" aria-hidden="true" />}
           loading={slaQuery.isPending}
           error={slaQuery.isError ? getErrorMessage(slaQuery.error) : null}
@@ -541,16 +534,16 @@ export function Dashboard(): JSX.Element {
               <CartesianGrid strokeDasharray="3 3" stroke={CHART_THEME.grid} horizontal={false} />
               <XAxis type="number" domain={[0, 100]} stroke={CHART_THEME.axis} fontSize={11} tickFormatter={(v: number) => `${v}%`} />
               <YAxis type="category" dataKey="severity" stroke={CHART_THEME.axis} fontSize={11} width={70} />
-              <Tooltip {...chartTooltip} formatter={(value: number) => [`${value} %`, 'Cumplimiento']} />
+              <Tooltip {...chartTooltip} formatter={(value: number) => [`${value} %`, t('Cumplimiento')]} />
               <Legend wrapperStyle={{ fontSize: 11, color: 'var(--chart-text)' }} />
-              <Bar dataKey="cumplimiento" name="Cumplimiento" fill="#10b981" radius={[0, 4, 4, 0]} barSize={14} />
+              <Bar dataKey="cumplimiento" name={t("Cumplimiento")} fill="#10b981" radius={[0, 4, 4, 0]} barSize={14} />
             </BarChart>
           </ResponsiveContainer>
         </Widget>
 
         <Widget
-          title="Top 10 IPs de origen"
-          description="Orígenes con más alertas en el periodo"
+          title={t("Top 10 IPs de origen")}
+          description={t("Orígenes con más alertas en el periodo")}
           icon={<Activity size={14} className="text-cyan-400" aria-hidden="true" />}
           loading={topQuery.isPending}
           error={topQuery.isError ? getErrorMessage(topQuery.error) : null}
@@ -562,14 +555,14 @@ export function Dashboard(): JSX.Element {
               <XAxis type="number" stroke={CHART_THEME.axis} fontSize={11} allowDecimals={false} />
               <YAxis type="category" dataKey="name" stroke={CHART_THEME.axis} fontSize={10} width={110} />
               <Tooltip {...chartTooltip} />
-              <Bar dataKey="total" name="Alertas" fill="#22d3ee" radius={[0, 4, 4, 0]} barSize={14} />
+              <Bar dataKey="total" name={t("Alertas")} fill="#22d3ee" radius={[0, 4, 4, 0]} barSize={14} />
             </BarChart>
           </ResponsiveContainer>
         </Widget>
 
         <Widget
-          title="Top 10 reglas disparadas"
-          description="Reglas del SIEM con mayor volumen"
+          title={t("Top 10 reglas disparadas")}
+          description={t("Reglas del SIEM con mayor volumen")}
           icon={<BarChart3 size={14} className="text-cyan-400" aria-hidden="true" />}
           loading={topQuery.isPending}
           error={topQuery.isError ? getErrorMessage(topQuery.error) : null}
@@ -581,7 +574,7 @@ export function Dashboard(): JSX.Element {
               <XAxis type="number" stroke={CHART_THEME.axis} fontSize={11} allowDecimals={false} />
               <YAxis type="category" dataKey="name" stroke={CHART_THEME.axis} fontSize={10} width={150} />
               <Tooltip {...chartTooltip} />
-              <Bar dataKey="total" name="Alertas" fill="#10b981" radius={[0, 4, 4, 0]} barSize={14} />
+              <Bar dataKey="total" name={t("Alertas")} fill="#10b981" radius={[0, 4, 4, 0]} barSize={14} />
             </BarChart>
           </ResponsiveContainer>
         </Widget>
@@ -589,8 +582,8 @@ export function Dashboard(): JSX.Element {
 
       {/* Carga por analista */}
       <Widget
-        title="Carga por analista"
-        description="Alertas abiertas, escaladas y cerradas por responsable"
+        title={t("Carga por analista")}
+        description={t("Alertas abiertas, escaladas y cerradas por responsable")}
         icon={<Users size={14} className="text-cyan-400" aria-hidden="true" />}
         loading={workloadQuery.isPending}
         error={workloadQuery.isError ? getErrorMessage(workloadQuery.error) : null}
@@ -598,7 +591,7 @@ export function Dashboard(): JSX.Element {
         height={320}
       >
         {workloadRows.length === 0 ? (
-          <p className="py-10 text-center text-sm text-slate-500">Sin datos de carga por analista en el periodo.</p>
+          <p className="py-10 text-center text-sm text-slate-500">{t("Sin datos de carga por analista en el periodo.")}</p>
         ) : (
           <ResponsiveContainer width="100%" height={320}>
             <BarChart data={workloadRows} margin={{ top: 4, right: 8, left: -18, bottom: 0 }}>
@@ -607,9 +600,9 @@ export function Dashboard(): JSX.Element {
               <YAxis stroke={CHART_THEME.axis} fontSize={11} allowDecimals={false} />
               <Tooltip {...chartTooltip} cursor={{ fill: 'rgba(34,211,238,0.06)' }} />
               <Legend wrapperStyle={{ fontSize: 11, color: 'var(--chart-text)' }} />
-              <Bar dataKey="abiertas" name="Abiertas" stackId="a" fill="#22d3ee" />
-              <Bar dataKey="escaladas" name="Escaladas" stackId="a" fill="#ef4444" />
-              <Bar dataKey="cerradas" name="Cerradas" stackId="a" fill="#10b981" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="abiertas" name={t("Abiertas")} stackId="a" fill="#22d3ee" />
+              <Bar dataKey="escaladas" name={t("Escaladas")} stackId="a" fill="#ef4444" />
+              <Bar dataKey="cerradas" name={t("Cerradas")} stackId="a" fill="#10b981" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         )}
@@ -617,11 +610,11 @@ export function Dashboard(): JSX.Element {
 
       {/* Cumplimiento SLA por severidad (indicadores del resumen) */}
       {summary?.sla_compliance ? (
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5" aria-label="Indicadores de SLA por severidad">
+        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5" aria-label={t("Indicadores de SLA por severidad")}>
           {SEVERITY_LEVELS.map((level) => (
             <KpiCard
               key={level}
-              label={`SLA ${SEVERITY_LABELS[level]}`}
+              label={`SLA ${t(SEVERITY_LABELS[level])}`}
               value={formatPercent(summary.sla_compliance?.[level])}
               hint={level === 'critical' ? 'Objetivo < 15 min' : level === 'high' ? 'Objetivo < 1 h' : 'Objetivo < 8 h'}
               tone={toNumber(summary.sla_compliance?.[level]) >= 0.9 ? 'ok' : 'warn'}
@@ -632,7 +625,7 @@ export function Dashboard(): JSX.Element {
 
       {/* Objetivos KPI (db/seed.sql kpi_targets) */}
       <section className="soc-panel p-4">
-        <h2 className="soc-panel-title mb-3">Objetivos de gestión</h2>
+        <h2 className="soc-panel-title mb-3">{t("Objetivos de gestión")}</h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[
             { code: 'mttt_critical', label: 'MTTT alertas críticas', target: 900, actual: toNumber(summary?.mttt_seconds?.avg), unit: 'seconds' },
@@ -650,15 +643,14 @@ export function Dashboard(): JSX.Element {
                   ok ? 'border-emerald-800/60 bg-emerald-950/20' : 'border-amber-800/60 bg-amber-950/20',
                 )}
               >
-                <p className="text-xs text-slate-400">{kpi.label}</p>
+                <p className="text-xs text-slate-400">{t(kpi.label)}</p>
                 <p className="mt-1 font-mono text-sm text-slate-100">
-                  {kpi.unit === 'seconds' ? formatDuration(kpi.actual) : formatPercent(kpi.actual)}
-                  <span className="ml-2 text-xs text-slate-500">
-                    objetivo {kpi.unit === 'seconds' ? formatDuration(kpi.target) : formatPercent(kpi.target, 0)}
+                  {t(kpi.unit === 'seconds' ? formatDuration(kpi.actual) : formatPercent(kpi.actual))}
+                  <span className="ml-2 text-xs text-slate-500">{t("objetivo ")}{t(kpi.unit === 'seconds' ? formatDuration(kpi.target) : formatPercent(kpi.target, 0))}
                   </span>
                 </p>
                 <p className={cx('mt-1 text-[11px]', ok ? 'text-emerald-400' : 'text-amber-400')}>
-                  {ok ? 'Dentro del objetivo' : 'Por debajo del objetivo'}
+                  {t(ok ? 'Dentro del objetivo' : 'Por debajo del objetivo')}
                 </p>
               </div>
             );

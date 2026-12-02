@@ -101,11 +101,12 @@ export interface AuditLogQuery extends ListQuery {
 
 /** Estadísticas de la bitácora (contrato §8 GET /audit/stats). */
 export interface AuditStats {
-  total?: number;
+  total_events: number;
+  failed_logins: number;
+  denied_actions: number;
   by_module: Array<{ module: string; count: number }>;
   by_action: Array<{ action: string; count: number }>;
-  by_user: Array<{ user_id: number; username: string; count: number }>;
-  by_result?: Array<{ result: string; count: number }>;
+  by_user: Array<{ username: string; count: number }>;
 }
 
 /** Reporte generado (schema.sql generated_reports). */

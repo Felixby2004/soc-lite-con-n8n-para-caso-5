@@ -174,9 +174,9 @@ class TriageService:
 
         verdict = TriageVerdict(str(result.get("verdict", "inconclusive")))
         severity = SeverityLevel(str(result.get("severity", alert.severity.value)))
-        risk = int(result.get("risk_score") or calculate_risk_score(
+        risk = int(result["risk_score"]) if result.get("risk_score") is not None else calculate_risk_score(
             severity.value, alert.rule_level, alert.asset.criticality if alert.asset else "medium"
-        ))
+        )
 
         triage = TriageResult(
             alert_id=alert.id,
@@ -277,11 +277,9 @@ class TriageService:
         if existing:
             return existing
 
-        year = datetime.now(timezone.utc).year
-        count = (await self.db.execute(select(func.count(Incident.id)))).scalar_one()
         actions = triage.recommended_actions or []
         incident = Incident(
-            incident_code=f"INC-{year}-{count + 1:05d}",
+            incident_code=await self.db.scalar(select(func.next_incident_code())),
             title=(triage.summary[:250] if triage.summary else f"Alerta crítica {alert.rule_id}")[:255],
             description=(
                 f"Incidente generado automáticamente por SOC-Lite a partir de la alerta #{alert.id} "

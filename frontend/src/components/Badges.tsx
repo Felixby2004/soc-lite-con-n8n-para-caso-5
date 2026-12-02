@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n/language';
 /**
  * SOC-Lite · Badges de severidad, estado de alerta, veredicto, prioridad,
  * estado de incidente, resultado de auditoría y riesgo numérico.
@@ -68,17 +69,18 @@ export function SeverityBadge({
   withDot = true,
   showLabel = false,
 }: SeverityBadgeProps): JSX.Element {
+  useLanguage();
   const key = (severity ?? 'info') as SeverityLevel;
   const styles = SEVERITY_CLASSES[key] ?? SEVERITY_CLASSES.info;
   const label = SEVERITY_LABELS[key] ?? String(severity ?? '—');
   return (
     <span
       className={cx('soc-badge', styles, className)}
-      title={`Severidad: ${label}`}
-      aria-label={showLabel ? `Severidad: ${label}` : undefined}
+      title={t(`Severidad: ${label}`)}
+      aria-label={t(showLabel ? `Severidad: ${label}` : undefined)}
     >
       {withDot ? <span className={cx('h-1.5 w-1.5 rounded-full', SEVERITY_DOT[key] ?? 'bg-slate-400')} aria-hidden="true" /> : null}
-      {label}
+      {t(label)}
     </span>
   );
 }
@@ -103,13 +105,14 @@ export interface StatusBadgeProps {
 
 /** Chip de estado de alerta. */
 export function StatusBadge({ status, className }: StatusBadgeProps): JSX.Element {
+  useLanguage();
   const key = (status ?? 'pending') as AlertStatus;
   const styles = ALERT_STATUS_CLASSES[key] ?? ALERT_STATUS_CLASSES.pending;
   const label = ALERT_STATUS_LABELS[key] ?? String(status ?? '—');
   return (
-    <span className={cx('soc-badge', styles, className)} title={`Estado: ${label}`}>
-      <span className="sr-only">Estado: </span>
-      {label}
+    <span className={cx('soc-badge', styles, className)} title={t(`Estado: ${label}`)}>
+      <span className="sr-only">{t("Estado: ")}</span>
+      {t(label)}
     </span>
   );
 }
@@ -143,12 +146,11 @@ export interface VerdictBadgeProps {
 
 /** Chip del veredicto del modelo (true_positive, false_positive, …). */
 export function VerdictBadge({ verdict, className }: VerdictBadgeProps): JSX.Element {
+  useLanguage();
   if (!verdict) {
     return (
-      <span className={cx('soc-badge border-slate-700 bg-slate-900 text-slate-500', className)} title="Sin triaje">
-        <HelpCircle size={12} aria-hidden="true" />
-        Sin triaje
-      </span>
+      <span className={cx('soc-badge border-slate-700 bg-slate-900 text-slate-500', className)} title={t("Sin triaje")}>
+        <HelpCircle size={12} aria-hidden="true" />{t("Sin triaje")}</span>
     );
   }
   const key = verdict as TriageVerdict;
@@ -156,10 +158,10 @@ export function VerdictBadge({ verdict, className }: VerdictBadgeProps): JSX.Ele
   const label = VERDICT_LABELS[key] ?? String(verdict);
   const Icon = key === 'true_positive' ? ShieldAlert : key === 'benign' ? ShieldCheck : key === 'false_positive' ? CheckCircle2 : AlertTriangle;
   return (
-    <span className={cx('soc-badge', styles, className)} title={`Veredicto: ${label}`}>
+    <span className={cx('soc-badge', styles, className)} title={t(`Veredicto: ${label}`)}>
       <Icon size={12} aria-hidden="true" />
-      <span className="sr-only">Veredicto: </span>
-      {label}
+      <span className="sr-only">{t("Veredicto: ")}</span>
+      {t(label)}
     </span>
   );
 }
@@ -184,6 +186,7 @@ export interface RiskScoreProps {
 
 /** Puntuación de riesgo (0–100) con barra opcional. */
 export function RiskScore({ score, className, showMeter = true }: RiskScoreProps): JSX.Element {
+  useLanguage();
   const tone = riskTone(score);
   const color =
     tone === 'danger'
@@ -198,8 +201,8 @@ export function RiskScore({ score, className, showMeter = true }: RiskScoreProps
   const value = score ?? null;
   return (
     <div className={cx('flex items-center gap-2', className)}>
-      <span className={cx('font-mono text-sm font-semibold', color)} aria-label={`Riesgo ${value ?? 'sin calcular'}`}>
-        {value ?? '—'}
+      <span className={cx('font-mono text-sm font-semibold', color)} aria-label={t(`Riesgo ${value ?? 'sin calcular'}`)}>
+        {t(value ?? '—')}
       </span>
       {showMeter && value !== null ? (
         <span className="hidden h-1.5 w-14 overflow-hidden rounded-full bg-slate-800 sm:block" aria-hidden="true">
@@ -231,10 +234,11 @@ export interface PriorityBadgeProps {
 
 /** Chip de prioridad p1–p4. */
 export function PriorityBadge({ priority, className }: PriorityBadgeProps): JSX.Element {
+  useLanguage();
   const key = (priority ?? 'p4') as Priority;
   return (
     <span className={cx('soc-badge', PRIORITY_CLASSES[key] ?? PRIORITY_CLASSES.p4, className)}>
-      {PRIORITY_LABELS[key] ?? String(priority ?? '—')}
+      {t(PRIORITY_LABELS[key] ?? String(priority ?? '—'))}
     </span>
   );
 }
@@ -254,11 +258,12 @@ export interface IncidentStatusBadgeProps {
 
 /** Chip de estado de incidente. */
 export function IncidentStatusBadge({ status, className }: IncidentStatusBadgeProps): JSX.Element {
+  useLanguage();
   const key = (status ?? 'open') as IncidentStatus;
   return (
     <span className={cx('soc-badge', INCIDENT_STATUS_CLASSES[key] ?? INCIDENT_STATUS_CLASSES.open, className)}>
-      <span className="sr-only">Estado: </span>
-      {INCIDENT_STATUS_LABELS[key] ?? String(status ?? '—')}
+      <span className="sr-only">{t("Estado: ")}</span>
+      {t(INCIDENT_STATUS_LABELS[key] ?? String(status ?? '—'))}
     </span>
   );
 }
@@ -276,10 +281,11 @@ export interface AuditResultBadgeProps {
 
 /** Chip del resultado de un evento de bitácora (success|failure|denied). */
 export function AuditResultBadge({ result, className }: AuditResultBadgeProps): JSX.Element {
+  useLanguage();
   const key = (result ?? 'success') as AuditResult;
   return (
     <span className={cx('soc-badge', AUDIT_RESULT_CLASSES[key] ?? AUDIT_RESULT_CLASSES.success, className)}>
-      {AUDIT_RESULT_LABELS[key] ?? String(result ?? '—')}
+      {t(AUDIT_RESULT_LABELS[key] ?? String(result ?? '—'))}
     </span>
   );
 }
@@ -291,6 +297,7 @@ export interface SourceTypeBadgeProps {
 
 /** Chip del origen de la telemetría (wazuh, opnsense, …). */
 export function SourceTypeBadge({ source, className }: SourceTypeBadgeProps): JSX.Element {
+  useLanguage();
   const key = (source ?? 'manual') as SourceType;
   return (
     <span
@@ -298,9 +305,9 @@ export function SourceTypeBadge({ source, className }: SourceTypeBadgeProps): JS
         'soc-badge border-slate-700 bg-slate-800/60 text-slate-300 font-mono uppercase',
         className,
       )}
-      title={`Origen: ${SOURCE_TYPE_LABELS[key] ?? source ?? '—'}`}
+      title={t(`Origen: ${SOURCE_TYPE_LABELS[key] ?? source ?? '—'}`)}
     >
-      {SOURCE_TYPE_LABELS[key] ?? String(source ?? '—')}
+      {t(SOURCE_TYPE_LABELS[key] ?? String(source ?? '—'))}
     </span>
   );
 }
@@ -313,8 +320,9 @@ export interface ConfidenceBadgeProps {
 
 /** Badge de confianza del LLM (alto ≥ 0,8 · medio ≥ 0,6 · bajo < 0,6). */
 export function ConfidenceBadge({ confidence, className }: ConfidenceBadgeProps): JSX.Element {
+  useLanguage();
   if (confidence === null || confidence === undefined) {
-    return <span className={cx('soc-badge border-slate-700 bg-slate-900 text-slate-500', className)}>Sin dato</span>;
+    return <span className={cx('soc-badge border-slate-700 bg-slate-900 text-slate-500', className)}>{t("Sin dato")}</span>;
   }
   const pct = Math.round(confidence * 100);
   const styles =
@@ -324,8 +332,7 @@ export function ConfidenceBadge({ confidence, className }: ConfidenceBadgeProps)
         ? 'border-amber-700/70 bg-amber-950/40 text-amber-300'
         : 'border-red-700/70 bg-red-950/40 text-red-300';
   return (
-    <span className={cx('soc-badge', styles, className)} title={`Confianza del modelo: ${pct} %`}>
-      Confianza {pct} %
+    <span className={cx('soc-badge', styles, className)} title={t(`Confianza del modelo: ${pct} %`)}>{t("Confianza ")}{t(pct)} %
     </span>
   );
 }

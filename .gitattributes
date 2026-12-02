@@ -1,0 +1,4 @@
+# El manifiesto de Loghub verifica los bytes publicados, incluidos los saltos de línea.
+backend/datasets/loghub-openssh/OpenSSH_2k.log -text
+# Los SHA-256 de los JTL archivados corresponden a su representación CRLF.
+performance/results/evidence/**/samples.jtl text eol=crlf

@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n/language';
 /**
  * SOC-Lite · Menú de exportación por blob (PDF/Word/Excel/CSV).
  * Encapsula el estado `descargando`, el manejo de errores con toast y el guardado local
@@ -52,6 +53,7 @@ export function ExportMenu({
   align = 'right',
   trigger,
 }: ExportMenuProps): JSX.Element {
+  useLanguage();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState<ReportFormat | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -96,12 +98,12 @@ export function ExportMenu({
         disabled={disabled}
         aria-haspopup="menu"
         aria-expanded={open}
-        title={disabled ? disabledReason : undefined}
+        title={t(disabled ? disabledReason : undefined)}
       >
         {trigger ?? (
           <>
             <Download size={15} aria-hidden="true" />
-            {label}
+            {t(label)}
             <ChevronDown size={14} aria-hidden="true" className={cx('transition-transform', open && 'rotate-180')} />
           </>
         )}
@@ -110,7 +112,7 @@ export function ExportMenu({
       {open ? (
         <div
           role="menu"
-          aria-label={contextLabel ?? 'Opciones de exportación'}
+          aria-label={t(contextLabel ?? 'Opciones de exportación')}
           className={cx(
             'soc-panel absolute z-40 mt-2 w-64 max-w-[calc(100vw-2rem)] animate-fade-in overflow-hidden',
             align === 'right' ? 'right-0' : 'left-0',
@@ -118,7 +120,7 @@ export function ExportMenu({
         >
           {contextLabel ? (
             <p className="border-b border-slate-800 px-3 py-2 text-xs uppercase tracking-wider text-slate-500">
-              {contextLabel}
+              {t(contextLabel)}
             </p>
           ) : null}
           <ul className="py-1">
@@ -131,11 +133,11 @@ export function ExportMenu({
                   onClick={() => void handleExport(option)}
                   disabled={busy !== null}
                 >
-                  <span className="mt-0.5">{FORMAT_ICONS[option.format]}</span>
+                  <span className="mt-0.5">{t(FORMAT_ICONS[option.format])}</span>
                   <span className="flex-1">
-                    <span className="block font-medium">{option.label ?? REPORT_FORMAT_LABELS[option.format]}</span>
+                    <span className="block font-medium">{t(option.label ?? REPORT_FORMAT_LABELS[option.format])}</span>
                     {option.description ? (
-                      <span className="block text-xs text-slate-500">{option.description}</span>
+                      <span className="block text-xs text-slate-500">{t(option.description)}</span>
                     ) : null}
                   </span>
                   {busy === option.format ? (

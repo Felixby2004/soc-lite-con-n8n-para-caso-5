@@ -16,17 +16,8 @@ export async function log(id: number): Promise<AuditLogEntry> {
 }
 
 /** GET /audit/stats — conteo por módulo/acción/usuario. */
-export async function stats(params: AuditLogQuery = {}): Promise<AuditStats> {
-  const raw = await http.get<unknown>('/audit/stats', { params: buildParams({ ...params }) });
-  const obj = (raw ?? {}) as Record<string, unknown>;
-  const asArray = <T,>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
-  return {
-    total: typeof obj.total === 'number' ? obj.total : undefined,
-    by_module: asArray<AuditStats['by_module'][number]>(obj.by_module),
-    by_action: asArray<AuditStats['by_action'][number]>(obj.by_action),
-    by_user: asArray<AuditStats['by_user'][number]>(obj.by_user),
-    by_result: asArray<NonNullable<AuditStats['by_result']>[number]>(obj.by_result),
-  };
+export async function stats(days = 30): Promise<AuditStats> {
+  return http.get<AuditStats>('/audit/stats', { params: { days } });
 }
 
 /** GET /audit/logs/export — export CSV/XLSX de la bitácora. */

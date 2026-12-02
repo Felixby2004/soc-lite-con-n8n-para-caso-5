@@ -1,8 +1,9 @@
+import { locale } from '../i18n/locale';
 import type { ModelMetrics, RunSummary } from '../api/accessModels';
 
-const percent = new Intl.NumberFormat('es-PE', { style: 'percent', maximumFractionDigits: 1 });
+const percent = () => new Intl.NumberFormat(locale('es-PE'), { style: 'percent', maximumFractionDigits: 1 });
 export function formatPercent(value: number | null | undefined): string {
-  return value == null || !Number.isFinite(value) ? 'Sin base' : percent.format(value);
+  return value == null || !Number.isFinite(value) ? 'Sin base' : percent().format(value);
 }
 
 export function falsePositiveRate(metrics: ModelMetrics): number | null {

@@ -20,7 +20,7 @@ from datetime import datetime, timezone
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.context import get_audit_context, mark_audit_written
@@ -296,27 +296,22 @@ class AuditService:
 
     async def verify_chain(self, limit: int = 1000) -> dict[str, Any]:
         """Verifica la integridad de la cadena de hashes de la bitácora."""
-        import hashlib
-
-        rows = (
-            await self.db.execute(select(AuditLog).order_by(AuditLog.id.asc()).limit(limit))
-        ).scalars().all()
-        broken: list[int] = []
-        prev = None
-        for row in rows:
-            if prev is not None and row.hash_prev != prev:
-                broken.append(row.id)
-            expected = hashlib.sha256(
-                (
-                    (row.hash_prev or "") + row.occurred_at.isoformat() + (row.username or "")
-                    + row.module + row.action.value + (row.entity_id or "") + row.result.value
-                ).encode()
-            ).hexdigest()
-            if row.hash_self and expected and row.hash_self != expected:
-                # El trigger usa el timestamp con precisión de PostgreSQL; se marca
-                # sólo como advertencia informativa, no como rotura definitiva.
-                pass
-            prev = row.hash_self
+        # Las filas antiguas usaban la zona de la base. La migración 06 fija UTC.
+        rows = (await self.db.execute(text("""
+            WITH entries AS (
+                SELECT *, lag(hash_self, 1, repeat('0', 64)::char(64)) OVER (ORDER BY id) AS previous
+                FROM audit_log ORDER BY id LIMIT :limit
+            )
+            SELECT id, hash_prev IS NOT NULL AND hash_prev = previous AND EXISTS (
+                SELECT 1 FROM unnest(ARRAY[
+                    occurred_at::text, (occurred_at AT TIME ZONE 'UTC')::text || '+00'
+                ]) AS stamp(value)
+                WHERE hash_self = encode(digest(hash_prev || stamp.value || coalesce(username, '')
+                    || module || action::text || coalesce(entity_id, '') || result::text, 'sha256'), 'hex')
+            ) AS valid
+            FROM entries ORDER BY id
+        """), {"limit": limit})).all()
+        broken = [row.id for row in rows if not row.valid]
         return {"checked": len(rows), "broken_links": broken, "intact": not broken}
 
 

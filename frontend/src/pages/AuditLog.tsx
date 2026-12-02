@@ -1,3 +1,5 @@
+import { locale } from '@/i18n/locale';
+import { t, useLanguage } from '@/i18n/language';
 /**
  * SOC-Lite · Bitácora de auditoría (solo lectura, rastro inmutable).
  * Filtros por usuario/módulo/acción/resultado/severidad/fechas, vista de diff
@@ -61,6 +63,7 @@ function renderValue(value: unknown): string {
 
 /** Página de bitácora de auditoría. */
 export function AuditLog(): JSX.Element {
+  useLanguage();
   const { permissions } = useAuth();
   const toast = useToast();
 
@@ -79,6 +82,7 @@ export function AuditLog(): JSX.Element {
   const [sort, setSort] = useState<{ by: string; dir: 'asc' | 'desc' }>({ by: 'occurred_at', dir: 'desc' });
   const [detail, setDetail] = useState<AuditLogEntry | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [days, setDays] = useState(30);
 
   const query = useMemo(
     () => ({
@@ -105,8 +109,8 @@ export function AuditLog(): JSX.Element {
   });
 
   const statsQuery = useQuery({
-    queryKey: queryKeys.audit.stats({}),
-    queryFn: () => auditApi.stats({}),
+    queryKey: queryKeys.audit.stats({ days }),
+    queryFn: () => auditApi.stats(days),
     staleTime: 5 * 60_000,
   });
 
@@ -140,8 +144,8 @@ export function AuditLog(): JSX.Element {
       width: '165px',
       render: (row) => (
         <div>
-          <p className="font-mono text-xs text-slate-200">{formatDateTime(row.occurred_at)}</p>
-          <p className="text-[10px] text-slate-500">{formatRelative(row.occurred_at)}</p>
+          <p className="font-mono text-xs text-slate-200">{t(formatDateTime(row.occurred_at))}</p>
+          <p className="text-[10px] text-slate-500">{t(formatRelative(row.occurred_at))}</p>
         </div>
       ),
     },
@@ -153,7 +157,7 @@ export function AuditLog(): JSX.Element {
       render: (row) => (
         <div className="min-w-0">
           <p className="truncate text-sm text-slate-200">{row.username ?? 'sistema'}</p>
-          {row.user_id ? <p className="font-mono text-[10px] text-slate-500">id {row.user_id}</p> : null}
+          {row.user_id ? <p className="font-mono text-[10px] text-slate-500">{t("id ")}{t(row.user_id)}</p> : null}
         </div>
       ),
     },
@@ -164,7 +168,7 @@ export function AuditLog(): JSX.Element {
       width: '130px',
       render: (row) => (
         <span className="soc-badge border-slate-700 bg-slate-800/60 font-mono text-slate-300">
-          {MODULE_LABELS[row.module] ?? row.module}
+          {t(MODULE_LABELS[row.module] ?? row.module)}
         </span>
       ),
     },
@@ -174,8 +178,8 @@ export function AuditLog(): JSX.Element {
       sortable: true,
       width: '160px',
       render: (row) => (
-        <span className="text-xs text-slate-300" title={row.action}>
-          {humanizeAction(row.action)}
+        <span className="text-xs text-slate-300" title={t(row.action)}>
+          {t(humanizeAction(row.action))}
         </span>
       ),
     },
@@ -186,7 +190,7 @@ export function AuditLog(): JSX.Element {
       width: '150px',
       render: (row) => (
         <span className="font-mono text-xs text-slate-400">
-          {row.entity ? `${row.entity}#${row.entity_id ?? ''}` : (row.entity_id ?? '—')}
+          {t(row.entity ? `${row.entity}#${row.entity_id ?? ''}` : (row.entity_id ?? '—'))}
         </span>
       ),
     },
@@ -204,7 +208,7 @@ export function AuditLog(): JSX.Element {
       hideOnMobile: true,
       render: (row) => (
         <span className={cx('soc-badge', SEVERITY_CLASSES[row.severity] ?? SEVERITY_CLASSES.info)}>
-          {row.severity}
+          {t(row.severity)}
         </span>
       ),
     },
@@ -213,8 +217,8 @@ export function AuditLog(): JSX.Element {
       header: 'Detalle',
       hideOnMobile: true,
       render: (row) => (
-        <span className="text-xs text-slate-400" title={row.detail ?? ''}>
-          {truncate(row.detail, 60)}
+        <span className="text-xs text-slate-400" title={t(row.detail ?? '')}>
+          {truncate(t(row.detail), 60)}
         </span>
       ),
     },
@@ -225,9 +229,9 @@ export function AuditLog(): JSX.Element {
       width: '130px',
       render: (row) => (
         <div className="min-w-0">
-          <p className="font-mono text-xs text-slate-300">{row.ip_address ?? '—'}</p>
-          <p className="font-mono text-[10px] text-slate-600" title={row.trace_id ?? ''}>
-            {shortTrace(row.trace_id)}
+          <p className="font-mono text-xs text-slate-300">{t(row.ip_address ?? '—')}</p>
+          <p className="font-mono text-[10px] text-slate-600" title={t(row.trace_id ?? '')}>
+            {t(shortTrace(row.trace_id))}
           </p>
         </div>
       ),
@@ -242,8 +246,8 @@ export function AuditLog(): JSX.Element {
           type="button"
           className="soc-btn-ghost px-2 py-1 text-xs"
           onClick={() => setDetail(row)}
-          aria-label={`Ver diff del evento ${row.id}`}
-          title="Ver diff antes/después"
+          aria-label={t(`Ver diff del evento ${row.id}`)}
+          title={t("Ver diff antes/después")}
         >
           <FileSearch size={14} aria-hidden="true" />
         </button>
@@ -258,38 +262,69 @@ export function AuditLog(): JSX.Element {
       <header className="soc-page-header">
         <div>
           <h1 className="flex items-center gap-2 text-xl font-semibold text-slate-100">
-            <ScrollText size={20} className="text-cyan-400" aria-hidden="true" />
-            Bitácora de auditoría
-          </h1>
-          <p className="mt-0.5 text-sm text-slate-400">
-            Rastro inmutable con encadenamiento de hash (ISO/IEC 27001 A.8.15)
-            {logsQuery.data ? ` · ${logsQuery.data.total.toLocaleString('es-CL')} eventos` : ''}
+            <ScrollText size={20} className="text-cyan-400" aria-hidden="true" />{t("Bitácora de auditoría")}</h1>
+          <p className="mt-0.5 text-sm text-slate-400">{t("Rastro inmutable con encadenamiento de hash (ISO/IEC 27001 A.8.15)")}{t(logsQuery.data ? ` · ${logsQuery.data.total.toLocaleString(locale('es-CL'))} eventos` : '')}
           </p>
         </div>
         <button
           type="button"
           className="soc-btn-secondary"
           disabled={!canExport || exporting}
-          title={canExport ? undefined : 'Necesitas el permiso audit:export'}
+          title={t(canExport ? undefined : 'Necesitas el permiso audit:export')}
           onClick={() => void handleExport('xlsx')}
         >
           <Download size={15} aria-hidden="true" />
-          {exporting ? 'Exportando…' : 'Exportar XLSX'}
+          {t(exporting ? 'Exportando…' : 'Exportar XLSX')}
         </button>
       </header>
 
-      {/* Contadores por módulo y acción */}
+      <section aria-labelledby="audit-usage" className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="audit-usage" className="text-lg font-semibold text-slate-100">{t('Uso del sistema')}</h2>
+        <select aria-label={t('Período del resumen')} className="soc-input w-auto" value={days}
+          onChange={(event) => setDays(Number(event.target.value))}>
+          <option value={7}>{t('Últimos 7 días')}</option>
+          <option value={30}>{t('Últimos 30 días')}</option>
+          <option value={90}>{t('Últimos 90 días')}</option>
+        </select>
+      </div>
       {statsQuery.data ? (
+        <>
+        <dl className="grid gap-3 sm:grid-cols-3">
+          {[
+            ['Eventos registrados', statsQuery.data.total_events],
+            ['Inicios de sesión fallidos', statsQuery.data.failed_logins],
+            ['Acciones denegadas', statsQuery.data.denied_actions],
+          ].map(([label, count]) => (
+            <div key={label} className="soc-panel p-4">
+              <dt className="text-sm text-slate-400">{t(String(label))}</dt>
+              <dd className="mt-1 text-xl font-semibold text-slate-100">{count.toLocaleString(locale('es-CL'))}</dd>
+            </div>
+          ))}
+        </dl>
+        <section className="soc-panel p-4">
+          <h3 className="soc-panel-title mb-2">{t('Actividad por usuario')}</h3>
+          <p className="mb-2 text-xs text-slate-400">{t('Hasta 20 usuarios con más eventos en el período seleccionado.')}</p>
+          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {statsQuery.data.by_user.map(({ username, count }) => (
+              <li key={username} className="flex justify-between gap-2 border-b border-slate-800 py-1 text-sm">
+                <span className="break-all">{username === '—' ? t('Sin usuario identificado') : username}</span>
+                <span className="font-mono">{count.toLocaleString(locale('es-CL'))}</span>
+              </li>
+            ))}
+          </ul>
+          {!statsQuery.data.by_user.length && <p className="text-sm text-slate-400">{t('Sin actividad registrada.')}</p>}
+        </section>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <section className="soc-panel p-4">
-            <h2 className="soc-panel-title mb-2">Eventos por módulo</h2>
+            <h2 className="soc-panel-title mb-2">{t("Eventos por módulo")}</h2>
             <ul className="space-y-1.5">
               {statsQuery.data.by_module.slice(0, 8).map((item) => {
                 const max = Math.max(...statsQuery.data.by_module.map((entry) => entry.count), 1);
                 return (
                   <li key={item.module} className="flex items-center gap-2 text-xs">
-                    <span className="w-28 shrink-0 truncate text-slate-400" title={item.module}>
-                      {MODULE_LABELS[item.module] ?? item.module}
+                    <span className="w-28 shrink-0 truncate text-slate-400" title={t(item.module)}>
+                      {t(MODULE_LABELS[item.module] ?? item.module)}
                     </span>
                     <span className="h-2 flex-1 overflow-hidden rounded-full bg-slate-800">
                       <span
@@ -297,41 +332,44 @@ export function AuditLog(): JSX.Element {
                         style={{ width: `${Math.round((item.count / max) * 100)}%` }}
                       />
                     </span>
-                    <span className="w-12 shrink-0 text-right font-mono text-slate-300">{item.count}</span>
+                    <span className="w-12 shrink-0 text-right font-mono text-slate-300">{t(item.count)}</span>
                   </li>
                 );
               })}
               {statsQuery.data.by_module.length === 0 ? (
-                <li className="text-xs text-slate-500">Sin datos de módulos.</li>
+                <li className="text-xs text-slate-500">{t("Sin datos de módulos.")}</li>
               ) : null}
             </ul>
           </section>
 
           <section className="soc-panel p-4">
-            <h2 className="soc-panel-title mb-2">Eventos por acción</h2>
+            <h2 className="soc-panel-title mb-2">{t("Eventos por acción")}</h2>
             <ul className="grid grid-cols-2 gap-1.5 text-xs sm:grid-cols-3">
               {statsQuery.data.by_action.slice(0, 12).map((item) => (
                 <li
                   key={item.action}
                   className="flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/40 px-2.5 py-1.5"
                 >
-                  <span className="truncate text-slate-400">{humanizeAction(item.action)}</span>
-                  <span className="font-mono text-slate-200">{item.count}</span>
+                  <span className="truncate text-slate-400">{t(humanizeAction(item.action))}</span>
+                  <span className="font-mono text-slate-200">{t(item.count)}</span>
                 </li>
               ))}
               {statsQuery.data.by_action.length === 0 ? (
-                <li className="text-slate-500">Sin datos de acciones.</li>
+                <li className="text-slate-500">{t("Sin datos de acciones.")}</li>
               ) : null}
             </ul>
           </section>
         </div>
+        </>
       ) : statsQuery.isPending ? (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Skeleton className="h-40 w-full" />
           <Skeleton className="h-40 w-full" />
         </div>
-      ) : null}
+      ) : <p role="alert" className="text-sm text-slate-400">{t('No se pudo cargar el resumen de uso.')} <button className="soc-btn-secondary" onClick={() => void statsQuery.refetch()}>{t('Reintentar')}</button></p>}
+      </section>
 
+      <h2 className="text-lg font-semibold text-slate-100">{t('Detalle de eventos')}</h2>
       <FilterBar
         columns={5}
         activeCount={activeCount}
@@ -346,7 +384,7 @@ export function AuditLog(): JSX.Element {
         }}
         searchPlaceholder="Buscar en detalle, entidad, IP o trace_id…"
       >
-        <FilterField label="Módulo" htmlFor="audit-module">
+        <FilterField label={t("Módulo")} htmlFor="audit-module">
           <select
             id="audit-module"
             className="soc-input"
@@ -356,16 +394,16 @@ export function AuditLog(): JSX.Element {
               setPage(1);
             }}
           >
-            <option value="">Todos</option>
+            <option value="">{t("Todos")}</option>
             {AUDIT_MODULES.map((module) => (
               <option key={module} value={module}>
-                {MODULE_LABELS[module] ?? module}
+                {t(MODULE_LABELS[module] ?? module)}
               </option>
             ))}
           </select>
         </FilterField>
 
-        <FilterField label="Acción" htmlFor="audit-action">
+        <FilterField label={t("Acción")} htmlFor="audit-action">
           <select
             id="audit-action"
             className="soc-input"
@@ -375,16 +413,16 @@ export function AuditLog(): JSX.Element {
               setPage(1);
             }}
           >
-            <option value="">Todas</option>
+            <option value="">{t("Todas")}</option>
             {AUDIT_ACTIONS.map((action) => (
               <option key={action} value={action}>
-                {humanizeAction(action)}
+                {t(humanizeAction(action))}
               </option>
             ))}
           </select>
         </FilterField>
 
-        <FilterField label="Resultado" htmlFor="audit-result">
+        <FilterField label={t("Resultado")} htmlFor="audit-result">
           <select
             id="audit-result"
             className="soc-input"
@@ -394,16 +432,16 @@ export function AuditLog(): JSX.Element {
               setPage(1);
             }}
           >
-            <option value="">Todos</option>
+            <option value="">{t("Todos")}</option>
             {AUDIT_RESULTS.map((result) => (
               <option key={result} value={result}>
-                {result}
+                {t(result)}
               </option>
             ))}
           </select>
         </FilterField>
 
-        <FilterField label="Severidad" htmlFor="audit-severity">
+        <FilterField label={t("Severidad")} htmlFor="audit-severity">
           <select
             id="audit-severity"
             className="soc-input"
@@ -413,14 +451,14 @@ export function AuditLog(): JSX.Element {
               setPage(1);
             }}
           >
-            <option value="">Todas</option>
-            <option value="info">info</option>
-            <option value="warning">warning</option>
-            <option value="critical">critical</option>
+            <option value="">{t("Todas")}</option>
+            <option value="info">{t("info")}</option>
+            <option value="warning">{t("warning")}</option>
+            <option value="critical">{t("critical")}</option>
           </select>
         </FilterField>
 
-        <FilterField label="Rango de fechas" htmlFor="audit-range">
+        <FilterField label={t("Rango de fechas")} htmlFor="audit-range">
           <div id="audit-range">
             <DateRangePicker
               value={filters.range}
@@ -463,13 +501,11 @@ export function AuditLog(): JSX.Element {
       <Modal
         open={detail !== null}
         onClose={() => setDetail(null)}
-        title={`Evento #${detail?.id ?? ''} · ${humanizeAction(detail?.action)}`}
+        title={t(`Evento #${detail?.id ?? ''} · ${humanizeAction(detail?.action)}`)}
         description={detail ? `${formatDateTime(detail.occurred_at)} · ${detail.username ?? 'sistema'}` : undefined}
         size="xl"
         footer={
-          <button type="button" className="soc-btn-secondary" onClick={() => setDetail(null)}>
-            Cerrar
-          </button>
+          <button type="button" className="soc-btn-secondary" onClick={() => setDetail(null)}>{t("Cerrar")}</button>
         }
       >
         {detail ? (
@@ -491,9 +527,9 @@ export function AuditLog(): JSX.Element {
                 { label: 'Trace ID', value: detail.trace_id ?? '—' },
               ].map((item) => (
                 <div key={item.label} className="min-w-0">
-                  <dt className="text-[11px] uppercase tracking-wide text-slate-500">{item.label}</dt>
-                  <dd className="truncate font-mono text-xs text-slate-200" title={item.value}>
-                    {item.value}
+                  <dt className="text-[11px] uppercase tracking-wide text-slate-500">{t(item.label)}</dt>
+                  <dd className="truncate font-mono text-xs text-slate-200" title={t(item.value)}>
+                    {t(item.value)}
                   </dd>
                 </div>
               ))}
@@ -501,35 +537,30 @@ export function AuditLog(): JSX.Element {
 
             <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
               <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-slate-500">
-                <Fingerprint size={12} aria-hidden="true" />
-                User-Agent
-              </p>
-              <p className="mt-1 break-all font-mono text-xs text-slate-400">{detail.user_agent ?? '—'}</p>
+                <Fingerprint size={12} aria-hidden="true" />{t("User-Agent")}</p>
+              <p className="mt-1 break-all font-mono text-xs text-slate-400">{t(detail.user_agent ?? '—')}</p>
             </div>
 
             {detail.detail ? (
               <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-                <p className="text-[11px] uppercase tracking-wide text-slate-500">Detalle</p>
-                <p className="mt-1 text-sm text-slate-300">{detail.detail}</p>
+                <p className="text-[11px] uppercase tracking-wide text-slate-500">{t("Detalle")}</p>
+                <p className="mt-1 text-sm text-slate-300">{t(detail.detail)}</p>
               </div>
             ) : null}
 
             {/* Diff antes/después */}
             <div>
               <h3 className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                <History size={13} aria-hidden="true" />
-                Diff antes / después
-                {diffKeys.length > 0 ? (
+                <History size={13} aria-hidden="true" />{t("Diff antes / después")}{diffKeys.length > 0 ? (
                   <span className="rounded-full border border-cyan-800 bg-cyan-950/50 px-2 py-0.5 text-[10px] font-normal text-cyan-300">
-                    {diffKeys.length} campo(s) modificado(s)
-                  </span>
+                    {diffKeys.length}{t(" campo(s) modificado(s)")}</span>
                 ) : null}
               </h3>
 
               {!detail.before && !detail.after ? (
                 <EmptyState
-                  title="Sin diff registrado"
-                  description="Este evento no contiene cambios estructurados (before/after)."
+                  title={t("Sin diff registrado")}
+                  description={t("Este evento no contiene cambios estructurados (before/after).")}
                   icon={<ShieldAlert size={20} />}
                 />
               ) : (
@@ -537,9 +568,9 @@ export function AuditLog(): JSX.Element {
                   <table className="soc-table min-w-[640px]">
                     <thead>
                       <tr>
-                        <th className="soc-th w-48">Campo</th>
-                        <th className="soc-th">Antes</th>
-                        <th className="soc-th">Después</th>
+                        <th className="soc-th w-48">{t("Campo")}</th>
+                        <th className="soc-th">{t("Antes")}</th>
+                        <th className="soc-th">{t("Después")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -552,12 +583,12 @@ export function AuditLog(): JSX.Element {
                         const changed = before !== after;
                         return (
                           <tr key={key} className={changed ? 'bg-amber-950/10' : undefined}>
-                            <td className="soc-td font-mono text-xs text-slate-400">{key}</td>
+                            <td className="soc-td font-mono text-xs text-slate-400">{t(key)}</td>
                             <td className={cx('soc-td font-mono text-xs', changed ? 'text-red-300' : 'text-slate-400')}>
-                              {before}
+                              {t(before)}
                             </td>
                             <td className={cx('soc-td font-mono text-xs', changed ? 'text-emerald-300' : 'text-slate-400')}>
-                              {after}
+                              {t(after)}
                             </td>
                           </tr>
                         );
@@ -569,9 +600,7 @@ export function AuditLog(): JSX.Element {
 
               {detail.changes && Object.keys(detail.changes).length > 0 ? (
                 <details className="mt-3">
-                  <summary className="cursor-pointer text-xs uppercase tracking-wider text-slate-400 hover:text-cyan-300">
-                    Diff calculado por el backend (JSON)
-                  </summary>
+                  <summary className="cursor-pointer text-xs uppercase tracking-wider text-slate-400 hover:text-cyan-300">{t("Diff calculado por el backend (JSON)")}</summary>
                   <pre className="mt-2 max-h-64 overflow-auto rounded-lg border border-slate-800 bg-slate-950 p-3 font-mono text-xs text-slate-400">
                     {JSON.stringify(detail.changes, null, 2)}
                   </pre>
@@ -581,9 +610,7 @@ export function AuditLog(): JSX.Element {
 
             {detail.before || detail.after ? (
               <details>
-                <summary className="cursor-pointer text-xs uppercase tracking-wider text-slate-400 hover:text-cyan-300">
-                  Payload completo (before / after)
-                </summary>
+                <summary className="cursor-pointer text-xs uppercase tracking-wider text-slate-400 hover:text-cyan-300">{t("Payload completo (before / after)")}</summary>
                 <div className="mt-2 grid gap-3 lg:grid-cols-2">
                   <pre className="max-h-72 overflow-auto rounded-lg border border-slate-800 bg-slate-950 p-3 font-mono text-xs text-red-200">
                     {JSON.stringify(detail.before ?? {}, null, 2)}

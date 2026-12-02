@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n/language';
 /**
  * SOC-Lite · Detalle de incidente: alertas vinculadas, acciones de respuesta y ticket externo.
  */
@@ -51,6 +52,7 @@ const ACTION_STATUS_CLASSES: Record<string, string> = {
 
 /** Detalle de un incidente con acciones de respuesta. */
 export function IncidentDetail(): JSX.Element {
+  useLanguage();
   const { id } = useParams<{ id: string }>();
   const incidentId = Number(id);
   const navigate = useNavigate();
@@ -155,12 +157,12 @@ export function IncidentDetail(): JSX.Element {
     [alertIdsInput],
   );
 
-  if (detailQuery.isPending) return <Loading label="Cargando incidente…" />;
+  if (detailQuery.isPending) return <Loading label={t("Cargando incidente…")} />;
   if (detailQuery.isError || !incident) {
     return (
       <ErrorState
-        title="No se pudo cargar el incidente"
-        message={getErrorMessage(detailQuery.error)}
+        title={t("No se pudo cargar el incidente")}
+        message={t(getErrorMessage(detailQuery.error))}
         onRetry={() => void detailQuery.refetch()}
       />
     );
@@ -185,9 +187,7 @@ export function IncidentDetail(): JSX.Element {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button type="button" className="soc-btn-ghost px-2 py-1 text-xs" onClick={() => navigate(-1)}>
-          <ArrowLeft size={14} aria-hidden="true" />
-          Volver al listado
-        </button>
+          <ArrowLeft size={14} aria-hidden="true" />{t("Volver al listado")}</button>
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -195,22 +195,16 @@ export function IncidentDetail(): JSX.Element {
             onClick={() => void detailQuery.refetch()}
             disabled={detailQuery.isFetching}
           >
-            <RefreshCw size={13} className={cx(detailQuery.isFetching && 'animate-spin')} aria-hidden="true" />
-            Actualizar
-          </button>
+            <RefreshCw size={13} className={cx(detailQuery.isFetching && 'animate-spin')} aria-hidden="true" />{t("Actualizar")}</button>
           <button
             type="button"
             className="soc-btn-secondary py-1.5 text-xs"
             disabled={!canWrite}
             onClick={() => setLinkOpen(true)}
           >
-            <Plus size={13} aria-hidden="true" />
-            Vincular alertas
-          </button>
+            <Plus size={13} aria-hidden="true" />{t("Vincular alertas")}</button>
           <button type="button" className="soc-btn-primary py-1.5 text-xs" disabled={!canWrite} onClick={openEdit}>
-            <NotebookPen size={13} aria-hidden="true" />
-            Actualizar incidente
-          </button>
+            <NotebookPen size={13} aria-hidden="true" />{t("Actualizar incidente")}</button>
         </div>
       </div>
 
@@ -219,40 +213,36 @@ export function IncidentDetail(): JSX.Element {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-sm text-cyan-400">{incident.incident_code}</span>
+              <span className="font-mono text-sm text-cyan-400">{t(incident.incident_code)}</span>
               <IncidentStatusBadge status={incident.status} />
               <PriorityBadge priority={incident.priority} />
               <SeverityBadge severity={incident.severity} />
               {incident.category ? (
                 <span className="soc-badge border-slate-700 bg-slate-800/60 text-slate-300">
-                  {INCIDENT_CATEGORY_LABELS[incident.category] ?? incident.category}
+                  {t(INCIDENT_CATEGORY_LABELS[incident.category] ?? incident.category)}
                 </span>
               ) : null}
             </div>
-            <h1 className="mt-2 text-lg font-semibold text-slate-100">{incident.title}</h1>
+            <h1 className="mt-2 text-lg font-semibold text-slate-100">{t(incident.title)}</h1>
             {incident.description ? (
-              <p className="mt-2 max-w-3xl whitespace-pre-line text-sm text-slate-400">{incident.description}</p>
+              <p className="mt-2 max-w-3xl whitespace-pre-line text-sm text-slate-400">{t(incident.description)}</p>
             ) : null}
 
             <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-slate-400">
               <span className="flex items-center gap-1.5">
-                <Siren size={13} aria-hidden="true" />
-                Detectado {formatRelative(incident.detected_at)} · {formatDateTime(incident.detected_at)}
+                <Siren size={13} aria-hidden="true" />{t("Detectado ")}{t(formatRelative(incident.detected_at))} · {t(formatDateTime(incident.detected_at))}
               </span>
               <span className="flex items-center gap-1.5">
-                <Users size={13} aria-hidden="true" />
-                Responsable {incident.owner?.full_name ?? (incident.owner_id ? `#${incident.owner_id}` : 'sin asignar')}
+                <Users size={13} aria-hidden="true" />{t("Responsable ")}{incident.owner?.full_name ?? (incident.owner_id ? `#${incident.owner_id}` : 'sin asignar')}
               </span>
               {incident.contained_at ? (
                 <span className="flex items-center gap-1.5 text-emerald-400">
-                  <Timer size={13} aria-hidden="true" />
-                  Contenido {formatRelative(incident.contained_at)}
+                  <Timer size={13} aria-hidden="true" />{t("Contenido ")}{t(formatRelative(incident.contained_at))}
                 </span>
               ) : null}
               {incident.resolved_at ? (
                 <span className="flex items-center gap-1.5 text-emerald-400">
-                  <CheckCircle2 size={13} aria-hidden="true" />
-                  Resuelto {formatRelative(incident.resolved_at)}
+                  <CheckCircle2 size={13} aria-hidden="true" />{t("Resuelto ")}{t(formatRelative(incident.resolved_at))}
                 </span>
               ) : null}
             </div>
@@ -263,16 +253,14 @@ export function IncidentDetail(): JSX.Element {
               <div className="flex flex-wrap justify-end gap-1.5">
                 {incident.mitre_tactics.map((tactic) => (
                   <span key={tactic} className="soc-badge border-indigo-800/70 bg-indigo-950/40 font-mono text-indigo-200">
-                    {tactic}
+                    {t(tactic)}
                   </span>
                 ))}
               </div>
             ) : null}
             <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-3 text-xs">
               <p className="flex items-center gap-1.5 text-slate-400">
-                <Ticket size={13} aria-hidden="true" />
-                Ticket externo
-              </p>
+                <Ticket size={13} aria-hidden="true" />{t("Ticket externo")}</p>
               {ticket?.external_ticket_url ? (
                 <a
                   href={ticket.external_ticket_url}
@@ -280,11 +268,11 @@ export function IncidentDetail(): JSX.Element {
                   rel="noreferrer noopener"
                   className="mt-1 inline-flex items-center gap-1 font-mono text-cyan-300 hover:underline"
                 >
-                  {ticket.external_ticket_id ?? 'ver ticket'}
+                  {t(ticket.external_ticket_id ?? 'ver ticket')}
                   <ExternalLink size={12} aria-hidden="true" />
                 </a>
               ) : (
-                <p className="mt-1 text-slate-500">Sin ticket asociado</p>
+                <p className="mt-1 text-slate-500">{t("Sin ticket asociado")}</p>
               )}
             </div>
           </div>
@@ -296,23 +284,21 @@ export function IncidentDetail(): JSX.Element {
         <section className="soc-panel overflow-hidden">
           <header className="soc-panel-header">
             <h2 className="soc-panel-title flex items-center gap-2">
-              <Siren size={14} className="text-cyan-400" aria-hidden="true" />
-              Alertas vinculadas
-            </h2>
-            <span className="text-[11px] text-slate-500">{incident.alerts?.length ?? 0} alerta(s)</span>
+              <Siren size={14} className="text-cyan-400" aria-hidden="true" />{t("Alertas vinculadas")}</h2>
+            <span className="text-[11px] text-slate-500">{t(incident.alerts?.length ?? 0)}{t(" alerta(s)")}</span>
           </header>
           {incident.alerts && incident.alerts.length > 0 ? (
             <div className="soc-scroll-x">
               <table className="soc-table">
                 <thead>
                   <tr>
-                    <th className="soc-th">ID</th>
-                    <th className="soc-th">Severidad</th>
-                    <th className="soc-th">Estado</th>
-                    <th className="soc-th">Regla</th>
-                    <th className="soc-th">Riesgo</th>
-                    <th className="soc-th">Veredicto</th>
-                    <th className="soc-th">Ocurrió</th>
+                    <th className="soc-th">{t("ID")}</th>
+                    <th className="soc-th">{t("Severidad")}</th>
+                    <th className="soc-th">{t("Estado")}</th>
+                    <th className="soc-th">{t("Regla")}</th>
+                    <th className="soc-th">{t("Riesgo")}</th>
+                    <th className="soc-th">{t("Veredicto")}</th>
+                    <th className="soc-th">{t("Ocurrió")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -329,8 +315,8 @@ export function IncidentDetail(): JSX.Element {
                       <td className="soc-td">
                         <StatusBadge status={alert.status} />
                       </td>
-                      <td className="soc-td max-w-xs truncate text-xs text-slate-300" title={alert.rule_description ?? ''}>
-                        {alert.rule_description ?? '—'}
+                      <td className="soc-td max-w-xs truncate text-xs text-slate-300" title={t(alert.rule_description ?? '')}>
+                        {t(alert.rule_description ?? '—')}
                       </td>
                       <td className="soc-td">
                         <RiskScore score={alert.risk_score} showMeter={false} />
@@ -338,16 +324,14 @@ export function IncidentDetail(): JSX.Element {
                       <td className="soc-td">
                         <VerdictBadge verdict={alert.verdict} />
                       </td>
-                      <td className="soc-td text-xs text-slate-400">{formatDateTime(alert.occurred_at)}</td>
+                      <td className="soc-td text-xs text-slate-400">{t(formatDateTime(alert.occurred_at))}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           ) : (
-            <p className="p-4 text-sm text-slate-500">
-              Este incidente no tiene alertas vinculadas. Usa «Vincular alertas» para asociar IDs de alerta.
-            </p>
+            <p className="p-4 text-sm text-slate-500">{t("Este incidente no tiene alertas vinculadas. Usa «Vincular alertas» para asociar IDs de alerta.")}</p>
           )}
         </section>
 
@@ -355,45 +339,41 @@ export function IncidentDetail(): JSX.Element {
         <section className="soc-panel">
           <header className="soc-panel-header">
             <h2 className="soc-panel-title flex items-center gap-2">
-              <ListChecks size={14} className="text-cyan-400" aria-hidden="true" />
-              Acciones de respuesta
-            </h2>
+              <ListChecks size={14} className="text-cyan-400" aria-hidden="true" />{t("Acciones de respuesta")}</h2>
             <button
               type="button"
               className="soc-btn-secondary py-1 text-xs"
               disabled={!canWrite}
-              title={canWrite ? undefined : 'Necesitas el permiso incidents:write'}
+              title={t(canWrite ? undefined : 'Necesitas el permiso incidents:write')}
               onClick={() => setActionOpen(true)}
             >
-              <Plus size={13} aria-hidden="true" />
-              Registrar acción
-            </button>
+              <Plus size={13} aria-hidden="true" />{t("Registrar acción")}</button>
           </header>
           <div className="p-4">
             {!incident.actions || incident.actions.length === 0 ? (
-              <p className="text-sm text-slate-500">Sin acciones de respuesta registradas.</p>
+              <p className="text-sm text-slate-500">{t("Sin acciones de respuesta registradas.")}</p>
             ) : (
               <ol className="space-y-3">
                 {incident.actions.map((action) => (
                   <li key={action.id} className="rounded-lg border border-slate-800 bg-slate-950/50 p-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-sm font-medium text-slate-200">
-                        {INCIDENT_ACTION_TYPE_LABELS[action.action_type] ?? action.action_type}
+                        {t(INCIDENT_ACTION_TYPE_LABELS[action.action_type] ?? action.action_type)}
                       </span>
                       <div className="flex items-center gap-1.5">
                         {action.automated ? (
-                          <span className="soc-badge border-cyan-800 bg-cyan-950/40 text-cyan-300">Automática</span>
+                          <span className="soc-badge border-cyan-800 bg-cyan-950/40 text-cyan-300">{t("Automática")}</span>
                         ) : null}
                         <span className={cx('soc-badge', ACTION_STATUS_CLASSES[action.status] ?? ACTION_STATUS_CLASSES.pending)}>
-                          {action.status}
+                          {t(action.status)}
                         </span>
                       </div>
                     </div>
-                    <p className="mt-1.5 text-sm text-slate-400">{action.description}</p>
+                    <p className="mt-1.5 text-sm text-slate-400">{t(action.description)}</p>
                     <p className="mt-1 text-[11px] text-slate-500">
-                      {formatDateTime(action.created_at)}
-                      {action.performed_by_username ? ` · ${action.performed_by_username}` : ''}
-                      {action.finished_at ? ` · finalizada ${formatRelative(action.finished_at)}` : ''}
+                      {t(formatDateTime(action.created_at))}
+                      {t(action.performed_by_username ? ` · ${action.performed_by_username}` : '')}
+                      {t(action.finished_at ? ` · finalizada ${formatRelative(action.finished_at)}` : '')}
                     </p>
                   </li>
                 ))}
@@ -406,30 +386,28 @@ export function IncidentDetail(): JSX.Element {
         <section className="soc-panel xl:col-span-2">
           <header className="soc-panel-header">
             <h2 className="soc-panel-title flex items-center gap-2">
-              <NotebookPen size={14} className="text-cyan-400" aria-hidden="true" />
-              Análisis y lecciones aprendidas
-            </h2>
+              <NotebookPen size={14} className="text-cyan-400" aria-hidden="true" />{t("Análisis y lecciones aprendidas")}</h2>
           </header>
           <div className="grid gap-4 p-4 sm:grid-cols-3">
             <div>
-              <p className="soc-label">Impacto</p>
-              <p className="whitespace-pre-line text-sm text-slate-300">{incident.impact || 'No documentado.'}</p>
+              <p className="soc-label">{t("Impacto")}</p>
+              <p className="whitespace-pre-line text-sm text-slate-300">{t(incident.impact || 'No documentado.')}</p>
             </div>
             <div>
-              <p className="soc-label">Causa raíz</p>
-              <p className="whitespace-pre-line text-sm text-slate-300">{incident.root_cause || 'No documentada.'}</p>
+              <p className="soc-label">{t("Causa raíz")}</p>
+              <p className="whitespace-pre-line text-sm text-slate-300">{t(incident.root_cause || 'No documentada.')}</p>
             </div>
             <div>
-              <p className="soc-label">Lecciones aprendidas</p>
-              <p className="whitespace-pre-line text-sm text-slate-300">{incident.lessons_learned || 'No documentadas.'}</p>
+              <p className="soc-label">{t("Lecciones aprendidas")}</p>
+              <p className="whitespace-pre-line text-sm text-slate-300">{t(incident.lessons_learned || 'No documentadas.')}</p>
             </div>
           </div>
           <footer className="flex flex-wrap items-center gap-4 border-t border-slate-800 px-4 py-3 text-[11px] text-slate-500">
-            <span>Creado {formatDateTime(incident.created_at)}</span>
-            <span>Actualizado {formatDateTime(incident.updated_at)}</span>
-            {incident.contained_at ? <span>Contención en {formatDuration(
+            <span>{t("Creado ")}{t(formatDateTime(incident.created_at))}</span>
+            <span>{t("Actualizado ")}{t(formatDateTime(incident.updated_at))}</span>
+            {incident.contained_at ? <span>{t("Contención en ")}{t(formatDuration(
               (new Date(incident.contained_at).getTime() - new Date(incident.detected_at).getTime()) / 1000,
-            )}</span> : null}
+            ))}</span> : null}
           </footer>
         </section>
       </div>
@@ -438,14 +416,12 @@ export function IncidentDetail(): JSX.Element {
       <Modal
         open={editOpen}
         onClose={() => setEditOpen(false)}
-        title="Actualizar incidente"
+        title={t("Actualizar incidente")}
         size="lg"
         preventClose={updateMutation.isPending}
         footer={
           <>
-            <button type="button" className="soc-btn-secondary" onClick={() => setEditOpen(false)}>
-              Cancelar
-            </button>
+            <button type="button" className="soc-btn-secondary" onClick={() => setEditOpen(false)}>{t("Cancelar")}</button>
             <button
               type="button"
               className="soc-btn-primary"
@@ -462,7 +438,7 @@ export function IncidentDetail(): JSX.Element {
                 })
               }
             >
-              {updateMutation.isPending ? 'Guardando…' : 'Guardar cambios'}
+              {t(updateMutation.isPending ? 'Guardando…' : 'Guardar cambios')}
             </button>
           </>
         }
@@ -470,9 +446,7 @@ export function IncidentDetail(): JSX.Element {
         <div className="space-y-3">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
-              <label className="soc-label" htmlFor="edit-status">
-                Estado
-              </label>
+              <label className="soc-label" htmlFor="edit-status">{t("Estado")}</label>
               <select
                 id="edit-status"
                 className="soc-input"
@@ -481,15 +455,13 @@ export function IncidentDetail(): JSX.Element {
               >
                 {INCIDENT_STATUSES.map((value) => (
                   <option key={value} value={value}>
-                    {INCIDENT_STATUS_LABELS[value]}
+                    {t(INCIDENT_STATUS_LABELS[value])}
                   </option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="soc-label" htmlFor="edit-priority">
-                Prioridad
-              </label>
+              <label className="soc-label" htmlFor="edit-priority">{t("Prioridad")}</label>
               <select
                 id="edit-priority"
                 className="soc-input"
@@ -498,15 +470,13 @@ export function IncidentDetail(): JSX.Element {
               >
                 {PRIORITIES.map((value) => (
                   <option key={value} value={value}>
-                    {PRIORITY_LABELS[value]}
+                    {t(PRIORITY_LABELS[value])}
                   </option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="soc-label" htmlFor="edit-severity">
-                Severidad
-              </label>
+              <label className="soc-label" htmlFor="edit-severity">{t("Severidad")}</label>
               <select
                 id="edit-severity"
                 className="soc-input"
@@ -515,7 +485,7 @@ export function IncidentDetail(): JSX.Element {
               >
                 {SEVERITY_LEVELS.map((value) => (
                   <option key={value} value={value}>
-                    {SEVERITY_LABELS[value]}
+                    {t(SEVERITY_LABELS[value])}
                   </option>
                 ))}
               </select>
@@ -523,9 +493,7 @@ export function IncidentDetail(): JSX.Element {
           </div>
 
           <div>
-            <label className="soc-label" htmlFor="edit-owner">
-              Responsable
-            </label>
+            <label className="soc-label" htmlFor="edit-owner">{t("Responsable")}</label>
             <select
               id="edit-owner"
               className="soc-input"
@@ -533,7 +501,7 @@ export function IncidentDetail(): JSX.Element {
               disabled={!canReadUsers}
               onChange={(event) => setForm({ ...form, owner_id: event.target.value ? Number(event.target.value) : null })}
             >
-              <option value="">{canReadUsers ? 'Sin asignar' : 'Permiso users:read requerido'}</option>
+              <option value="">{t(canReadUsers ? 'Sin asignar' : 'Permiso users:read requerido')}</option>
               {(ownersQuery.data?.items ?? []).map((owner) => (
                 <option key={owner.id} value={owner.id}>
                   {owner.full_name} ({owner.username})
@@ -543,9 +511,7 @@ export function IncidentDetail(): JSX.Element {
           </div>
 
           <div>
-            <label className="soc-label" htmlFor="edit-impact">
-              Impacto
-            </label>
+            <label className="soc-label" htmlFor="edit-impact">{t("Impacto")}</label>
             <textarea
               id="edit-impact"
               className="soc-input min-h-20"
@@ -554,9 +520,7 @@ export function IncidentDetail(): JSX.Element {
             />
           </div>
           <div>
-            <label className="soc-label" htmlFor="edit-rootcause">
-              Causa raíz
-            </label>
+            <label className="soc-label" htmlFor="edit-rootcause">{t("Causa raíz")}</label>
             <textarea
               id="edit-rootcause"
               className="soc-input min-h-20"
@@ -565,9 +529,7 @@ export function IncidentDetail(): JSX.Element {
             />
           </div>
           <div>
-            <label className="soc-label" htmlFor="edit-lessons">
-              Lecciones aprendidas
-            </label>
+            <label className="soc-label" htmlFor="edit-lessons">{t("Lecciones aprendidas")}</label>
             <textarea
               id="edit-lessons"
               className="soc-input min-h-20"
@@ -582,31 +544,27 @@ export function IncidentDetail(): JSX.Element {
       <Modal
         open={actionOpen}
         onClose={() => setActionOpen(false)}
-        title="Registrar acción de respuesta"
-        description="Documenta la medida aplicada sobre el incidente (contención, bloqueo, ticket…)."
+        title={t("Registrar acción de respuesta")}
+        description={t("Documenta la medida aplicada sobre el incidente (contención, bloqueo, ticket…).")}
         size="md"
         preventClose={actionMutation.isPending}
         footer={
           <>
-            <button type="button" className="soc-btn-secondary" onClick={() => setActionOpen(false)}>
-              Cancelar
-            </button>
+            <button type="button" className="soc-btn-secondary" onClick={() => setActionOpen(false)}>{t("Cancelar")}</button>
             <button
               type="button"
               className="soc-btn-primary"
               disabled={actionMutation.isPending || actionForm.description.trim().length < 5}
               onClick={() => actionMutation.mutate(actionForm)}
             >
-              {actionMutation.isPending ? 'Registrando…' : 'Registrar acción'}
+              {t(actionMutation.isPending ? 'Registrando…' : 'Registrar acción')}
             </button>
           </>
         }
       >
         <div className="space-y-3">
           <div>
-            <label className="soc-label" htmlFor="action-type">
-              Tipo de acción
-            </label>
+            <label className="soc-label" htmlFor="action-type">{t("Tipo de acción")}</label>
             <select
               id="action-type"
               className="soc-input"
@@ -615,21 +573,19 @@ export function IncidentDetail(): JSX.Element {
             >
               {INCIDENT_ACTION_TYPES.map((type) => (
                 <option key={type} value={type}>
-                  {INCIDENT_ACTION_TYPE_LABELS[type] ?? type}
+                  {t(INCIDENT_ACTION_TYPE_LABELS[type] ?? type)}
                 </option>
               ))}
             </select>
           </div>
           <div>
-            <label className="soc-label" htmlFor="action-description">
-              Descripción *
-            </label>
+            <label className="soc-label" htmlFor="action-description">{t("Descripción *")}</label>
             <textarea
               id="action-description"
               className="soc-input min-h-24"
               value={actionForm.description}
               onChange={(event) => setActionForm({ ...actionForm, description: event.target.value })}
-              placeholder="Se bloqueó la IP 10.0.4.21 en el firewall perimetral durante 24 h."
+              placeholder={t("Se bloqueó la IP 10.0.4.21 en el firewall perimetral durante 24 h.")}
             />
           </div>
           <label className="flex items-center gap-2 text-sm text-slate-300">
@@ -638,9 +594,7 @@ export function IncidentDetail(): JSX.Element {
               className="h-4 w-4 rounded border-slate-600 bg-slate-800 accent-cyan-500"
               checked={Boolean(actionForm.automated)}
               onChange={(event) => setActionForm({ ...actionForm, automated: event.target.checked })}
-            />
-            Acción ejecutada de forma automática (n8n / SOAR)
-          </label>
+            />{t("Acción ejecutada de forma automática (n8n / SOAR)")}</label>
         </div>
       </Modal>
 
@@ -648,51 +602,45 @@ export function IncidentDetail(): JSX.Element {
       <Modal
         open={linkOpen}
         onClose={() => setLinkOpen(false)}
-        title="Vincular alertas al incidente"
-        description="Introduce los IDs de alerta separados por comas, espacios o saltos de línea."
+        title={t("Vincular alertas al incidente")}
+        description={t("Introduce los IDs de alerta separados por comas, espacios o saltos de línea.")}
         size="sm"
         preventClose={linkMutation.isPending}
         footer={
           <>
-            <button type="button" className="soc-btn-secondary" onClick={() => setLinkOpen(false)}>
-              Cancelar
-            </button>
+            <button type="button" className="soc-btn-secondary" onClick={() => setLinkOpen(false)}>{t("Cancelar")}</button>
             <button
               type="button"
               className="soc-btn-primary"
               disabled={linkMutation.isPending || parsedAlertIds.length === 0}
               onClick={() => linkMutation.mutate(parsedAlertIds)}
             >
-              {linkMutation.isPending ? 'Vinculando…' : `Vincular ${parsedAlertIds.length || ''}`}
+              {t(linkMutation.isPending ? 'Vinculando…' : `Vincular ${parsedAlertIds.length || ''}`)}
             </button>
           </>
         }
       >
-        <label className="soc-label" htmlFor="link-alerts">
-          IDs de alerta
-        </label>
+        <label className="soc-label" htmlFor="link-alerts">{t("IDs de alerta")}</label>
         <textarea
           id="link-alerts"
           className="soc-input min-h-24 font-mono text-xs"
           value={alertIdsInput}
           onChange={(event) => setAlertIdsInput(event.target.value)}
-          placeholder="1042, 1043, 1050"
+          placeholder={t("1042, 1043, 1050")}
         />
         {parsedAlertIds.length > 0 ? (
           <p className="mt-2 flex items-center gap-1.5 text-xs text-cyan-300">
             <Lock size={12} aria-hidden="true" />
-            {parsedAlertIds.length} ID(s) válidos: {parsedAlertIds.slice(0, 20).join(', ')}
+            {parsedAlertIds.length}{t(" ID(s) válidos: ")}{t(parsedAlertIds.slice(0, 20).join(', '))}
           </p>
         ) : (
-          <p className="mt-2 text-xs text-slate-500">Aún no hay IDs válidos.</p>
+          <p className="mt-2 text-xs text-slate-500">{t("Aún no hay IDs válidos.")}</p>
         )}
       </Modal>
 
       {detailQuery.isFetching ? (
         <div className="flex items-center gap-2 text-xs text-slate-500">
-          <Skeleton className="h-3 w-32" />
-          Sincronizando…
-        </div>
+          <Skeleton className="h-3 w-32" />{t("Sincronizando…")}</div>
       ) : null}
     </div>
   );

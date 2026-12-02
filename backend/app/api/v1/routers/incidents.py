@@ -31,15 +31,10 @@ _LOAD = (
 )
 
 
-async def _next_code(db: DbSession) -> str:
-    year = datetime.now(timezone.utc).year
-    count = (await db.execute(select(func.count(Incident.id)))).scalar_one()
-    return f"INC-{year}-{count + 1:05d}"
-
-
 async def _get_or_404(db: DbSession, incident_id: int) -> Incident:
     incident = (
-        await db.execute(select(Incident).options(*_LOAD).where(Incident.id == incident_id))
+        await db.execute(select(Incident).options(*_LOAD).where(Incident.id == incident_id)
+                         .execution_options(populate_existing=True))
     ).scalar_one_or_none()
     if incident is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Incidente no encontrado")
@@ -103,7 +98,7 @@ async def list_incidents(
 @router.post("", response_model=IncidentDetail, status_code=status.HTTP_201_CREATED, summary="Crear incidente")
 async def create_incident(body: IncidentCreate, db: DbSession, current: IncidentWriter) -> IncidentDetail:
     incident = Incident(
-        incident_code=await _next_code(db),
+        incident_code=await db.scalar(select(func.next_incident_code())),
         title=body.title,
         description=body.description,
         status=IncidentStatus.OPEN,

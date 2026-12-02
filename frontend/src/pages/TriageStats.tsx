@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n/language';
 /**
  * SOC-Lite · Estadísticas y precisión del triaje automático.
  *
@@ -76,6 +77,7 @@ interface NamedValue {
 }
 
 export function TriageStats(): JSX.Element {
+  const language = useLanguage();
   const [days, setDays] = useState(30);
   const [verdictFilter, setVerdictFilter] = useState<TriageVerdict | ''>('');
   const [page, setPage] = useState(1);
@@ -112,13 +114,13 @@ export function TriageStats(): JSX.Element {
     const distribution = stats?.verdict_distribution ?? {};
     return Object.entries(distribution)
       .map(([verdict, count]) => ({
-        name: VERDICT_LABELS[verdict as TriageVerdict] ?? verdict,
+        name: t(VERDICT_LABELS[verdict as TriageVerdict] ?? verdict),
         verdict,
         value: Number(count) || 0,
       }))
       .filter((entry) => entry.value > 0)
       .sort((a, b) => b.value - a.value);
-  }, [stats]);
+  }, [stats, language]);
 
   const modelSeries = useMemo(
     () =>
@@ -139,7 +141,7 @@ export function TriageStats(): JSX.Element {
       { metric: 'P95', ms: Math.round(latency.p95 ?? 0) },
       { metric: 'Máxima', ms: Math.round(latency.max ?? 0) },
     ];
-  }, [stats]);
+  }, [stats, language]);
 
   const toolSeries = useMemo(
     () =>
@@ -158,7 +160,7 @@ export function TriageStats(): JSX.Element {
         key: 'created_at',
         header: 'Ejecutado',
         render: (row) => (
-          <span className="whitespace-nowrap text-slate-300">{formatDateTime(row.created_at)}</span>
+          <span className="whitespace-nowrap text-slate-300">{t(formatDateTime(row.created_at))}</span>
         ),
         getValue: (row) => row.created_at,
       },
@@ -167,7 +169,7 @@ export function TriageStats(): JSX.Element {
         header: 'Alerta',
         render: (row) => (
           <a className="soc-link font-mono text-xs" href={`/alerts/${row.alert_id}`}>
-            #{row.alert_id}
+            #{t(row.alert_id)}
           </a>
         ),
       },
@@ -176,7 +178,7 @@ export function TriageStats(): JSX.Element {
         header: 'Regla',
         hideOnMobile: true,
         render: (row) => (
-          <span className="font-mono text-xs text-slate-400">{row.alert_rule_id ?? '—'}</span>
+          <span className="font-mono text-xs text-slate-400">{t(row.alert_rule_id ?? '—')}</span>
         ),
       },
       {
@@ -200,7 +202,7 @@ export function TriageStats(): JSX.Element {
         header: 'Riesgo',
         align: 'right',
         render: (row) => (
-          <span className="font-mono text-sm text-slate-300">{row.risk_score ?? '—'}</span>
+          <span className="font-mono text-sm text-slate-300">{t(row.risk_score ?? '—')}</span>
         ),
       },
       {
@@ -209,7 +211,7 @@ export function TriageStats(): JSX.Element {
         align: 'right',
         hideOnMobile: true,
         render: (row) => (
-          <span className="font-mono text-xs text-slate-400">{formatMillis(row.latency_ms)}</span>
+          <span className="font-mono text-xs text-slate-400">{t(formatMillis(row.latency_ms))}</span>
         ),
       },
       {
@@ -217,8 +219,8 @@ export function TriageStats(): JSX.Element {
         header: 'Resumen',
         hideOnMobile: true,
         render: (row) => (
-          <span className="text-slate-400" title={row.summary}>
-            {truncate(row.summary, 80)}
+          <span className="text-slate-400" title={t(row.summary)}>
+            {truncate(t(row.summary), 80)}
           </span>
         ),
       },
@@ -230,14 +232,12 @@ export function TriageStats(): JSX.Element {
         render: (row) =>
           row.human_feedback === 'confirmed_tp' ? (
             <span className="inline-flex items-center gap-1 text-xs text-emerald-400">
-              <CheckCircle2 size={13} aria-hidden="true" /> TP
-            </span>
+              <CheckCircle2 size={13} aria-hidden="true" />{t(" TP")}</span>
           ) : row.human_feedback === 'confirmed_fp' ? (
             <span className="inline-flex items-center gap-1 text-xs text-red-400">
-              <XCircle size={13} aria-hidden="true" /> FP
-            </span>
+              <XCircle size={13} aria-hidden="true" />{t(" FP")}</span>
           ) : (
-            <span className="text-xs text-slate-500">pendiente</span>
+            <span className="text-xs text-slate-500">{t("pendiente")}</span>
           ),
       },
     ],
@@ -253,8 +253,8 @@ export function TriageStats(): JSX.Element {
   if (statsQuery.isError) {
     return (
       <ErrorState
-        title="No se pudieron cargar las estadísticas de triaje"
-        message={getErrorMessage(statsQuery.error)}
+        title={t("No se pudieron cargar las estadísticas de triaje")}
+        message={t(getErrorMessage(statsQuery.error))}
         onRetry={() => void statsQuery.refetch()}
       />
     );
@@ -265,16 +265,11 @@ export function TriageStats(): JSX.Element {
       <header className="soc-page-header">
         <div>
           <h1 className="flex items-center gap-2 text-xl font-semibold text-slate-100">
-            <BrainCircuit size={20} className="text-cyan-400" aria-hidden="true" />
-            Triaje automatizado
-          </h1>
-          <p className="mt-0.5 max-w-3xl text-sm text-slate-400">
-            Precisión del agente LLM frente a la validación humana, rendimiento por modelo y prompt, y uso
-            efectivo de las herramientas de inteligencia de amenazas.
-          </p>
+            <BrainCircuit size={20} className="text-cyan-400" aria-hidden="true" />{t("Triaje automatizado")}</h1>
+          <p className="mt-0.5 max-w-3xl text-sm text-slate-400">{t("Precisión del agente LLM frente a la validación humana, rendimiento por modelo y prompt, y uso efectivo de las herramientas de inteligencia de amenazas.")}</p>
         </div>
         <div className="flex items-end gap-2">
-          <FilterField label="Periodo" htmlFor="triage-days">
+          <FilterField label={t("Periodo")} htmlFor="triage-days">
             <select
               id="triage-days"
               className="soc-input"
@@ -283,7 +278,7 @@ export function TriageStats(): JSX.Element {
             >
               {DAY_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
-                  {option.label}
+                  {t(option.label)}
                 </option>
               ))}
             </select>
@@ -297,16 +292,14 @@ export function TriageStats(): JSX.Element {
             }}
             disabled={statsQuery.isFetching}
           >
-            <RefreshCw size={15} className={cx(statsQuery.isFetching && 'animate-spin')} aria-hidden="true" />
-            Actualizar
-          </button>
+            <RefreshCw size={15} className={cx(statsQuery.isFetching && 'animate-spin')} aria-hidden="true" />{t("Actualizar")}</button>
         </div>
       </header>
 
       {/* KPIs */}
-      <section className="grid gap-4 soc-grid-auto" aria-label="Indicadores del triaje">
+      <section className="grid gap-4 soc-grid-auto" aria-label={t("Indicadores del triaje")}>
         <KpiCard
-          label="Triajes ejecutados"
+          label={t("Triajes ejecutados")}
           value={formatNumber(stats?.total_triaged ?? 0)}
           hint={`En los últimos ${days} días`}
           tone="accent"
@@ -314,7 +307,7 @@ export function TriageStats(): JSX.Element {
           loading={statsQuery.isLoading}
         />
         <KpiCard
-          label="Precisión (TP/(TP+FP))"
+          label={t("Precisión (TP/(TP+FP))")}
           value={stats?.precision != null ? formatPercent(stats.precision) : '—'}
           hint="Frente a veredictos del modelo"
           target="≥ 85 %"
@@ -323,7 +316,7 @@ export function TriageStats(): JSX.Element {
           loading={statsQuery.isLoading}
         />
         <KpiCard
-          label="Concordancia con analista"
+          label={t("Concordancia con analista")}
           value={
             stats?.agreement_with_human != null ? formatPercent(stats.agreement_with_human) : 'sin datos'
           }
@@ -335,7 +328,7 @@ export function TriageStats(): JSX.Element {
           loading={statsQuery.isLoading}
         />
         <KpiCard
-          label="Tasa de falsos positivos"
+          label={t("Tasa de falsos positivos")}
           value={stats?.false_positive_rate != null ? formatPercent(stats.false_positive_rate) : '—'}
           hint="Objetivo de gestión: ≤ 30 %"
           target="≤ 30 %"
@@ -344,7 +337,7 @@ export function TriageStats(): JSX.Element {
           loading={statsQuery.isLoading}
         />
         <KpiCard
-          label="Confianza media"
+          label={t("Confianza media")}
           value={stats?.avg_confidence != null ? formatPercent(stats.avg_confidence) : '—'}
           hint="Autoevaluación del modelo"
           tone="default"
@@ -352,7 +345,7 @@ export function TriageStats(): JSX.Element {
           loading={statsQuery.isLoading}
         />
         <KpiCard
-          label="Latencia media"
+          label={t("Latencia media")}
           value={formatMillis(stats?.latency_ms.avg ?? stats?.avg_latency_ms ?? 0)}
           hint={`P95 ${formatMillis(stats?.latency_ms.p95 ?? 0)}`}
           tone="default"
@@ -360,7 +353,7 @@ export function TriageStats(): JSX.Element {
           loading={statsQuery.isLoading}
         />
         <KpiCard
-          label="Tokens por triaje"
+          label={t("Tokens por triaje")}
           value={stats?.avg_tokens != null ? formatNumber(stats.avg_tokens) : '—'}
           hint="Entrada + salida (coste del contexto)"
           tone="default"
@@ -368,7 +361,7 @@ export function TriageStats(): JSX.Element {
           loading={statsQuery.isLoading}
         />
         <KpiCard
-          label="Herramientas usadas"
+          label={t("Herramientas usadas")}
           value={formatNumber((stats?.tools_usage ?? []).reduce((sum, item) => sum + item.count, 0))}
           hint={`${(stats?.tools_usage ?? []).length} herramientas distintas`}
           tone="default"
@@ -380,13 +373,11 @@ export function TriageStats(): JSX.Element {
       {/* Gráficos */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <article className="soc-panel p-4">
-          <h2 className="soc-panel-title mb-3">Distribución de veredictos</h2>
+          <h2 className="soc-panel-title mb-3">{t("Distribución de veredictos")}</h2>
           {statsQuery.isLoading ? (
-            <Loading label="Calculando distribución…" />
+            <Loading label={t("Calculando distribución…")} />
           ) : verdictSeries.length === 0 ? (
-            <p className="py-8 text-center text-sm text-slate-500">
-              Sin triajes registrados en el periodo seleccionado.
-            </p>
+            <p className="py-8 text-center text-sm text-slate-500">{t("Sin triajes registrados en el periodo seleccionado.")}</p>
           ) : (
             <ResponsiveContainer width="100%" height={280}>
               <PieChart>
@@ -410,14 +401,14 @@ export function TriageStats(): JSX.Element {
         </article>
 
         <article className="soc-panel p-4">
-          <h2 className="soc-panel-title mb-3">Latencia del triaje (ms)</h2>
+          <h2 className="soc-panel-title mb-3">{t("Latencia del triaje (ms)")}</h2>
           {latencySeries.length === 0 ? (
-            <p className="py-8 text-center text-sm text-slate-500">Sin datos de latencia.</p>
+            <p className="py-8 text-center text-sm text-slate-500">{t("Sin datos de latencia.")}</p>
           ) : (
             <ResponsiveContainer width="100%" height={280}>
               <BarChart data={latencySeries}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
-                <XAxis dataKey="metric" stroke="var(--chart-text)" fontSize={12} />
+                <XAxis dataKey="metric" tickFormatter={value => value === 'Media' && language === 'en' ? 'Mean' : t(value)} stroke="var(--chart-text)" fontSize={12} />
                 <YAxis stroke="var(--chart-text)" fontSize={12} />
                 <Tooltip {...chartTooltip} />
                 <Bar dataKey="ms" fill="#06b6d4" radius={[4, 4, 0, 0]} />
@@ -427,9 +418,9 @@ export function TriageStats(): JSX.Element {
         </article>
 
         <article className="soc-panel p-4">
-          <h2 className="soc-panel-title mb-3">Ejecuciones por modelo</h2>
+          <h2 className="soc-panel-title mb-3">{t("Ejecuciones por modelo")}</h2>
           {modelSeries.length === 0 ? (
-            <p className="py-8 text-center text-sm text-slate-500">Sin datos por modelo.</p>
+            <p className="py-8 text-center text-sm text-slate-500">{t("Sin datos por modelo.")}</p>
           ) : (
             <ResponsiveContainer width="100%" height={280}>
               <BarChart data={modelSeries} layout="vertical" margin={{ left: 24 }}>
@@ -446,11 +437,9 @@ export function TriageStats(): JSX.Element {
         </article>
 
         <article className="soc-panel p-4">
-          <h2 className="soc-panel-title mb-3">Uso de herramientas de threat intel</h2>
+          <h2 className="soc-panel-title mb-3">{t("Uso de herramientas de threat intel")}</h2>
           {toolSeries.length === 0 ? (
-            <p className="py-8 text-center text-sm text-slate-500">
-              Aún no se han registrado invocaciones de herramientas.
-            </p>
+            <p className="py-8 text-center text-sm text-slate-500">{t("Aún no se han registrado invocaciones de herramientas.")}</p>
           ) : (
             <ResponsiveContainer width="100%" height={280}>
               <BarChart data={toolSeries} layout="vertical" margin={{ left: 24 }}>
@@ -468,7 +457,7 @@ export function TriageStats(): JSX.Element {
       {/* Distribución por severidad + carga por modelo */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <article className="soc-panel p-4">
-          <h2 className="soc-panel-title mb-3">Severidad asignada por el LLM</h2>
+          <h2 className="soc-panel-title mb-3">{t("Severidad asignada por el LLM")}</h2>
           <ul className="space-y-2">
             {SEVERITY_LEVELS.map((severity) => {
               const value = stats?.by_severity?.[severity] ?? 0;
@@ -486,7 +475,7 @@ export function TriageStats(): JSX.Element {
                     />
                   </span>
                   <span className="w-24 shrink-0 text-right font-mono text-xs text-slate-400">
-                    {formatNumber(value)} ({pct} %)
+                    {t(formatNumber(value))} ({t(pct)} %)
                   </span>
                 </li>
               );
@@ -495,45 +484,37 @@ export function TriageStats(): JSX.Element {
         </article>
 
         <article className="soc-panel p-4">
-          <h2 className="soc-panel-title mb-3">Rendimiento por modelo y versión de prompt</h2>
+          <h2 className="soc-panel-title mb-3">{t("Rendimiento por modelo y versión de prompt")}</h2>
           {(stats?.by_model ?? []).length === 0 ? (
-            <p className="py-8 text-center text-sm text-slate-500">Sin datos por modelo.</p>
+            <p className="py-8 text-center text-sm text-slate-500">{t("Sin datos por modelo.")}</p>
           ) : (
             <div className="soc-scroll-x">
               <table className="soc-table">
-                <caption className="sr-only">Rendimiento por modelo de lenguaje</caption>
+                <caption className="sr-only">{t("Rendimiento por modelo de lenguaje")}</caption>
                 <thead>
                   <tr>
-                    <th scope="col">Modelo</th>
-                    <th scope="col">Prompt</th>
-                    <th scope="col" className="text-right">
-                      Ejec.
-                    </th>
-                    <th scope="col" className="text-right">
-                      Confianza
-                    </th>
-                    <th scope="col" className="text-right">
-                      Latencia
-                    </th>
-                    <th scope="col" className="text-right">
-                      % FP
-                    </th>
+                    <th scope="col">{t("Modelo")}</th>
+                    <th scope="col">{t("Prompt")}</th>
+                    <th scope="col" className="text-right">{t("Ejec.")}</th>
+                    <th scope="col" className="text-right">{t("Confianza")}</th>
+                    <th scope="col" className="text-right">{t("Latencia")}</th>
+                    <th scope="col" className="text-right">{t("% FP")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {(stats?.by_model ?? []).map((entry) => (
                     <tr key={`${entry.model_name}-${entry.prompt_version ?? ''}`}>
-                      <td className="font-mono text-xs text-slate-200">{entry.model_name}</td>
-                      <td className="text-xs text-slate-400">{entry.prompt_version ?? '—'}</td>
-                      <td className="text-right font-mono text-xs text-slate-300">{formatNumber(entry.runs)}</td>
+                      <td className="font-mono text-xs text-slate-200">{t(entry.model_name)}</td>
+                      <td className="text-xs text-slate-400">{t(entry.prompt_version ?? '—')}</td>
+                      <td className="text-right font-mono text-xs text-slate-300">{t(formatNumber(entry.runs))}</td>
                       <td className="text-right font-mono text-xs text-slate-300">
-                        {entry.avg_confidence != null ? formatPercent(entry.avg_confidence) : '—'}
+                        {t(entry.avg_confidence != null ? formatPercent(entry.avg_confidence) : '—')}
                       </td>
                       <td className="text-right font-mono text-xs text-slate-400">
-                        {formatMillis(entry.avg_latency_ms ?? null)}
+                        {t(formatMillis(entry.avg_latency_ms ?? null))}
                       </td>
                       <td className="text-right font-mono text-xs text-slate-300">
-                        {entry.fp_rate != null ? formatPercent(entry.fp_rate) : '—'}
+                        {t(entry.fp_rate != null ? formatPercent(entry.fp_rate) : '—')}
                       </td>
                     </tr>
                   ))}
@@ -545,11 +526,11 @@ export function TriageStats(): JSX.Element {
       </section>
 
       {/* Tabla de triajes recientes */}
-      <section aria-label="Triajes recientes">
+      <section aria-label={t("Triajes recientes")}>
         <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-          <h2 className="text-sm font-semibold text-slate-200">Triajes recientes</h2>
+          <h2 className="text-sm font-semibold text-slate-200">{t("Triajes recientes")}</h2>
           <div className="w-56">
-            <FilterField label="Filtrar por veredicto" htmlFor="triage-verdict">
+            <FilterField label={t("Filtrar por veredicto")} htmlFor="triage-verdict">
               <select
                 id="triage-verdict"
                 className="soc-input"
@@ -559,10 +540,10 @@ export function TriageStats(): JSX.Element {
                   setPage(1);
                 }}
               >
-                <option value="">Todos los veredictos</option>
+                <option value="">{t("Todos los veredictos")}</option>
                 {Object.entries(VERDICT_LABELS).map(([value, label]) => (
                   <option key={value} value={value}>
-                    {label}
+                    {t(label)}
                   </option>
                 ))}
               </select>
@@ -572,7 +553,7 @@ export function TriageStats(): JSX.Element {
 
         {resultsQuery.isError ? (
           <ErrorState
-            message={getErrorMessage(resultsQuery.error)}
+            message={t(getErrorMessage(resultsQuery.error))}
             onRetry={() => void resultsQuery.refetch()}
           />
         ) : (

@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n/language';
 /**
  * SOC-Lite · Control de acceso en la interfaz (RBAC).
  *
@@ -57,18 +58,19 @@ export function PermissionGate({
   mode = 'hide',
   disableReason = 'No tienes permisos suficientes para esta acción.',
 }: PermissionGateProps): JSX.Element | null {
+  useLanguage();
   const permissionOk = isAllowed(permissions, permission, requireAll);
   const roleOk =
     !requireAnyRole || requireAnyRole.length === 0 || requireAnyRole.some((role) => roles.includes(role));
 
   if (permissionOk && roleOk) return <>{children}</>;
-  if (fallback !== null) return <>{fallback}</>;
+  if (fallback !== null) return <>{t(fallback)}</>;
 
   if (mode === 'disable') {
     return (
       <span
         className="inline-flex cursor-not-allowed items-center gap-1.5 opacity-45"
-        title={disableReason}
+        title={t(disableReason)}
         aria-disabled="true"
       >
         <Lock size={13} aria-hidden="true" />
@@ -96,21 +98,18 @@ export function Forbidden({
   message = 'Tu rol no incluye el permiso necesario para ver esta sección. Si necesitas acceso, solicítalo al administrador del SOC.',
   className,
 }: ForbiddenProps): JSX.Element {
+  useLanguage();
   return (
     <div className={cx('flex min-h-[60vh] items-center justify-center p-6', className)}>
       <div className="soc-panel max-w-lg p-6 text-center">
         <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-amber-800 bg-amber-950/40 text-amber-400">
           <ShieldOff size={24} aria-hidden="true" />
         </span>
-        <h1 className="text-lg font-semibold text-amber-200">{title}</h1>
-        <p className="mt-2 text-sm text-slate-400">{message}</p>
+        <h1 className="text-lg font-semibold text-amber-200">{t(title)}</h1>
+        <p className="mt-2 text-sm text-slate-400">{t(message)}</p>
         <div className="mt-4 flex justify-center gap-2">
-          <Link to="/dashboard" className="soc-btn-primary">
-            Ir al dashboard
-          </Link>
-          <Link to="/alerts" className="soc-btn-secondary">
-            Ver alertas
-          </Link>
+          <Link to="/dashboard" className="soc-btn-primary">{t("Ir al dashboard")}</Link>
+          <Link to="/alerts" className="soc-btn-secondary">{t("Ver alertas")}</Link>
         </div>
       </div>
     </div>

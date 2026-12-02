@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n/language';
 /**
  * SOC-Lite · Componentes de estado: Loading, EmptyState, ErrorBoundary, skeletons.
  */
@@ -19,6 +20,7 @@ const SPINNER_SIZE: Record<NonNullable<LoadingProps['size']>, number> = { sm: 16
 
 /** Indicador de carga con etiqueta accesible. */
 export function Loading({ label = 'Cargando…', className, size = 'md' }: LoadingProps): JSX.Element {
+  useLanguage();
   return (
     <div
       role="status"
@@ -26,13 +28,14 @@ export function Loading({ label = 'Cargando…', className, size = 'md' }: Loadi
       className={cx('flex flex-col items-center justify-center gap-3 py-10 text-slate-400', className)}
     >
       <Loader2 size={SPINNER_SIZE[size]} className="animate-spin text-cyan-400" aria-hidden="true" />
-      <span className="text-sm">{label}</span>
+      <span className="text-sm">{t(label)}</span>
     </div>
   );
 }
 
 /** Sombra de carga para bloques de contenido. */
 export function Skeleton({ className }: { className?: string }): JSX.Element {
+  useLanguage();
   return <div className={cx('soc-skeleton', className)} aria-hidden="true" />;
 }
 
@@ -43,6 +46,7 @@ export interface SkeletonTableProps {
 
 /** Esqueleto de tabla con `rows × cols` celdas. */
 export function SkeletonTable({ rows = 8, cols = 5 }: SkeletonTableProps): JSX.Element {
+  useLanguage();
   return (
     <div className="space-y-2 p-4" aria-hidden="true">
       {Array.from({ length: rows }).map((_, rowIndex) => (
@@ -58,6 +62,7 @@ export function SkeletonTable({ rows = 8, cols = 5 }: SkeletonTableProps): JSX.E
 
 /** Esqueleto para tarjetas KPI del dashboard. */
 export function SkeletonCards({ count = 8 }: { count?: number }): JSX.Element {
+  useLanguage();
   return (
     <div className="grid gap-4 soc-grid-auto" aria-hidden="true">
       {Array.from({ length: count }).map((_, index) => (
@@ -91,14 +96,15 @@ export function EmptyState({
   icon,
   className,
 }: EmptyStateProps): JSX.Element {
+  useLanguage();
   return (
     <div className={cx('flex flex-col items-center justify-center gap-3 px-6 py-12 text-center', className)}>
       <span className="rounded-full border border-slate-700 bg-slate-900 p-3 text-slate-500" aria-hidden="true">
         {icon ?? <Inbox size={24} />}
       </span>
-      <h3 className="text-base font-semibold text-slate-200">{title}</h3>
-      <p className="max-w-md text-sm text-slate-400">{description}</p>
-      {action ? <div className="pt-1">{action}</div> : null}
+      <h3 className="text-base font-semibold text-slate-200">{t(title)}</h3>
+      <p className="max-w-md text-sm text-slate-400">{t(description)}</p>
+      {action ? <div className="pt-1">{t(action)}</div> : null}
     </div>
   );
 }
@@ -121,18 +127,17 @@ export function ErrorState({
   onRetry,
   className,
 }: ErrorStateProps): JSX.Element {
+  useLanguage();
   return (
     <div role="alert" className={cx('flex flex-col items-center justify-center gap-3 px-6 py-10 text-center', className)}>
       <span className="rounded-full border border-red-900/60 bg-red-950/40 p-3 text-red-400" aria-hidden="true">
         <AlertTriangle size={24} />
       </span>
-      <h3 className="text-base font-semibold text-red-200">{title}</h3>
-      <p className="max-w-lg text-sm text-slate-400">{message}</p>
+      <h3 className="text-base font-semibold text-red-200">{t(title)}</h3>
+      <p className="max-w-lg text-sm text-slate-400">{t(message)}</p>
       {onRetry ? (
         <button type="button" className="soc-btn-secondary" onClick={onRetry}>
-          <RefreshCw size={15} aria-hidden="true" />
-          Reintentar
-        </button>
+          <RefreshCw size={15} aria-hidden="true" />{t("Reintentar")}</button>
       ) : null}
     </div>
   );
@@ -184,21 +189,15 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               <AlertTriangle size={22} />
             </span>
             <div className="flex-1">
-              <h1 className="text-lg font-semibold text-red-200">La interfaz encontró un error inesperado</h1>
-              <p className="mt-1 text-sm text-slate-400">
-                El error fue registrado en la consola del navegador. Puedes reintentar el render o recargar la página.
-              </p>
+              <h1 className="text-lg font-semibold text-red-200">{t("La interfaz encontró un error inesperado")}</h1>
+              <p className="mt-1 text-sm text-slate-400">{t("El error fue registrado en la consola del navegador. Puedes reintentar el render o recargar la página.")}</p>
               <pre className="mt-4 max-h-48 overflow-auto rounded-lg border border-slate-800 bg-slate-950 p-3 font-mono text-xs text-red-300">
-                {error.message}
+                {t(error.message)}
               </pre>
               <div className="mt-4 flex gap-2">
                 <button type="button" className="soc-btn-primary" onClick={this.reset}>
-                  <RefreshCw size={15} aria-hidden="true" />
-                  Reintentar
-                </button>
-                <button type="button" className="soc-btn-secondary" onClick={() => window.location.reload()}>
-                  Recargar aplicación
-                </button>
+                  <RefreshCw size={15} aria-hidden="true" />{t("Reintentar")}</button>
+                <button type="button" className="soc-btn-secondary" onClick={() => window.location.reload()}>{t("Recargar aplicación")}</button>
               </div>
             </div>
           </div>

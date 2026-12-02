@@ -3,13 +3,27 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import ts from 'typescript';
 
-async function sourceModule(path) {
-  const source = await readFile(new URL(path, import.meta.url), 'utf8');
+async function moduleUrl(url) {
+  const source = await readFile(url, 'utf8');
   const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 } });
-  return import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`);
+  let code = outputText;
+  for (const [, dependency] of outputText.matchAll(/from ['"](\.\.?\/[^'"]+)['"]/g)) {
+    code = code.replace(dependency, await moduleUrl(new URL(dependency + '.ts', url)));
+  }
+  return `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`;
 }
+const sourceModule = async path => import(await moduleUrl(new URL(path, import.meta.url)));
 const theme = await sourceModule('../src/utils/theme.ts');
 const evidence = await sourceModule('../src/utils/modelEvidence.ts');
+
+test('Los porcentajes responden al idioma activo sin recargar', () => {
+  try {
+    globalThis.document = { documentElement: { lang: 'en' } };
+    assert.equal(evidence.formatPercent(0.745), new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 1 }).format(.745));
+    document.documentElement.lang = 'es';
+    assert.equal(evidence.formatPercent(0.745), new Intl.NumberFormat('es-PE', { style: 'percent', maximumFractionDigits: 1 }).format(.745));
+  } finally { delete globalThis.document; }
+});
 
 test('Primera visita respeta el tema del sistema', () => {
   assert.equal(theme.resolveTheme(null, true), 'dark');

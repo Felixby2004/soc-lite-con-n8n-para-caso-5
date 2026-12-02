@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n/language';
 /**
  * SOC-Lite · Barra de filtros reutilizable.
  * `FilterBar` dispone los controles en una rejilla responsive y ofrece un botón de
@@ -16,10 +17,11 @@ export interface FilterFieldProps {
 
 /** Campo de filtro con etiqueta asociada. */
 export function FilterField({ label, htmlFor, children, className }: FilterFieldProps): JSX.Element {
+  useLanguage();
   return (
     <div className={cx('flex flex-col', className)}>
       <label className="soc-label" htmlFor={htmlFor}>
-        {label}
+        {t(label)}
       </label>
       {children}
     </div>
@@ -65,32 +67,29 @@ export function FilterBar({
   className,
   columns = 4,
 }: FilterBarProps): JSX.Element {
+  useLanguage();
   return (
-    <section className={cx('soc-panel mb-4 p-4', className)} aria-label="Filtros de búsqueda">
+    <section className={cx('soc-panel mb-4 p-4', className)} aria-label={t("Filtros de búsqueda")}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-          <Filter size={14} aria-hidden="true" className="text-cyan-400" />
-          Filtros
-          {activeCount > 0 ? (
+          <Filter size={14} aria-hidden="true" className="text-cyan-400" />{t("Filtros")}{activeCount > 0 ? (
             <span className="rounded-full border border-cyan-800 bg-cyan-950/60 px-1.5 py-0.5 text-[10px] text-cyan-300">
-              {activeCount} activo{activeCount === 1 ? '' : 's'}
+              {t(activeCount)}{t(" activo")}{t(activeCount === 1 ? '' : 's')}
             </span>
           ) : null}
         </h2>
         <div className="flex items-center gap-2">
-          {actions}
+          {t(actions)}
           {onReset ? (
             <button type="button" className="soc-btn-ghost px-2 py-1 text-xs" onClick={onReset}>
-              <RotateCcw size={13} aria-hidden="true" />
-              Limpiar
-            </button>
+              <RotateCcw size={13} aria-hidden="true" />{t("Limpiar")}</button>
           ) : null}
         </div>
       </div>
 
       <div className={cx('grid grid-cols-1 gap-3', COLUMN_CLASSES[columns])}>
         {onSearchChange ? (
-          <FilterField label="Búsqueda" htmlFor="filter-search">
+          <FilterField label={t("Búsqueda")} htmlFor="filter-search">
             <div className="relative">
               <Search
                 size={15}
@@ -102,9 +101,9 @@ export function FilterBar({
                 type="search"
                 className="soc-input pl-9"
                 value={searchValue ?? ''}
-                placeholder={searchPlaceholder}
+                placeholder={t(searchPlaceholder)}
                 onChange={(event) => onSearchChange(event.target.value)}
-                aria-label={searchPlaceholder}
+                aria-label={t(searchPlaceholder)}
               />
             </div>
           </FilterField>

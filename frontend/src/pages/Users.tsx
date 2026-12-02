@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n/language';
 /**
  * SOC-Lite · Gestión de usuarios (CRUD + asignación de roles) con RBAC en la interfaz.
  */
@@ -54,6 +55,7 @@ function validate(form: UserFormState, isEdit: boolean): string[] {
 
 /** Pantalla de administración de usuarios. */
 export function Users(): JSX.Element {
+  useLanguage();
   const { user: currentUser, permissions } = useAuth();
   const toast = useToast();
   const queryClient = useQueryClient();
@@ -229,9 +231,7 @@ export function Users(): JSX.Element {
             <p className="truncate text-sm text-slate-200">
               {row.full_name}
               {row.is_system ? (
-                <span className="ml-1.5 rounded border border-cyan-800 bg-cyan-950/40 px-1 text-[10px] text-cyan-300">
-                  sistema
-                </span>
+                <span className="ml-1.5 rounded border border-cyan-800 bg-cyan-950/40 px-1 text-[10px] text-cyan-300">{t("sistema")}</span>
               ) : null}
             </p>
             <p className="truncate font-mono text-[11px] text-slate-500">{row.username}</p>
@@ -244,19 +244,19 @@ export function Users(): JSX.Element {
       header: 'Correo',
       sortable: true,
       hideOnMobile: true,
-      render: (row) => <span className="text-xs text-slate-300">{row.email}</span>,
+      render: (row) => <span className="text-xs text-slate-300">{t(row.email)}</span>,
     },
     {
       key: 'roles',
       header: 'Roles',
       render: (row) =>
         row.roles.length === 0 ? (
-          <span className="text-xs text-amber-400">sin roles</span>
+          <span className="text-xs text-amber-400">{t("sin roles")}</span>
         ) : (
           <div className="flex flex-wrap gap-1">
             {row.roles.map((role) => (
               <span key={role} className="soc-badge border-slate-700 bg-slate-800/60 font-mono text-slate-300">
-                {role}
+                {t(role)}
               </span>
             ))}
           </div>
@@ -266,7 +266,7 @@ export function Users(): JSX.Element {
       key: 'department',
       header: 'Departamento',
       hideOnMobile: true,
-      render: (row) => <span className="text-xs text-slate-400">{row.department ?? '—'}</span>,
+      render: (row) => <span className="text-xs text-slate-400">{t(row.department ?? '—')}</span>,
     },
     {
       key: 'is_active',
@@ -281,7 +281,7 @@ export function Users(): JSX.Element {
               : 'border-slate-600 bg-slate-800/60 text-slate-400',
           )}
         >
-          {row.is_active ? 'Activo' : 'Inactivo'}
+          {t(row.is_active ? 'Activo' : 'Inactivo')}
         </span>
       ),
     },
@@ -293,8 +293,8 @@ export function Users(): JSX.Element {
       width: '160px',
       render: (row) => (
         <div>
-          <p className="text-xs text-slate-300">{row.last_login_at ? formatRelative(row.last_login_at) : 'nunca'}</p>
-          <p className="font-mono text-[10px] text-slate-500">{formatDateTime(row.last_login_at)}</p>
+          <p className="text-xs text-slate-300">{t(row.last_login_at ? formatRelative(row.last_login_at) : 'nunca')}</p>
+          <p className="font-mono text-[10px] text-slate-500">{t(formatDateTime(row.last_login_at))}</p>
         </div>
       ),
     },
@@ -309,37 +309,33 @@ export function Users(): JSX.Element {
             type="button"
             className="soc-btn-ghost px-2 py-1 text-xs"
             disabled={!canWrite}
-            title={canWrite ? 'Editar usuario' : 'Necesitas el permiso users:write'}
+            title={t(canWrite ? 'Editar usuario' : 'Necesitas el permiso users:write')}
             onClick={() => openEdit(row)}
           >
-            <UserCog size={13} aria-hidden="true" />
-            Editar
-          </button>
+            <UserCog size={13} aria-hidden="true" />{t("Editar")}</button>
           <button
             type="button"
             className="soc-btn-ghost px-2 py-1 text-xs"
             disabled={!canWrite}
-            title={canWrite ? 'Asignar roles' : 'Necesitas el permiso users:write'}
+            title={t(canWrite ? 'Asignar roles' : 'Necesitas el permiso users:write')}
             onClick={() => {
               setRolesTarget(row);
               setRolesDraft(row.roles ?? []);
             }}
           >
-            <ShieldCheck size={13} aria-hidden="true" />
-            Roles
-          </button>
+            <ShieldCheck size={13} aria-hidden="true" />{t("Roles")}</button>
           <button
             type="button"
             className="soc-btn-ghost px-2 py-1 text-xs text-red-400 hover:text-red-300"
             disabled={!canDelete || !row.is_active || row.id === currentUser?.id}
             title={
-              !canDelete
+              t(!canDelete
                 ? 'Necesitas el permiso users:delete'
                 : row.id === currentUser?.id
                   ? 'No puedes desactivar tu propio usuario'
                   : row.is_active
                     ? 'Desactivar usuario'
-                    : 'Ya está inactivo'
+                    : 'Ya está inactivo')
             }
             onClick={() => setDeactivateTarget(row)}
           >
@@ -355,23 +351,19 @@ export function Users(): JSX.Element {
       <header className="soc-page-header">
         <div>
           <h1 className="flex items-center gap-2 text-xl font-semibold text-slate-100">
-            <UsersIcon size={20} className="text-cyan-400" aria-hidden="true" />
-            Usuarios
-          </h1>
+            <UsersIcon size={20} className="text-cyan-400" aria-hidden="true" />{t("Usuarios")}</h1>
           <p className="mt-0.5 text-sm text-slate-400">
-            {usersQuery.data ? `${usersQuery.data.total} usuarios registrados` : 'Administración de cuentas y roles'}
+            {t(usersQuery.data ? `${usersQuery.data.total} usuarios registrados` : 'Administración de cuentas y roles')}
           </p>
         </div>
         <button
           type="button"
           className="soc-btn-primary"
           disabled={!canWrite}
-          title={canWrite ? undefined : 'Necesitas el permiso users:write'}
+          title={t(canWrite ? undefined : 'Necesitas el permiso users:write')}
           onClick={openCreate}
         >
-          <Plus size={15} aria-hidden="true" />
-          Nuevo usuario
-        </button>
+          <Plus size={15} aria-hidden="true" />{t("Nuevo usuario")}</button>
       </header>
 
       <FilterBar
@@ -389,7 +381,7 @@ export function Users(): JSX.Element {
         }}
         searchPlaceholder="Buscar por nombre, usuario o correo…"
       >
-        <FilterField label="Estado" htmlFor="user-active-filter">
+        <FilterField label={t("Estado")} htmlFor="user-active-filter">
           <select
             id="user-active-filter"
             className="soc-input"
@@ -399,13 +391,13 @@ export function Users(): JSX.Element {
               setPage(1);
             }}
           >
-            <option value="">Todos</option>
-            <option value="true">Solo activos</option>
-            <option value="false">Solo inactivos</option>
+            <option value="">{t("Todos")}</option>
+            <option value="true">{t("Solo activos")}</option>
+            <option value="false">{t("Solo inactivos")}</option>
           </select>
         </FilterField>
 
-        <FilterField label="Rol" htmlFor="user-role-filter">
+        <FilterField label={t("Rol")} htmlFor="user-role-filter">
           <select
             id="user-role-filter"
             className="soc-input"
@@ -415,10 +407,10 @@ export function Users(): JSX.Element {
               setPage(1);
             }}
           >
-            <option value="">Todos los roles</option>
+            <option value="">{t("Todos los roles")}</option>
             {roles.map((role) => (
               <option key={role.id} value={role.code}>
-                {role.name} ({role.code})
+                {t(role.name)} ({t(role.code)})
               </option>
             ))}
           </select>
@@ -456,28 +448,26 @@ export function Users(): JSX.Element {
         onClose={() => setFormOpen(false)}
         title={editing ? `Editar usuario · ${editing.username}` : 'Nuevo usuario'}
         description={
-          editing
+          t(editing
             ? 'El usuario (username) no puede modificarse. Los roles se gestionan desde «Roles».'
-            : 'La contraseña se almacena con bcrypt en el backend.'
+            : 'La contraseña se almacena con bcrypt en el backend.')
         }
         size="lg"
         preventClose={createMutation.isPending || updateMutation.isPending}
         footer={
           <>
-            <button type="button" className="soc-btn-secondary" onClick={() => setFormOpen(false)}>
-              Cancelar
-            </button>
+            <button type="button" className="soc-btn-secondary" onClick={() => setFormOpen(false)}>{t("Cancelar")}</button>
             <button
               type="button"
               className="soc-btn-primary"
               disabled={createMutation.isPending || updateMutation.isPending}
               onClick={submitForm}
             >
-              {createMutation.isPending || updateMutation.isPending
+              {t(createMutation.isPending || updateMutation.isPending
                 ? 'Guardando…'
                 : editing
                   ? 'Guardar cambios'
-                  : 'Crear usuario'}
+                  : 'Crear usuario')}
             </button>
           </>
         }
@@ -486,95 +476,83 @@ export function Users(): JSX.Element {
           {formErrors.length > 0 ? (
             <ul role="alert" className="space-y-1 rounded-lg border border-red-800 bg-red-950/40 px-3 py-2 text-xs text-red-200">
               {formErrors.map((error) => (
-                <li key={error}>• {error}</li>
+                <li key={error}>• {t(error)}</li>
               ))}
             </ul>
           ) : null}
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="soc-label" htmlFor="user-username">
-                Usuario *
-              </label>
+              <label className="soc-label" htmlFor="user-username">{t("Usuario *")}</label>
               <input
                 id="user-username"
                 className="soc-input"
                 value={form.username}
                 disabled={Boolean(editing)}
                 onChange={(event) => setForm({ ...form, username: event.target.value })}
-                placeholder="analista3"
+                placeholder={t("analista3")}
               />
             </div>
             <div>
-              <label className="soc-label" htmlFor="user-fullname">
-                Nombre completo *
-              </label>
+              <label className="soc-label" htmlFor="user-fullname">{t("Nombre completo *")}</label>
               <input
                 id="user-fullname"
                 className="soc-input"
                 value={form.full_name}
                 onChange={(event) => setForm({ ...form, full_name: event.target.value })}
-                placeholder="Ana Torres"
+                placeholder={t("Ana Torres")}
               />
             </div>
             <div>
-              <label className="soc-label" htmlFor="user-email">
-                Correo electrónico *
-              </label>
+              <label className="soc-label" htmlFor="user-email">{t("Correo electrónico *")}</label>
               <input
                 id="user-email"
                 type="email"
                 className="soc-input"
                 value={form.email}
                 onChange={(event) => setForm({ ...form, email: event.target.value })}
-                placeholder="ana.torres@org.local"
+                placeholder={t("ana.torres@org.local")}
               />
             </div>
             {!editing ? (
               <div>
-                <label className="soc-label" htmlFor="user-password">
-                  Contraseña *
-                </label>
+                <label className="soc-label" htmlFor="user-password">{t("Contraseña *")}</label>
                 <input
                   id="user-password"
                   type="password"
                   className="soc-input"
                   value={form.password}
                   onChange={(event) => setForm({ ...form, password: event.target.value })}
-                  placeholder="Mínimo 8 caracteres"
+                  placeholder={t("Mínimo 8 caracteres")}
                   autoComplete="new-password"
                 />
               </div>
             ) : null}
             <div>
-              <label className="soc-label" htmlFor="user-department">
-                Departamento
-              </label>
+              <label className="soc-label" htmlFor="user-department">{t("Departamento")}</label>
               <input
                 id="user-department"
                 className="soc-input"
                 value={form.department}
                 onChange={(event) => setForm({ ...form, department: event.target.value })}
-                placeholder="Ciberseguridad"
+                placeholder={t("Ciberseguridad")}
               />
             </div>
             <div>
-              <label className="soc-label" htmlFor="user-phone">
-                Teléfono
-              </label>
+              <label className="soc-label" htmlFor="user-phone">{t("Teléfono")}</label>
               <input
                 id="user-phone"
                 className="soc-input"
                 value={form.phone}
                 onChange={(event) => setForm({ ...form, phone: event.target.value })}
-                placeholder="+56 2 2345 6789"
+                placeholder={t("+56 2 2345 6789")}
               />
             </div>
           </div>
 
           {!editing ? (
             <fieldset>
-              <legend className="soc-label">Roles iniciales</legend>
+              <legend className="soc-label">{t("Roles iniciales")}</legend>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {roles.map((role) => (
                   <label key={role.id} className="flex items-start gap-2 rounded-lg border border-slate-800 bg-slate-950/40 px-3 py-2 text-sm">
@@ -592,8 +570,8 @@ export function Users(): JSX.Element {
                       }
                     />
                     <span>
-                      <span className="block text-slate-200">{role.name}</span>
-                      <span className="block font-mono text-[11px] text-slate-500">{role.code}</span>
+                      <span className="block text-slate-200">{t(role.name)}</span>
+                      <span className="block font-mono text-[11px] text-slate-500">{t(role.code)}</span>
                     </span>
                   </label>
                 ))}
@@ -606,9 +584,7 @@ export function Users(): JSX.Element {
                 className="h-4 w-4 rounded border-slate-600 bg-slate-800 accent-cyan-500"
                 checked={form.is_active}
                 onChange={(event) => setForm({ ...form, is_active: event.target.checked })}
-              />
-              Usuario activo (puede iniciar sesión)
-            </label>
+              />{t("Usuario activo (puede iniciar sesión)")}</label>
           )}
         </div>
       </Modal>
@@ -618,14 +594,12 @@ export function Users(): JSX.Element {
         open={rolesTarget !== null}
         onClose={() => setRolesTarget(null)}
         title={`Roles de ${rolesTarget?.username ?? ''}`}
-        description="Los roles determinan los permisos efectivos que devuelve /auth/me."
+        description={t("Los roles determinan los permisos efectivos que devuelve /auth/me.")}
         size="md"
         preventClose={rolesMutation.isPending}
         footer={
           <>
-            <button type="button" className="soc-btn-secondary" onClick={() => setRolesTarget(null)}>
-              Cancelar
-            </button>
+            <button type="button" className="soc-btn-secondary" onClick={() => setRolesTarget(null)}>{t("Cancelar")}</button>
             <button
               type="button"
               className="soc-btn-primary"
@@ -634,7 +608,7 @@ export function Users(): JSX.Element {
                 if (rolesTarget) rolesMutation.mutate({ id: rolesTarget.id, roles: rolesDraft });
               }}
             >
-              {rolesMutation.isPending ? 'Guardando…' : 'Guardar roles'}
+              {t(rolesMutation.isPending ? 'Guardando…' : 'Guardar roles')}
             </button>
           </>
         }
@@ -664,15 +638,15 @@ export function Users(): JSX.Element {
               />
               <span className="flex-1">
                 <span className="flex items-center gap-2">
-                  <span className="font-medium text-slate-200">{role.name}</span>
-                  <span className="font-mono text-[11px] text-slate-500">{role.code}</span>
+                  <span className="font-medium text-slate-200">{t(role.name)}</span>
+                  <span className="font-mono text-[11px] text-slate-500">{t(role.code)}</span>
                   {role.is_system ? (
-                    <span className="rounded border border-slate-700 px-1 text-[10px] text-slate-400">sistema</span>
+                    <span className="rounded border border-slate-700 px-1 text-[10px] text-slate-400">{t("sistema")}</span>
                   ) : null}
                 </span>
-                <span className="mt-0.5 block text-xs text-slate-500">{role.description ?? 'Sin descripción'}</span>
+                <span className="mt-0.5 block text-xs text-slate-500">{t(role.description ?? 'Sin descripción')}</span>
                 <span className="mt-1 block text-[11px] text-slate-500">
-                  {role.permissions.length} permiso(s){typeof role.users_count === 'number' ? ` · ${role.users_count} usuario(s)` : ''}
+                  {role.permissions.length}{t(" permiso(s)")}{t(typeof role.users_count === 'number' ? ` · ${role.users_count} usuario(s)` : '')}
                 </span>
               </span>
             </label>
@@ -680,21 +654,21 @@ export function Users(): JSX.Element {
         </div>
         <p className="mt-3 flex items-center gap-1.5 text-xs text-cyan-300">
           <CheckCircle2 size={12} aria-hidden="true" />
-          {rolesDraft.length} rol(es) seleccionado(s): {rolesDraft.join(', ') || 'ninguno'}
+          {rolesDraft.length}{t(" rol(es) seleccionado(s): ")}{t(rolesDraft.join(', ') || 'ninguno')}
         </p>
       </Modal>
 
       <ConfirmDialog
         open={deactivateTarget !== null}
         tone="danger"
-        title="Desactivar usuario"
+        title={t("Desactivar usuario")}
         message={
           <>
             Se aplicará una baja lógica a <strong>{deactivateTarget?.username}</strong> (is_active = false). El usuario no
             podrá iniciar sesión, pero su historial y su rastro de auditoría se conservan.
           </>
         }
-        confirmLabel="Desactivar"
+        confirmLabel={t("Desactivar")}
         loading={deactivateMutation.isPending}
         onConfirm={() => {
           if (deactivateTarget) deactivateMutation.mutate(deactivateTarget.id);

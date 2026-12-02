@@ -89,7 +89,7 @@ app = FastAPI(
     redoc_url="/redoc" if settings.ENVIRONMENT != "production" else None,
     openapi_url="/openapi.json" if settings.ENVIRONMENT != "production" else None,
     lifespan=lifespan,
-    contact={"name": "Equipo SOC-Lite", "email": "soc@org.local"},
+    contact={"name": "Equipo SOC-Lite"},
     license_info={"name": "Uso interno"},
 )
 

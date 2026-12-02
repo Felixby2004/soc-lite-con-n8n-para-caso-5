@@ -12,9 +12,8 @@ ARG VITE_APP_NAME=SOC-Lite
 ENV VITE_API_URL=$VITE_API_URL \
     VITE_APP_NAME=$VITE_APP_NAME
 
-COPY package.json ./
-# `--no-frozen-lockfile` permite construir aunque el lockfile aún no exista.
-RUN npm install --no-audit --no-fund --no-package-lock
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN npm install --global pnpm@10.32.1 && pnpm install --frozen-lockfile
 
 COPY tsconfig.json vite.config.ts tailwind.config.js postcss.config.js index.html ./
 COPY src ./src

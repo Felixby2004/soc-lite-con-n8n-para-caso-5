@@ -17,6 +17,12 @@ Usuario de demostración: `admin` / `Admin123!`.
 La demo sintética valida el recorrido, no la eficacia operativa; el triaje LLM
 se ejecuta simulado y no realiza bloqueos ni notificaciones externas.
 
+El asistente de chat de SOC-Lite permite consultas por texto y dictado desde el
+widget inferior derecho. Para habilitar respuestas IA, configura `GEMINI_API_KEY`
+en el `.env` usado por el backend (opcionalmente `GEMINI_MODEL`). La clave se
+mantiene en el servidor; los mensajes enviados al asistente se procesan con
+Google Gemini, por lo que no se deben incluir credenciales ni información sensible.
+
 ## Caso 5 · Monitoreo de accesos
 
 Después de iniciar la demo, abre **Monitoreo de accesos** en
@@ -101,13 +107,14 @@ Wazuh/OPNsense ──webhook──▶ n8n ──▶ LangChain + Ollama ──▶
 ```bash
 git clone <repositorio> && cd soc-lite
 cp .env.example .env          # ajustar SECRET_KEY, contraseñas y API keys
+# Para HTTPS, colocar fullchain.pem y privkey.pem en deploy/certs/
 docker compose up -d
 docker compose exec ollama ollama pull llama3.1:8b
 
 # Servicios:
 #   Frontend   → https://localhost            (o http://localhost:5173 en dev)
 #   API        → https://localhost/api/v1
-#   OpenAPI    → http://localhost:8000/docs
+#   OpenAPI    → https://localhost/docs (desarrollo)
 #   n8n        → http://localhost:5678
 ```
 
@@ -121,6 +128,8 @@ psql -U soclite -d soclite -f db/seed.sql
 psql -X -v ON_ERROR_STOP=1 -U soclite -d soclite -f db/03-access-monitoring.sql
 psql -X -v ON_ERROR_STOP=1 -U soclite -d soclite -f db/04-access-evaluation.sql
 psql -X -v ON_ERROR_STOP=1 -U soclite -d soclite -f db/05-access-models.sql
+psql -X -v ON_ERROR_STOP=1 -U soclite -d soclite -f db/06-audit-chain.sql
+psql -X -v ON_ERROR_STOP=1 -U soclite -d soclite -f db/07-incident-code.sql
 # Opcional: 5.000 alertas sintéticas para probar el dashboard
 psql -U soclite -d soclite -c "SELECT soclite.generate_synthetic_alerts(5000, 30);"
 

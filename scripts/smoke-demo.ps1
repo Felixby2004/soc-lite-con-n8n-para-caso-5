@@ -16,7 +16,7 @@ try {
     $session = $renewed
     $headers = @{Authorization="Bearer $($session.access_token)"}
     Write-Host 'OK: rotación de refresh token.'
-    $alerts = Invoke-RestMethod "$BaseUrl/api/v1/alerts?page_size=1" -Headers $headers
+    $alerts = Invoke-RestMethod "$BaseUrl/api/v1/alerts?source_type=wazuh&page_size=1" -Headers $headers
     if ($alerts.items.Count -gt 0) {
         $id = $alerts.items[0].id
         $null = Invoke-RestMethod "$BaseUrl/api/v1/triage/$id/run?force=true" -Method Post -Headers $headers

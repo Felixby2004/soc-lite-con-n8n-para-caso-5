@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n/language';
 /**
  * SOC-Lite · Tarjeta de KPI del dashboard (valor, tendencia, objetivo y sparkline opcional).
  */
@@ -55,6 +56,7 @@ export function KpiCard({
   loading = false,
   className,
 }: KpiCardProps): JSX.Element {
+  useLanguage();
   if (loading) {
     return (
       <div className={cx('soc-panel min-w-0 space-y-3 p-4', className)} aria-hidden="true">
@@ -73,35 +75,35 @@ export function KpiCard({
   return (
     <section
       className={cx('soc-panel flex min-w-0 flex-col gap-3 p-4', TONE_STYLES[tone], className)}
-      aria-label={`${label}: ${typeof value === 'string' || typeof value === 'number' ? value : 'valor'}`}
+      aria-label={t(`${label}: ${typeof value === 'string' || typeof value === 'number' ? value : 'valor'}`)}
     >
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-3">
         <h3 className={cx('col-span-2 min-w-0 break-words text-sm font-medium leading-snug text-slate-300', icon ? 'min-[420px]:col-span-1' : undefined)}>
-          {label}
+          {t(label)}
         </h3>
         {icon ? (
           <span
             className={cx('col-start-2 row-start-2 justify-self-end rounded-lg p-2 min-[420px]:row-start-1', TONE_ICON[tone])}
             aria-hidden="true"
           >
-            {icon}
+            {t(icon)}
           </span>
         ) : null}
-        <p className="col-start-1 row-start-2 self-center text-2xl font-semibold leading-none tracking-tight tabular-nums text-inherit min-[420px]:col-span-2 sm:text-3xl">{value}</p>
+        <p className="col-start-1 row-start-2 self-center text-2xl font-semibold leading-none tracking-tight tabular-nums text-inherit min-[420px]:col-span-2 sm:text-3xl">{t(value)}</p>
       </div>
 
       {hint || hasTrend || target ? (
         <footer className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-          {hint ? <span className="text-slate-400">{hint}</span> : null}
+          {hint ? <span className="text-slate-400">{t(hint)}</span> : null}
           {hasTrend ? (
             <span
               className={cx('inline-flex items-center gap-0.5 font-medium', good ? 'text-emerald-400' : 'text-red-400')}
             >
               <TrendIcon size={13} aria-hidden="true" />
-              {`${isUp ? '+' : ''}${trend?.toFixed(1)} %`}
+              {t(`${isUp ? '+' : ''}${trend?.toFixed(1)} %`)}
             </span>
           ) : null}
-          {target ? <span className="text-slate-500">Objetivo: {target}</span> : null}
+          {target ? <span className="text-slate-500">{t("Objetivo: ")}{t(target)}</span> : null}
         </footer>
       ) : null}
     </section>

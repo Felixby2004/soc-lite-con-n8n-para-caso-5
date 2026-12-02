@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n/language';
 /**
  * SOC-Lite · Página de acceso.
  * Formulario usuario/contraseña validado con React Hook Form + Zod.
@@ -13,6 +14,7 @@ import { useAuth } from '@/context/AuthContext';
 import { getErrorMessage } from '@/utils/errors';
 import { cx } from '@/utils/format';
 import { ThemeSelector } from '@/components/ThemeSelector';
+import { LanguageSelector } from '@/components/LanguageSelector';
 
 /** Esquema de validación del formulario de acceso. */
 const loginSchema = z.object({
@@ -40,6 +42,7 @@ interface LocationState {
 
 /** Pantalla de inicio de sesión. */
 export function Login(): JSX.Element {
+  useLanguage();
   const { login, isAuthenticated, isBootstrapping } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -75,7 +78,7 @@ export function Login(): JSX.Element {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center bg-slate-950 px-4 py-16">
-      <div className="absolute right-4 top-4"><ThemeSelector /></div>
+      <div className="absolute right-4 top-4 flex items-center gap-2"><ThemeSelector /><LanguageSelector /></div>
       <div className="soc-panel grid w-full max-w-5xl gap-0 overflow-hidden rounded-2xl lg:grid-cols-[1.05fr_1fr]">
         {/* Panel de marca */}
         <aside className="relative hidden flex-col justify-between border-r border-slate-800 bg-gradient-to-br from-slate-900 via-slate-950 to-cyan-950/40 p-8 lg:flex">
@@ -85,40 +88,25 @@ export function Login(): JSX.Element {
                 <ShieldHalf size={24} aria-hidden="true" />
               </span>
               <div>
-                <p className="text-lg font-semibold tracking-wide text-slate-100">SOC-Lite</p>
-                <p className="text-[11px] uppercase tracking-widest text-slate-500">
-                  Security Operations Center
-                </p>
+                <p className="text-lg font-semibold tracking-wide text-slate-100">{t("SOC-Lite")}</p>
+                <p className="text-[11px] uppercase tracking-widest text-slate-500">{t("Security Operations Center")}</p>
               </div>
             </div>
 
-            <h1 className="mt-8 text-2xl font-semibold leading-snug text-slate-100">
-              Triaje asistido por IA para tu centro de operaciones
-            </h1>
-            <p className="mt-3 text-sm leading-relaxed text-slate-400">
-              Correlación de alertas Wazuh y OPNsense, veredicto automático del modelo, gestión de incidentes y
-              trazabilidad completa de cada acción en la bitácora de auditoría.
-            </p>
+            <h1 className="mt-8 text-2xl font-semibold leading-snug text-slate-100">{t("Triaje asistido por IA para tu centro de operaciones")}</h1>
+            <p className="mt-3 text-sm leading-relaxed text-slate-400">{t("Correlación de alertas Wazuh y OPNsense, veredicto automático del modelo, gestión de incidentes y trazabilidad completa de cada acción en la bitácora de auditoría.")}</p>
 
             <ul className="mt-6 space-y-2.5 text-sm text-slate-400">
               <li className="flex items-start gap-2">
-                <ShieldCheck size={16} className="mt-0.5 shrink-0 text-emerald-400" aria-hidden="true" />
-                Reducción de ruido y tasa de falsos positivos medida en tiempo real.
-              </li>
+                <ShieldCheck size={16} className="mt-0.5 shrink-0 text-emerald-400" aria-hidden="true" />{t("Reducción de ruido y tasa de falsos positivos medida en tiempo real.")}</li>
               <li className="flex items-start gap-2">
-                <ShieldCheck size={16} className="mt-0.5 shrink-0 text-emerald-400" aria-hidden="true" />
-                RBAC por módulo y acción, con bitácora inmutable de cada evento.
-              </li>
+                <ShieldCheck size={16} className="mt-0.5 shrink-0 text-emerald-400" aria-hidden="true" />{t("RBAC por módulo y acción, con bitácora inmutable de cada evento.")}</li>
               <li className="flex items-start gap-2">
-                <ShieldCheck size={16} className="mt-0.5 shrink-0 text-emerald-400" aria-hidden="true" />
-                Cumplimiento ISO/IEC 27001:2022 y NIST CSF 2.0.
-              </li>
+                <ShieldCheck size={16} className="mt-0.5 shrink-0 text-emerald-400" aria-hidden="true" />{t("Cumplimiento ISO/IEC 27001:2022 y NIST CSF 2.0.")}</li>
             </ul>
           </div>
 
-          <p className="mt-8 text-[11px] text-slate-600">
-            Acceso con permisos por rol y registro de actividad.
-          </p>
+          <p className="mt-8 text-[11px] text-slate-600">{t("Acceso con permisos por rol y registro de actividad.")}</p>
         </aside>
 
         {/* Formulario */}
@@ -128,14 +116,12 @@ export function Login(): JSX.Element {
               <span className="soc-brand-symbol">
                 <ShieldHalf size={20} aria-hidden="true" />
               </span>
-              <span className="text-base font-semibold text-slate-100">SOC-Lite</span>
+              <span className="text-base font-semibold text-slate-100">{t("SOC-Lite")}</span>
             </div>
           </div>
 
-          <h2 className="text-xl font-semibold text-slate-100">Iniciar sesión</h2>
-          <p className="mt-1 text-sm text-slate-400">
-            Ingresa tus credenciales corporativas para acceder al panel de operaciones.
-          </p>
+          <h2 className="text-xl font-semibold text-slate-100">{t("Iniciar sesión")}</h2>
+          <p className="mt-1 text-sm text-slate-400">{t("Ingresa tus credenciales corporativas para acceder al panel de operaciones.")}</p>
 
           {serverError ? (
             <div
@@ -143,22 +129,20 @@ export function Login(): JSX.Element {
               className="mt-4 flex items-start gap-2 rounded-lg border border-red-800 bg-red-950/50 px-3 py-2.5 text-sm text-red-200"
             >
               <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-              <span>{serverError}</span>
+              <span>{t(serverError)}</span>
             </div>
           ) : null}
 
           <form className="mt-5 space-y-4" onSubmit={(event) => void handleSubmit(onSubmit)(event)} noValidate>
             <div>
-              <label className="soc-label" htmlFor="username">
-                Usuario
-              </label>
+              <label className="soc-label" htmlFor="username">{t("Usuario")}</label>
               <input
                 id="username"
                 type="text"
                 autoComplete="username"
                 autoFocus
                 className={cx('soc-input', errors.username && 'border-red-600 focus:border-red-500')}
-                placeholder="admin"
+                placeholder={t("admin")}
                 aria-invalid={Boolean(errors.username)}
                 aria-describedby={errors.username ? 'username-error' : undefined}
                 {...register('username')}
@@ -171,16 +155,14 @@ export function Login(): JSX.Element {
             </div>
 
             <div>
-              <label className="soc-label" htmlFor="password">
-                Contraseña
-              </label>
+              <label className="soc-label" htmlFor="password">{t("Contraseña")}</label>
               <div className="relative">
                 <input
                   id="password"
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
                   className={cx('soc-input pr-10', errors.password && 'border-red-600 focus:border-red-500')}
-                  placeholder="••••••••"
+                  placeholder={t("••••••••")}
                   aria-invalid={Boolean(errors.password)}
                   aria-describedby={errors.password ? 'password-error' : undefined}
                   {...register('password')}
@@ -189,7 +171,7 @@ export function Login(): JSX.Element {
                   type="button"
                   onClick={() => setShowPassword((current) => !current)}
                   className="soc-icon-btn absolute right-1 top-1/2 h-8 w-8 -translate-y-1/2"
-                  aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  aria-label={t(showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña')}
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
@@ -204,26 +186,18 @@ export function Login(): JSX.Element {
             <button type="submit" className="soc-btn-primary w-full" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
-                  <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-                  Verificando credenciales…
-                </>
+                  <Loader2 size={16} className="animate-spin" aria-hidden="true" />{t("Verificando credenciales…")}</>
               ) : (
                 <>
-                  <LogIn size={16} aria-hidden="true" />
-                  Entrar al SOC
-                </>
+                  <LogIn size={16} aria-hidden="true" />{t("Entrar al SOC")}</>
               )}
             </button>
           </form>
 
           {/* Credenciales de demostración */}
           <div className="mt-6 rounded-xl border border-slate-800 bg-slate-950/60 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Credenciales de demostración
-            </p>
-            <p className="mt-1 text-[11px] text-slate-500">
-              Datos de ejemplo de <span className="soc-code">db/seed.sql</span>. Cámbialos en producción.
-            </p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{t("Credenciales de demostración")}</p>
+            <p className="mt-1 text-[11px] text-slate-500">{t("Datos de ejemplo de ")}<span className="soc-code">{t("db/seed.sql")}</span>{t(". Cámbialos en producción.")}</p>
             <ul className="mt-3 space-y-1.5">
               {DEMO_ACCOUNTS.map((account) => (
                 <li key={account.username}>
@@ -235,12 +209,12 @@ export function Login(): JSX.Element {
                       setServerError(null);
                     }}
                     className="flex w-full items-center justify-between gap-3 rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2 text-left text-xs transition-colors hover:border-cyan-800 hover:bg-slate-800/70"
-                    aria-label={`Usar credenciales de ${account.role}`}
+                    aria-label={t(`Usar credenciales de ${account.role}`)}
                   >
                     <span className="font-mono text-slate-200">
                       {account.username} / {account.password}
                     </span>
-                    <span className="shrink-0 text-[10px] uppercase tracking-wide text-slate-500">{account.role}</span>
+                    <span className="shrink-0 text-[10px] uppercase tracking-wide text-slate-500">{t(account.role)}</span>
                   </button>
                 </li>
               ))}

@@ -6,6 +6,14 @@ from app.core.security import create_refresh_token, decode_token
 from app import models  # noqa: F401
 
 
+def test_cors_origins_support_compose_json_and_env_csv(monkeypatch):
+    from app.core.config import Settings
+    for value in ('["http://localhost:5173", "http://localhost:8080"]',
+                  'http://localhost:5173, http://localhost:8080'):
+        monkeypatch.setenv("CORS_ORIGINS", value)
+        assert Settings().CORS_ORIGINS == ["http://localhost:5173", "http://localhost:8080"]
+
+
 def test_application_imports_all_routes():
     from app.main import app
     assert "/api/v1/auth/login" in {route.path for route in app.routes}

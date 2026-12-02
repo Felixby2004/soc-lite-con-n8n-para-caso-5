@@ -1,3 +1,5 @@
+import { locale } from '@/i18n/locale';
+import { t, useLanguage } from '@/i18n/language';
 /**
  * SOC-Lite · Listado de incidentes + creación manual.
  * Filtros por estado, prioridad y rango; paginación server-side y alta de incidente.
@@ -45,6 +47,7 @@ const EMPTY_FORM: IncidentCreateRequest = {
 
 /** Listado de incidentes con alta manual. */
 export function Incidents(): JSX.Element {
+  useLanguage();
   const { permissions } = useAuth();
   const toast = useToast();
   const queryClient = useQueryClient();
@@ -114,7 +117,7 @@ export function Incidents(): JSX.Element {
       width: '150px',
       render: (row) => (
         <Link to={`/incidents/${row.id}`} className="font-mono text-xs text-cyan-400 hover:underline">
-          {row.incident_code}
+          {t(row.incident_code)}
         </Link>
       ),
     },
@@ -124,12 +127,12 @@ export function Incidents(): JSX.Element {
       sortable: true,
       render: (row) => (
         <div className="min-w-0">
-          <p className="truncate text-sm text-slate-200" title={row.title}>
-            {row.title}
+          <p className="truncate text-sm text-slate-200" title={t(row.title)}>
+            {t(row.title)}
           </p>
           {row.description ? (
-            <p className="truncate text-[11px] text-slate-500" title={row.description}>
-              {truncate(row.description, 80)}
+            <p className="truncate text-[11px] text-slate-500" title={t(row.description)}>
+              {truncate(t(row.description), 80)}
             </p>
           ) : null}
         </div>
@@ -163,7 +166,7 @@ export function Incidents(): JSX.Element {
       width: '120px',
       render: (row) => (
         <span className="text-xs text-slate-400">
-          {row.category ? (INCIDENT_CATEGORY_LABELS[row.category] ?? row.category) : '—'}
+          {t(row.category ? (INCIDENT_CATEGORY_LABELS[row.category] ?? row.category) : '—')}
         </span>
       ),
     },
@@ -174,7 +177,7 @@ export function Incidents(): JSX.Element {
       render: (row) => (
         <span className="flex items-center gap-1.5 text-xs text-slate-300">
           <Users size={12} aria-hidden="true" />
-          {row.owner_username ?? (row.owner_id ? `#${row.owner_id}` : 'sin asignar')}
+          {t(row.owner_username ?? (row.owner_id ? `#${row.owner_id}` : 'sin asignar'))}
         </span>
       ),
     },
@@ -183,7 +186,7 @@ export function Incidents(): JSX.Element {
       header: 'Alertas',
       width: '80px',
       align: 'center',
-      render: (row) => <span className="font-mono text-xs text-slate-300">{row.alerts_count ?? '—'}</span>,
+      render: (row) => <span className="font-mono text-xs text-slate-300">{t(row.alerts_count ?? '—')}</span>,
     },
     {
       key: 'detected_at',
@@ -192,8 +195,8 @@ export function Incidents(): JSX.Element {
       width: '150px',
       render: (row) => (
         <div>
-          <p className="text-xs text-slate-300">{formatRelative(row.detected_at)}</p>
-          <p className="font-mono text-[10px] text-slate-500">{formatDateTime(row.detected_at)}</p>
+          <p className="text-xs text-slate-300">{t(formatRelative(row.detected_at))}</p>
+          <p className="font-mono text-[10px] text-slate-500">{t(formatDateTime(row.detected_at))}</p>
         </div>
       ),
     },
@@ -209,7 +212,7 @@ export function Incidents(): JSX.Element {
             target="_blank"
             rel="noreferrer noopener"
             className="inline-flex text-cyan-400 hover:text-cyan-300"
-            aria-label={`Abrir ticket ${row.external_ticket_id ?? ''}`}
+            aria-label={t(`Abrir ticket ${row.external_ticket_id ?? ''}`)}
           >
             <ExternalLink size={14} aria-hidden="true" />
           </a>
@@ -224,25 +227,21 @@ export function Incidents(): JSX.Element {
       <header className="soc-page-header">
         <div>
           <h1 className="flex items-center gap-2 text-xl font-semibold text-slate-100">
-            <Siren size={20} className="text-red-400" aria-hidden="true" />
-            Incidentes
-          </h1>
+            <Siren size={20} className="text-red-400" aria-hidden="true" />{t("Incidentes")}</h1>
           <p className="mt-0.5 text-sm text-slate-400">
-            {incidentsQuery.data
-              ? `${incidentsQuery.data.total.toLocaleString('es-CL')} incidentes registrados`
-              : 'Gestión del ciclo de vida de la respuesta a incidentes'}
+            {t(incidentsQuery.data
+              ? `${incidentsQuery.data.total.toLocaleString(locale('es-CL'))} incidentes registrados`
+              : 'Gestión del ciclo de vida de la respuesta a incidentes')}
           </p>
         </div>
         <button
           type="button"
           className="soc-btn-primary"
           disabled={!canWrite}
-          title={canWrite ? undefined : 'Necesitas el permiso incidents:write'}
+          title={t(canWrite ? undefined : 'Necesitas el permiso incidents:write')}
           onClick={() => setModalOpen(true)}
         >
-          <Plus size={15} aria-hidden="true" />
-          Nuevo incidente
-        </button>
+          <Plus size={15} aria-hidden="true" />{t("Nuevo incidente")}</button>
       </header>
 
       <FilterBar
@@ -255,7 +254,7 @@ export function Incidents(): JSX.Element {
           setPage(1);
         }}
       >
-        <FilterField label="Estado" htmlFor="incident-status-filter">
+        <FilterField label={t("Estado")} htmlFor="incident-status-filter">
           <select
             id="incident-status-filter"
             className="soc-input"
@@ -265,16 +264,16 @@ export function Incidents(): JSX.Element {
               setPage(1);
             }}
           >
-            <option value="">Todos</option>
+            <option value="">{t("Todos")}</option>
             {INCIDENT_STATUSES.map((value) => (
               <option key={value} value={value}>
-                {INCIDENT_STATUS_LABELS[value]}
+                {t(INCIDENT_STATUS_LABELS[value])}
               </option>
             ))}
           </select>
         </FilterField>
 
-        <FilterField label="Prioridad" htmlFor="incident-priority-filter">
+        <FilterField label={t("Prioridad")} htmlFor="incident-priority-filter">
           <select
             id="incident-priority-filter"
             className="soc-input"
@@ -284,16 +283,16 @@ export function Incidents(): JSX.Element {
               setPage(1);
             }}
           >
-            <option value="">Todas</option>
+            <option value="">{t("Todas")}</option>
             {PRIORITIES.map((value) => (
               <option key={value} value={value}>
-                {PRIORITY_LABELS[value]}
+                {t(PRIORITY_LABELS[value])}
               </option>
             ))}
           </select>
         </FilterField>
 
-        <FilterField label="Rango de detección" htmlFor="incident-range-filter">
+        <FilterField label={t("Rango de detección")} htmlFor="incident-range-filter">
           <div id="incident-range-filter">
             <DateRangePicker
               value={range}
@@ -335,46 +334,40 @@ export function Incidents(): JSX.Element {
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title="Nuevo incidente"
-        description="Registra un incidente manualmente. Podrás vincular alertas desde el detalle."
+        title={t("Nuevo incidente")}
+        description={t("Registra un incidente manualmente. Podrás vincular alertas desde el detalle.")}
         size="lg"
         preventClose={createMutation.isPending}
         footer={
           <>
-            <button type="button" className="soc-btn-secondary" onClick={() => setModalOpen(false)}>
-              Cancelar
-            </button>
+            <button type="button" className="soc-btn-secondary" onClick={() => setModalOpen(false)}>{t("Cancelar")}</button>
             <button
               type="button"
               className="soc-btn-primary"
               disabled={createMutation.isPending || form.title.trim().length < 5}
               onClick={() => createMutation.mutate(form)}
             >
-              {createMutation.isPending ? 'Creando…' : 'Crear incidente'}
+              {t(createMutation.isPending ? 'Creando…' : 'Crear incidente')}
             </button>
           </>
         }
       >
         <div className="space-y-3">
           <div>
-            <label className="soc-label" htmlFor="new-incident-title">
-              Título *
-            </label>
+            <label className="soc-label" htmlFor="new-incident-title">{t("Título *")}</label>
             <input
               id="new-incident-title"
               className="soc-input"
               value={form.title}
               maxLength={255}
               onChange={(event) => setForm({ ...form, title: event.target.value })}
-              placeholder="Intento de acceso no autorizado al controlador de dominio"
+              placeholder={t("Intento de acceso no autorizado al controlador de dominio")}
             />
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
-              <label className="soc-label" htmlFor="new-incident-priority">
-                Prioridad
-              </label>
+              <label className="soc-label" htmlFor="new-incident-priority">{t("Prioridad")}</label>
               <select
                 id="new-incident-priority"
                 className="soc-input"
@@ -383,15 +376,13 @@ export function Incidents(): JSX.Element {
               >
                 {PRIORITIES.map((value) => (
                   <option key={value} value={value}>
-                    {PRIORITY_LABELS[value]}
+                    {t(PRIORITY_LABELS[value])}
                   </option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="soc-label" htmlFor="new-incident-severity">
-                Severidad
-              </label>
+              <label className="soc-label" htmlFor="new-incident-severity">{t("Severidad")}</label>
               <select
                 id="new-incident-severity"
                 className="soc-input"
@@ -400,25 +391,23 @@ export function Incidents(): JSX.Element {
               >
                 {SEVERITY_LEVELS.map((value) => (
                   <option key={value} value={value}>
-                    {SEVERITY_LABELS[value]}
+                    {t(SEVERITY_LABELS[value])}
                   </option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="soc-label" htmlFor="new-incident-category">
-                Categoría
-              </label>
+              <label className="soc-label" htmlFor="new-incident-category">{t("Categoría")}</label>
               <select
                 id="new-incident-category"
                 className="soc-input"
                 value={form.category ?? ''}
                 onChange={(event) => setForm({ ...form, category: event.target.value })}
               >
-                <option value="">Sin categoría</option>
+                <option value="">{t("Sin categoría")}</option>
                 {INCIDENT_CATEGORIES.map((value) => (
                   <option key={value} value={value}>
-                    {INCIDENT_CATEGORY_LABELS[value]}
+                    {t(INCIDENT_CATEGORY_LABELS[value])}
                   </option>
                 ))}
               </select>
@@ -426,9 +415,7 @@ export function Incidents(): JSX.Element {
           </div>
 
           <div>
-            <label className="soc-label" htmlFor="new-incident-owner">
-              Responsable
-            </label>
+            <label className="soc-label" htmlFor="new-incident-owner">{t("Responsable")}</label>
             <select
               id="new-incident-owner"
               className="soc-input"
@@ -436,7 +423,7 @@ export function Incidents(): JSX.Element {
               onChange={(event) => setForm({ ...form, owner_id: event.target.value ? Number(event.target.value) : null })}
               disabled={!canReadUsers}
             >
-              <option value="">{canReadUsers ? 'Sin asignar' : 'Permiso users:read requerido'}</option>
+              <option value="">{t(canReadUsers ? 'Sin asignar' : 'Permiso users:read requerido')}</option>
               {(ownersQuery.data?.items ?? []).map((owner) => (
                 <option key={owner.id} value={owner.id}>
                   {owner.full_name} ({owner.username})
@@ -446,15 +433,13 @@ export function Incidents(): JSX.Element {
           </div>
 
           <div>
-            <label className="soc-label" htmlFor="new-incident-description">
-              Descripción
-            </label>
+            <label className="soc-label" htmlFor="new-incident-description">{t("Descripción")}</label>
             <textarea
               id="new-incident-description"
               className="soc-input min-h-28"
               value={form.description ?? ''}
               onChange={(event) => setForm({ ...form, description: event.target.value })}
-              placeholder="Contexto, activos afectados, evidencia inicial…"
+              placeholder={t("Contexto, activos afectados, evidencia inicial…")}
             />
           </div>
         </div>

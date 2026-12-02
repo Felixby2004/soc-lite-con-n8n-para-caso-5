@@ -48,6 +48,7 @@ data/
 backend/storage/
 logs/
 *.log
+!backend/datasets/loghub-openssh/OpenSSH_2k.log
 
 # --- Modelos e IP locales ---
 *.mmdb

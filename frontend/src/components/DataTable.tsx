@@ -1,3 +1,5 @@
+import { locale } from '@/i18n/locale';
+import { t, useLanguage } from '@/i18n/language';
 /**
  * SOC-Lite · DataTable genérica con ordenamiento, paginación server-side,
  * selección múltiple, estados de carga/vacío y accesibilidad de tabla.
@@ -126,6 +128,7 @@ export function DataTable<T>({
   maxHeight,
   caption,
 }: DataTableProps<T>): JSX.Element {
+  useLanguage();
   const keys = useMemo(() => data.map((row) => defaultKey(row, rowKey)), [data, rowKey]);
 
   const allSelected = selectable && keys.length > 0 && keys.every((key) => selectedKeys.includes(key));
@@ -155,14 +158,14 @@ export function DataTable<T>({
   const from = totalRows === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(page * pageSize, totalRows);
 
-  if (error) return <ErrorState message={error} onRetry={onRetry} />;
+  if (error) return <ErrorState message={t(error)} onRetry={onRetry} />;
   if (loading && data.length === 0) return <SkeletonTable rows={8} cols={Math.min(columns.length, 6)} />;
 
   return (
     <div className={cx('flex min-w-0 flex-col', className)}>
       <div className="soc-scroll-x" style={maxHeight ? { maxHeight, overflowY: 'auto' } : undefined}>
         <table className="soc-table min-w-full">
-          {caption ? <caption className="sr-only">{caption}</caption> : null}
+          {caption ? <caption className="sr-only">{t(caption)}</caption> : null}
           <thead className="sticky top-0 z-10">
             <tr>
               {selectable ? (
@@ -175,7 +178,7 @@ export function DataTable<T>({
                       if (el) el.indeterminate = someSelected;
                     }}
                     onChange={toggleAll}
-                    aria-label="Seleccionar todas las filas"
+                    aria-label={t("Seleccionar todas las filas")}
                   />
                 </th>
               ) : null}
@@ -200,13 +203,13 @@ export function DataTable<T>({
                         type="button"
                         onClick={() => handleSort(column)}
                         className="inline-flex items-center gap-1 text-inherit hover:text-cyan-300"
-                        aria-label={`Ordenar por ${typeof column.header === 'string' ? column.header : column.key}`}
+                        aria-label={t(`Ordenar por ${typeof column.header === 'string' ? column.header : column.key}`)}
                       >
-                        {column.header}
+                        {t(column.header)}
                         <SortIcon size={13} aria-hidden="true" className={isActive ? 'text-cyan-400' : 'text-slate-600'} />
                       </button>
                     ) : (
-                      column.header
+                      t(column.header)
                     )}
                   </th>
                 );
@@ -218,8 +221,8 @@ export function DataTable<T>({
               <tr>
                 <td colSpan={columns.length + (selectable ? 1 : 0)} className="p-0">
                   <EmptyState
-                    title={emptyTitle}
-                    description={emptyDescription}
+                    title={t(emptyTitle)}
+                    description={t(emptyDescription)}
                     action={emptyAction}
                     icon={<Inbox size={22} />}
                   />
@@ -247,7 +250,7 @@ export function DataTable<T>({
                           className="h-4 w-4 cursor-pointer rounded border-slate-600 bg-slate-800 accent-cyan-500"
                           checked={selected}
                           onChange={() => toggleRow(key)}
-                          aria-label={`Seleccionar fila ${String(key)}`}
+                          aria-label={t(`Seleccionar fila ${String(key)}`)}
                         />
                       </td>
                     ) : null}
@@ -256,7 +259,7 @@ export function DataTable<T>({
                         key={column.key}
                         className={cx('soc-td', ALIGN[column.align ?? 'left'], column.hideOnMobile && 'hidden md:table-cell', column.className)}
                       >
-                        {column.render ? column.render(row, index) : renderValue(cellValue(row, column))}
+                        {t(column.render ? column.render(row, index) : renderValue(cellValue(row, column)))}
                       </td>
                     ))}
                   </tr>
@@ -271,26 +274,24 @@ export function DataTable<T>({
       {totalRows > 0 && onPageChange ? (
         <nav
           className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 px-3 py-2.5 text-xs text-slate-400"
-          aria-label="Paginación de resultados"
+          aria-label={t("Paginación de resultados")}
         >
-          <p>
-            Mostrando <span className="font-semibold text-slate-200">{from}</span>–
-            <span className="font-semibold text-slate-200">{to}</span> de{' '}
-            <span className="font-semibold text-slate-200">{totalRows.toLocaleString('es-CL')}</span> registros
-          </p>
+          <p>{t("Mostrando ")}<span className="font-semibold text-slate-200">{t(from)}</span>–
+            <span className="font-semibold text-slate-200">{t(to)}</span>{t(" de")}{' '}
+            <span className="font-semibold text-slate-200">{t(totalRows.toLocaleString(locale('es-CL')))}</span>{t(" registros")}</p>
           <div className="flex items-center gap-2">
             {onPageSizeChange ? (
               <label className="flex items-center gap-1.5">
-                <span className="sr-only sm:not-sr-only">Filas por página</span>
+                <span className="sr-only sm:not-sr-only">{t("Filas por página")}</span>
                 <select
                   className="rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-slate-200"
                   value={pageSize}
                   onChange={(event) => onPageSizeChange(Number(event.target.value))}
-                  aria-label="Filas por página"
+                  aria-label={t("Filas por página")}
                 >
                   {pageSizeOptions.map((option) => (
                     <option key={option} value={option}>
-                      {option}
+                      {t(option)}
                     </option>
                   ))}
                 </select>
@@ -301,19 +302,19 @@ export function DataTable<T>({
               className="soc-btn-secondary px-2 py-1"
               onClick={() => onPageChange(Math.max(1, page - 1))}
               disabled={page <= 1}
-              aria-label="Página anterior"
+              aria-label={t("Página anterior")}
             >
               <ChevronLeft size={14} aria-hidden="true" />
             </button>
             <span className="font-mono text-slate-300">
-              {page} / {pages || 1}
+              {page} / {t(pages || 1)}
             </span>
             <button
               type="button"
               className="soc-btn-secondary px-2 py-1"
               onClick={() => onPageChange(Math.min(pages || 1, page + 1))}
               disabled={page >= (pages || 1)}
-              aria-label="Página siguiente"
+              aria-label={t("Página siguiente")}
             >
               <ChevronRight size={14} aria-hidden="true" />
             </button>

@@ -1,4 +1,5 @@
 {
+  "id": "SocLiteDedup",
   "name": "SOC-Lite · 02 · Deduplicación y supresión de ruido (ventana 30 min)",
   "nodes": [
     {

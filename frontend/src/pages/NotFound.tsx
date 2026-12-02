@@ -1,3 +1,4 @@
+import { t, useLanguage } from '@/i18n/language';
 /**
  * SOC-Lite · Página 404.
  */
@@ -6,6 +7,7 @@ import { Compass } from 'lucide-react';
 
 /** Ruta no encontrada dentro del layout autenticado. */
 export function NotFound(): JSX.Element {
+  useLanguage();
   return (
     <div className="flex min-h-[60vh] items-center justify-center p-6">
       <div className="soc-panel max-w-lg p-8 text-center">
@@ -13,18 +15,11 @@ export function NotFound(): JSX.Element {
           <Compass size={26} aria-hidden="true" />
         </span>
         <p className="font-mono text-3xl font-semibold text-slate-200">404</p>
-        <h1 className="mt-2 text-lg font-semibold text-slate-100">Ruta no encontrada</h1>
-        <p className="mt-2 text-sm text-slate-400">
-          La dirección solicitada no corresponde a ninguna pantalla del panel. Verifica el enlace o vuelve al
-          dashboard.
-        </p>
+        <h1 className="mt-2 text-lg font-semibold text-slate-100">{t("Ruta no encontrada")}</h1>
+        <p className="mt-2 text-sm text-slate-400">{t("La dirección solicitada no corresponde a ninguna pantalla del panel. Verifica el enlace o vuelve al dashboard.")}</p>
         <div className="mt-5 flex justify-center gap-2">
-          <Link to="/" className="soc-btn-primary">
-            Volver al dashboard
-          </Link>
-          <Link to="/alerts" className="soc-btn-secondary">
-            Ver alertas
-          </Link>
+          <Link to="/" className="soc-btn-primary">{t("Volver al dashboard")}</Link>
+          <Link to="/alerts" className="soc-btn-secondary">{t("Ver alertas")}</Link>
         </div>
       </div>
     </div>
