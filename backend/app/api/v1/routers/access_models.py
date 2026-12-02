@@ -1,10 +1,13 @@
 """Entrenamiento y evaluación experimental de accesos."""
+import json
+from functools import lru_cache
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import Response
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
 
 from app.api.deps import CurrentUser, DbSession, require_permissions, utcnow
@@ -33,6 +36,25 @@ ModelExporter = Annotated[CurrentUser, Depends(require_permissions("access:read"
 ModelPredictor = Annotated[CurrentUser, Depends(require_permissions("access:read", "access:write"))]
 
 
+@lru_cache
+def published_comparison():
+    path = Path(__file__).resolve().parents[5] / "docs/evidencias/comparacion-final.json"
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+@router.get("/published-comparison")
+async def research_comparison(db: DbSession):
+    """Comparación sintética publicada con el artículo."""
+    try:
+        comparison = published_comparison()
+    except FileNotFoundError as error:
+        raise HTTPException(404, "La evidencia del artículo no se incluyó en este despliegue.") from error
+    if not settings.HOSTED_MODE:
+        return comparison
+    rows = await db.execute(text("SELECT partition, count(*) FROM research_access_samples GROUP BY partition"))
+    return {**comparison, "database_partitions": {partition: total for partition, total in rows}}
+
+
 def require_scope(scope: DataScope) -> None:
     if scope == "demo" and not settings.DEMO_MODE:
         raise HTTPException(404, "La fuente simulada no está habilitada.")
@@ -49,7 +71,11 @@ async def get_run(db: DbSession, run_id: int, *, completed=False) -> AccessModel
 
 @router.get("/methodology")
 async def methodology_catalog(current: ModelReader):
-    return methodology()
+    return {
+        **methodology(),
+        "training_in_web": not settings.HOSTED_MODE,
+        "streamlit_url": settings.STREAMLIT_ENGINE_URL or None,
+    }
 
 
 @router.get("/dataset")
@@ -103,6 +129,8 @@ async def runs(db: DbSession, current: ModelReader, scope: DataScope | None = No
 
 @router.post("/runs", status_code=202, response_model=ModelRunDetail)
 async def enqueue(body: ModelConfiguration, db: DbSession, current: ModelTrainer):
+    if settings.HOSTED_MODE:
+        raise HTTPException(409, "Para entrenar en el despliegue web, abre el motor de Streamlit.")
     require_scope(body.scope)
     run = AccessModelRun(
         requested_by=current.id, status="queued", configuration=body.model_dump(),

@@ -6,6 +6,7 @@
 .env
 .env.*
 !.env.example
+.streamlit/secrets.toml
 *.pem
 *.key
 deploy/certs/
@@ -34,6 +35,8 @@ coverage.xml
 node_modules/
 .pnpm-store/
 frontend/dist/
+/public/assets/
+.vercel/
 frontend/.vite/
 *.tsbuildinfo
 npm-debug.log*

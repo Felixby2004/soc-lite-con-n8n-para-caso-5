@@ -23,6 +23,7 @@ from typing import Any
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Pt, RGBColor
+from fastapi import HTTPException
 from openpyxl import Workbook
 from openpyxl.chart import BarChart, LineChart, Reference
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
@@ -46,6 +47,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import settings
 from app.models import Alert, AuditLog, GeneratedReport, Incident, User
 from app.models.enums import ReportFormat, SeverityLevel
+from app.models.ops import HostedReportFile
 from app.services.metrics_service import MetricsService
 
 logger = logging.getLogger("soclite.reports")
@@ -780,12 +782,16 @@ class ReportService:
             content = buf.getvalue().encode("utf-8-sig")
             media_ext = "csv"
 
-        # Persistencia del artefacto
-        directory = Path(settings.REPORTS_DIR) / report_type / datetime.now(timezone.utc).strftime("%Y/%m")
-        directory.mkdir(parents=True, exist_ok=True)
         filename = f"{report_type}_{date_from:%Y%m%d}_{date_to:%Y%m%d}_{datetime.now(timezone.utc):%H%M%S}.{media_ext}"
-        filepath = directory / filename
-        filepath.write_bytes(content)
+        if settings.HOSTED_MODE:
+            if len(content) > 4_000_000:
+                raise HTTPException(413, "El reporte excede el tamaño permitido. Reduce el intervalo de fechas.")
+            filepath = Path(filename)
+        else:
+            directory = Path(settings.REPORTS_DIR) / report_type / datetime.now(timezone.utc).strftime("%Y/%m")
+            directory.mkdir(parents=True, exist_ok=True)
+            filepath = directory / filename
+            filepath.write_bytes(content)
 
         record = GeneratedReport(
             report_type=report_type,
@@ -802,5 +808,7 @@ class ReportService:
         )
         self.db.add(record)
         await self.db.flush()
+        if settings.HOSTED_MODE:
+            self.db.add(HostedReportFile(report_id=record.id, content=content))
         logger.info("Reporte generado", extra={"type": report_type, "format": media_ext, "path": str(filepath)})
         return record

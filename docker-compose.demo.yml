@@ -38,6 +38,7 @@ services:
     environment:
       ENVIRONMENT: development
       DEMO_MODE: 'true'
+      STREAMLIT_ENGINE_URL: http://localhost:8501
       TIMEZONE: America/Lima
       CORS_ORIGINS: '["http://localhost:8080","http://127.0.0.1:8080"]'
       BASE_URL: http://localhost:8080

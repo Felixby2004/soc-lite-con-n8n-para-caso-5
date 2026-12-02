@@ -195,7 +195,7 @@ export function Login(): JSX.Element {
           </form>
 
           {/* Credenciales de demostración */}
-          <div className="mt-6 rounded-xl border border-slate-800 bg-slate-950/60 p-4">
+          {import.meta.env.VITE_HIDE_DEMO_CREDENTIALS !== 'true' ? <div className="mt-6 rounded-xl border border-slate-800 bg-slate-950/60 p-4">
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{t("Credenciales de demostración")}</p>
             <p className="mt-1 text-[11px] text-slate-500">{t("Datos de ejemplo de ")}<span className="soc-code">{t("db/seed.sql")}</span>{t(". Cámbialos en producción.")}</p>
             <ul className="mt-3 space-y-1.5">
@@ -219,7 +219,7 @@ export function Login(): JSX.Element {
                 </li>
               ))}
             </ul>
-          </div>
+          </div> : null}
         </section>
       </div>
     </div>

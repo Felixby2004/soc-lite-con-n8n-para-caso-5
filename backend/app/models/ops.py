@@ -12,6 +12,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     Numeric,
     String,
     Text,
@@ -90,6 +91,13 @@ class GeneratedReport(Base):
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     __table_args__ = (Index("idx_reports_type", "report_type", "created_at"),)
+
+
+class HostedReportFile(Base):
+    __tablename__ = "hosted_report_files"
+
+    report_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("generated_reports.id", ondelete="CASCADE"), primary_key=True)
+    content: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
 
 
 class AlertMetricsDaily(Base):

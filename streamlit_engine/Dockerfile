@@ -1,6 +1,6 @@
 FROM python:3.12-slim
 WORKDIR /workspace
-COPY backend/requirements.txt backend/requirements.txt
+COPY backend/requirements-ml.txt backend/requirements-ml.txt
 COPY streamlit_engine/requirements.txt streamlit_engine/requirements.txt
 RUN pip install --no-cache-dir -r streamlit_engine/requirements.txt
 COPY backend/app backend/app

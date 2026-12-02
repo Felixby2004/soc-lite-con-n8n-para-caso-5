@@ -1951,5 +1951,9 @@
   "Enviar mensaje": "Send message",
   "Enter para enviar · Shift+Enter para nueva línea": "Enter to send · Shift+Enter for a new line",
   "Cerrar asistente": "Close assistant",
-  "Abrir asistente IA": "Open AI assistant"
+  "Abrir asistente IA": "Open AI assistant",
+  "Abrir motor Streamlit": "Open Streamlit engine",
+  "Entrenamiento en Streamlit": "Training in Streamlit",
+  "Abre el motor Streamlit para entrenar los tres modelos con la muestra sintética y evaluar la prueba reservada.": "Open the Streamlit engine to train the three models on the synthetic dataset and evaluate the held-out test set.",
+  "El enlace al motor Streamlit aún no está configurado.": "The Streamlit engine link has not been configured."
 }

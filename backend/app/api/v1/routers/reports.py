@@ -5,13 +5,14 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Query, status
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from sqlalchemy import func, select
 
 from app.api.deps import AuditExporter, DbSession, ReportExporter, ReportReader
 from app.core.config import settings
 from app.models import GeneratedReport
 from app.models.enums import AuditAction, ReportFormat
+from app.models.ops import HostedReportFile
 from app.schemas.common import Page
 from app.schemas.dashboard import GeneratedReportRead
 from app.services.audit_service import AuditService
@@ -62,21 +63,22 @@ async def _generate(db, current, report_type: str, fmt: ReportFormat, date_from,
     return record
 
 
-def _file_response(record: GeneratedReport) -> FileResponse:
+async def _file_response(db: DbSession, record: GeneratedReport) -> Response:
     path = Path(record.file_path)
-    if not path.exists():
-        raise HTTPException(status_code=status.HTTP_410_GONE, detail="El archivo del reporte ya no está disponible")
     fmt = record.report_format.value if hasattr(record.report_format, "value") else str(record.report_format)
-    return FileResponse(
-        path=str(path),
-        media_type=MEDIA_TYPES.get(fmt, "application/octet-stream"),
-        filename=path.name,
-        headers={
-            "X-Report-Id": str(record.id),
-            "X-Report-Checksum": record.checksum_sha256 or "",
-            "Content-Disposition": f'attachment; filename="{path.name}"',
-        },
-    )
+    media_type = MEDIA_TYPES.get(fmt, "application/octet-stream")
+    headers = {
+        "X-Report-Id": str(record.id),
+        "X-Report-Checksum": record.checksum_sha256 or "",
+        "Content-Disposition": f'attachment; filename="{path.name}"',
+    }
+    if settings.HOSTED_MODE:
+        content = await db.scalar(select(HostedReportFile.content).where(HostedReportFile.report_id == record.id))
+        if content is not None:
+            return Response(content, media_type=media_type, headers=headers)
+    elif path.is_file():
+        return FileResponse(path, media_type=media_type, filename=path.name, headers=headers)
+    raise HTTPException(status_code=status.HTTP_410_GONE, detail="El archivo del reporte ya no está disponible")
 
 
 @router.get("/operational", summary="Reporte operativo SOC (PDF/Word/Excel/CSV)")
@@ -94,7 +96,7 @@ async def operational_report(
         db, current, "operational", report_format, start, end, period,
         {"period": period, "include_raw_data": include_raw_data},
     )
-    return _file_response(record)
+    return await _file_response(db, record)
 
 
 @router.get("/management", summary="Reporte gerencial y de cumplimiento (PDF/Word/Excel)")
@@ -112,7 +114,7 @@ async def management_report(
         db, current, "management", report_format, start, end, period,
         {"period": period, "include_charts": include_charts},
     )
-    return _file_response(record)
+    return await _file_response(db, record)
 
 
 @router.get("/audit", summary="Extracto de bitácora de auditoría (PDF/Word/Excel/CSV)")
@@ -130,7 +132,7 @@ async def audit_report(
             detail="El rango máximo para reportes de auditoría es de 366 días",
         )
     record = await _generate(db, current, "audit", report_format, start, end, None, {"scope": "audit_log"}, audit_module="audit")
-    return _file_response(record)
+    return await _file_response(db, record)
 
 
 @router.get("/inventory", response_model=Page[GeneratedReportRead], summary="Historial de reportes generados")
@@ -175,4 +177,4 @@ async def download_report(report_id: int, db: DbSession, current: ReportReader):
         ip_address=current.ip_address, user_agent=current.user_agent,
         http_method="GET", http_path=f"/api/v1/reports/{report_id}/download", http_status=200, severity="warning",
     )
-    return _file_response(record)
+    return await _file_response(db, record)

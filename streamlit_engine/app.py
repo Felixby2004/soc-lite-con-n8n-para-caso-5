@@ -1,7 +1,10 @@
 import json
+import os
 from pathlib import Path
 import sys
+from urllib.parse import urlsplit
 
+import httpx
 import pandas as pd
 import streamlit as st
 
@@ -20,6 +23,31 @@ english = st.sidebar.selectbox("Idioma / Language", ("Español", "English")) == 
 def tr(es, en):
     return en if english else es
 
+
+@st.cache_data(ttl=120, show_spinner=False)
+def fetch_comparison(web_url, expected_fingerprint, partition_sizes):
+    response = httpx.get(f"{web_url}/api/v1/access/models/published-comparison", timeout=10)
+    response.raise_for_status()
+    comparison = response.json()
+    if comparison["scope"] != "demo" or comparison["dataset_sha256"] != expected_fingerprint:
+        raise ValueError("Unexpected dataset")
+    if {model["algorithm"] for model in comparison["models"]} != set(ALGORITHMS):
+        raise ValueError("Unexpected models")
+    if "database_partitions" in comparison and comparison["database_partitions"] != partition_sizes:
+        raise ValueError("Unexpected database partitions")
+    return comparison
+
+
+web_url = os.getenv("SOC_LITE_WEB_URL", "").strip().rstrip("/")
+web_origin = urlsplit(web_url)
+valid_web_url = web_origin.scheme == "https" or (
+    web_origin.scheme == "http" and web_origin.hostname in {"localhost", "127.0.0.1"}
+)
+valid_web_url = valid_web_url and bool(web_origin.hostname) and not (
+    web_origin.username or web_origin.password or web_origin.path or web_origin.query or web_origin.fragment
+)
+if web_url and valid_web_url:
+    st.sidebar.link_button(tr("Abrir SOC-Lite", "Open SOC-Lite"), f"{web_url}/access?tab=models")
 
 names = {
     "logistic": tr("M1 · Regresión logística", "M1 · Logistic regression"),
@@ -53,6 +81,7 @@ st.title(tr("Motor de modelos SOC-Lite", "SOC-Lite model engine"))
 st.caption(tr("Entrenamiento en Python con el mismo motor de la aplicación web.",
               "Python training with the same engine as the web application."))
 rows = simulated_rows()
+fingerprint = dataset_fingerprint(rows)
 development, validation, test = chronological_split(rows)
 for column, (label, part) in zip(st.columns(3), (
     (tr("Desarrollo", "Development"), development),
@@ -60,7 +89,7 @@ for column, (label, part) in zip(st.columns(3), (
     (tr("Prueba reservada", "Held-out test"), test),
 )):
     column.metric(label, len(part))
-st.caption(f"synthetic-auth-v2 · SHA-256 {dataset_fingerprint(rows)}")
+st.caption(f"synthetic-auth-v2 · SHA-256 {fingerprint}")
 st.download_button(tr("Descargar conjunto sintético", "Download synthetic dataset"),
                    (ROOT / "data/synthetic-auth-v2.csv").read_bytes(), "synthetic-auth-v2.csv", "text/csv")
 
@@ -69,7 +98,19 @@ archived, experiment = st.tabs([
 ])
 with archived:
     comparison = json.loads((ROOT / "docs/evidencias/comparacion-final.json").read_text(encoding="utf-8-sig"))
-    if comparison["dataset_sha256"] != dataset_fingerprint(rows):
+    if web_url:
+        try:
+            if not valid_web_url:
+                raise ValueError("Invalid SOC_LITE_WEB_URL")
+            comparison = fetch_comparison(web_url, fingerprint, {
+                "development": len(development), "validation": len(validation), "test": len(test),
+            })
+        except (httpx.HTTPError, ValueError, KeyError, TypeError):
+            st.warning(tr("No se pudo validar la conexión con SOC-Lite. Se muestra la evidencia del repositorio.",
+                          "Could not verify the connection to SOC-Lite. Showing the repository evidence."))
+        else:
+            st.success(tr("Resultados verificados en la API de SOC-Lite.", "Results verified through the SOC-Lite API."))
+    if comparison["dataset_sha256"] != fingerprint:
         st.error(tr("La huella del conjunto del artículo ha cambiado.", "The paper dataset fingerprint has changed."))
     else:
         st.subheader(tr("Prueba final archivada · ejecuciones 3, 4 y 5", "Archived final test · runs 3, 4 and 5"))

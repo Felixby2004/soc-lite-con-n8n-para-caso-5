@@ -11,6 +11,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import Field, PostgresDsn, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+from sqlalchemy import URL
 
 
 class Settings(BaseSettings):
@@ -33,6 +34,8 @@ class Settings(BaseSettings):
     TIMEZONE: str = "America/Santiago"
     BASE_URL: str = "http://localhost:8000"
     FRONTEND_URL: str = "http://localhost:5173"
+    HOSTED_MODE: bool = False
+    STREAMLIT_ENGINE_URL: str = ""
 
     # ------------------------------------------------------------------
     # Seguridad / JWT
@@ -74,23 +77,25 @@ class Settings(BaseSettings):
     POSTGRES_PASSWORD: str = "soclite"
     POSTGRES_DB: str = "soclite"
     POSTGRES_SCHEMA: str = "soclite"
+    POSTGRES_SSL: bool = False
     DB_POOL_SIZE: int = 10
     DB_MAX_OVERFLOW: int = 20
     DB_ECHO: bool = False
 
+    def _postgres_url(self, driver: str) -> URL:
+        return URL.create(driver, username=self.POSTGRES_USER, password=self.POSTGRES_PASSWORD,
+                          host=self.POSTGRES_HOST, port=self.POSTGRES_PORT, database=self.POSTGRES_DB)
+
     @property
-    def database_url(self) -> str:
-        return (
-            f"postgresql+asyncpg://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}"
-            f"@{self.POSTGRES_HOST}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
-        )
+    def database_url(self) -> URL:
+        return self._postgres_url("postgresql+asyncpg")
 
     @property
     def sync_database_url(self) -> str:
-        return (
-            f"postgresql+psycopg2://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}"
-            f"@{self.POSTGRES_HOST}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
-        )
+        url = self._postgres_url("postgresql+psycopg2")
+        if self.POSTGRES_SSL:
+            url = url.update_query_dict({"sslmode": "require"})
+        return url.render_as_string(hide_password=False)
 
     # ------------------------------------------------------------------
     # Redis (caché de enriquecimiento + bloqueo de intentos fallidos)

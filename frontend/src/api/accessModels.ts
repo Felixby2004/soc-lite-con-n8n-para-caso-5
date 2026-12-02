@@ -80,6 +80,8 @@ export interface ModelCard {
 
 export interface Methodology {
   feature_version: string;
+  training_in_web: boolean;
+  streamlit_url: string | null;
   models: ModelCard[];
   workflow: { id: string; title: string; input: string; transformation: string; evidence: string }[];
   warnings: string[];

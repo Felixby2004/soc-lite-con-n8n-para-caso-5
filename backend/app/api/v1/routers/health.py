@@ -21,6 +21,9 @@ async def health() -> dict:
 @router.get("/health/ready", summary="Readiness probe (PostgreSQL + microservicio LLM)")
 async def readiness() -> dict:
     db = await check_database_health()
+    if settings.HOSTED_MODE:
+        return {"status": db["status"], "version": settings.APP_VERSION,
+                "components": {"database": {"status": db["status"]}}}
 
     llm_status: dict = {"status": "unreachable"}
     try:

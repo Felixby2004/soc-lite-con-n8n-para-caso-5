@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "fastapi",
+  "buildCommand": "bash deploy/vercel/build.sh",
+  "functions": {
+    "main.py": {
+      "includeFiles": "{frontend/dist/**,backend/datasets/**,docs/evidencias/comparacion-final.json,performance/**}",
+      "excludeFiles": "{frontend/node_modules/**,frontend/src/**,frontend/tests/**,backend/tests/**,langchain-service/**,n8n/**,streamlit_engine/**}"
+    }
+  }
+}

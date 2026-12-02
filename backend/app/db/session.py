@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections.abc import AsyncGenerator
 from typing import Any
 
-from sqlalchemy import MetaData, text
+from sqlalchemy import MetaData, event, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
 
@@ -44,8 +44,16 @@ engine = create_async_engine(
     max_overflow=settings.DB_MAX_OVERFLOW,
     pool_pre_ping=True,
     pool_recycle=1800,
-    connect_args={"server_settings": {"search_path": f"{settings.POSTGRES_SCHEMA},public"}},
+    connect_args={"ssl": "require"} if settings.POSTGRES_SSL else {},
 )
+
+
+@event.listens_for(engine.sync_engine, "connect")
+def set_search_path(dbapi_connection, _):
+    schema = '"' + settings.POSTGRES_SCHEMA.replace('"', '""') + '"'
+    dbapi_connection.run_async(lambda connection: connection.execute(
+        "SELECT pg_catalog.set_config('search_path', $1, false)", f"{schema},extensions,public",
+    ))
 
 AsyncSessionLocal = async_sessionmaker(
     bind=engine,

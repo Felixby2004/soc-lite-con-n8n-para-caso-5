@@ -137,13 +137,14 @@ async def root() -> dict:
     }
 
 
-@app.get("/metrics", include_in_schema=False)
-async def metrics():
-    """Métricas Prometheus (puerto interno; no publicar a Internet)."""
-    from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
-    from starlette.responses import Response
+if not settings.HOSTED_MODE:
+    @app.get("/metrics", include_in_schema=False)
+    async def metrics():
+        """Métricas Prometheus (puerto interno; no publicar a Internet)."""
+        from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
+        from starlette.responses import Response
 
-    return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
+        return Response(content=generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 
 @app.post(f"{settings.API_V1_PREFIX}/webhooks/wazuh", tags=["Alertas"], include_in_schema=False)
@@ -169,8 +170,5 @@ async def wazuh_webhook_alias(request: Request, auto_triage: bool = True):
         )
 
 
-# Documentación estática de esquemas (opcional en producción)
-try:
+if not settings.HOSTED_MODE:
     app.mount("/static", StaticFiles(directory="storage", check_dir=False), name="static")
-except Exception:  # pragma: no cover
-    pass
