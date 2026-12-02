@@ -18,14 +18,12 @@ CREATE TABLE IF NOT EXISTS access_model_runs (
 CREATE UNIQUE INDEX IF NOT EXISTS uq_access_model_active_run
     ON access_model_runs ((1)) WHERE status IN ('queued', 'running');
 
-WITH new_permission AS (
-    INSERT INTO permissions (code, module, action, description)
-    VALUES ('access:train', 'access', 'train', 'Entrenar modelos y ejecutar estudios de Optuna')
-    ON CONFLICT (code) DO NOTHING
-    RETURNING id
-)
+INSERT INTO permissions (code, module, action, description)
+VALUES ('access:train', 'access', 'train', 'Entrenar modelos y ejecutar estudios de Optuna')
+ON CONFLICT (code) DO NOTHING;
+
 INSERT INTO role_permissions (role_id, permission_id)
-SELECT r.id, p.id FROM roles r CROSS JOIN new_permission p
+SELECT r.id, p.id FROM roles r JOIN permissions p ON p.code IN ('access:train')
 WHERE r.code IN ('admin', 'soc_manager')
 ON CONFLICT DO NOTHING;
 

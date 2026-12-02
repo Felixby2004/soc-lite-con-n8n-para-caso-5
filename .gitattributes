@@ -4,3 +4,4 @@ backend/datasets/loghub-openssh/OpenSSH_2k.log -text
 performance/results/evidence/**/samples.jtl text eol=crlf
 data/synthetic-auth-v2.csv text eol=lf
 deploy/vercel/build.sh text eol=lf
+db/supabase-*.sql text eol=lf

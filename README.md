@@ -23,12 +23,19 @@ Importa la rama `main` en ambos servicios. Puedes elegir con anticipación el no
 
 ### 1. Crear y poblar PostgreSQL en Supabase
 
-1. Crea un proyecto de Supabase para SOC-Lite. Abre **SQL Editor → New query**.
-2. Copia todo [db/supabase-init.sql](db/supabase-init.sql), pégalo y pulsa **Run** una vez. El script crea el esquema `soclite`, sus extensiones y permisos, las tablas de auditoría y reportes, un inventario y alertas de demostración, los 1.200 registros del artículo y el usuario administrador. La instalación se ejecuta en una transacción.
-3. Guarda los valores de la última fila. `postgres_password` corresponde al rol PostgreSQL `soclite_app` y se usa en Vercel. `admin_password` corresponde al usuario `admin` de la interfaz web. La segunda se almacena con bcrypt en la tabla de usuarios.
-4. En **Connect**, selecciona **Session pooler** y copia su hostname. Conserva el puerto `5432`. Para este backend usa `soclite_app.<PROJECT_REF>` como usuario del pooler. El modo de sesión conserva el `search_path` de la conexión y admite las sentencias preparadas que usa el controlador SQLAlchemy con asyncpg.
+En **SQL Editor → New query**, selecciona el rol `postgres`. En GitHub pulsa **Raw** para copiar cada archivo completo. Ejecuta los archivos en orden, cada uno en su propia consulta.
 
-El script se instala en un proyecto nuevo. Si vuelve a ejecutarse sobre el mismo esquema, se detiene sin modificar los datos. Para regenerarlo desde el esquema, migraciones, datos de demo y CSV del repositorio, ejecuta `python scripts/build_supabase_sql.py`. [Conexión a PostgreSQL en Supabase](https://supabase.com/docs/guides/database/connecting-to-postgres)
+| Paso | Archivo | Resultado esperado |
+| --- | --- | --- |
+| 1. Crear el esquema | [supabase-init.sql](db/supabase-init.sql) | El mensaje `Esquema soclite listo`. |
+| 2. Poblar las tablas | [supabase-seed.sql](db/supabase-seed.sql) | `desarrollo: 840`, `validacion: 180`, `prueba: 180`, `total: 1200`. Este paso también carga roles, permisos, activos y alertas de demostración. |
+| 3. Preparar los accesos | [supabase-credentials.sql](db/supabase-credentials.sql) | `postgres_password` para Vercel y `admin_password` para ingresar como `admin` a SOC-Lite. Si el paso solicita `pgcrypto`, actívalo en **Database → Extensions** y vuelve a ejecutarlo. |
+
+Si ya ejecutaste la versión anterior, puedes repetir los pasos en el mismo proyecto. El poblamiento evita duplicados y conserva los registros existentes. En el paso 3 un valor `NULL` indica que esa contraseña ya existía y se conservó. Si necesitas recuperarla, vuelve a ejecutar el archivo completo cambiando únicamente los argumentos de la última línea. Usa `(true, false)` para generar otra contraseña de PostgreSQL o `(false, true)` para generar otra contraseña del administrador de la web. Actualiza Vercel si cambiaste la contraseña de PostgreSQL.
+
+En **Connect**, selecciona **Session pooler**, copia su hostname y conserva el puerto `5432`. Usa `soclite_app.<PROJECT_REF>` como usuario. El modo de sesión conserva el `search_path` y admite las sentencias preparadas de asyncpg. [Conexión a PostgreSQL en Supabase](https://supabase.com/docs/guides/database/connecting-to-postgres)
+
+Para regenerar los dos primeros archivos desde el esquema, las migraciones y el CSV, ejecuta `python scripts/build_supabase_sql.py`.
 
 ### 2. Publicar React y FastAPI en Vercel
 

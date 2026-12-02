@@ -39,17 +39,15 @@ CREATE TABLE IF NOT EXISTS access_iocs (
     revoked_at TIMESTAMPTZ
 );
 
-WITH new_permissions AS (
-    INSERT INTO permissions (code, module, action, description) VALUES
-        ('access:read', 'access', 'read', 'Consultar accesos, perfiles, anomalías e indicadores IP'),
-        ('access:write', 'access', 'write', 'Importar eventos de acceso y cargar la demostración'),
-        ('access:ioc', 'access', 'ioc', 'Gestionar indicadores IP y su vigencia')
-    ON CONFLICT (code) DO NOTHING
-    RETURNING id, code
-)
+INSERT INTO permissions (code, module, action, description) VALUES
+    ('access:read', 'access', 'read', 'Consultar accesos, perfiles, anomalías e indicadores IP'),
+    ('access:write', 'access', 'write', 'Importar eventos de acceso y cargar la demostración'),
+    ('access:ioc', 'access', 'ioc', 'Gestionar indicadores IP y su vigencia')
+ON CONFLICT (code) DO NOTHING;
+
 INSERT INTO role_permissions (role_id, permission_id)
 SELECT r.id, p.id
-FROM roles r CROSS JOIN new_permissions p
+FROM roles r JOIN permissions p ON p.code IN ('access:read', 'access:write', 'access:ioc')
 WHERE r.code IN ('admin', 'soc_manager')
    OR (r.code = 'analyst' AND p.code IN ('access:read', 'access:write'))
 ON CONFLICT DO NOTHING;

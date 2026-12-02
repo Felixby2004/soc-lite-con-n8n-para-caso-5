@@ -344,9 +344,9 @@ DECLARE prev_hash CHAR(64);
 BEGIN
     SELECT hash_self INTO prev_hash FROM audit_log ORDER BY id DESC LIMIT 1;
     NEW.hash_prev := COALESCE(prev_hash, repeat('0', 64));
-    NEW.hash_self := encode(digest(
+    NEW.hash_self := encode(sha256(convert_to(
         NEW.hash_prev || NEW.occurred_at::text || COALESCE(NEW.username,'') ||
-        NEW.module || NEW.action::text || COALESCE(NEW.entity_id,'') || NEW.result::text, 'sha256'), 'hex');
+        NEW.module || NEW.action::text || COALESCE(NEW.entity_id,'') || NEW.result::text, 'UTF8')), 'hex');
     RETURN NEW;
 END; $$ LANGUAGE plpgsql;
 

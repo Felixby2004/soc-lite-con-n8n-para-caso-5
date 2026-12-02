@@ -224,16 +224,19 @@ WHERE NOT EXISTS (SELECT 1 FROM triage_results t WHERE t.alert_id = a.id);
 INSERT INTO enrichment_data (alert_id, provider, indicator, indicator_type, verdict, score, malicious_count, total_engines, country, asn, as_owner, raw_response, cache_hit)
 SELECT a.id, 'abuseipdb', '203.0.113.44','ip','malicious',94,312,NULL,'CN','AS4134','CHINANET-BACKBONE','{"abuseConfidenceScore":94,"totalReports":312}', FALSE
 FROM alerts a WHERE a.alert_fingerprint='wazuh:5710:10.0.4.21:2025-01-31T14:20Z'
+AND NOT EXISTS (SELECT 1 FROM enrichment_data e WHERE e.alert_id = a.id AND e.provider = 'abuseipdb' AND e.indicator = '203.0.113.44')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO enrichment_data (alert_id, provider, indicator, indicator_type, verdict, score, malicious_count, total_engines, country, asn, as_owner, raw_response, cache_hit)
 SELECT a.id, 'virustotal', '192.0.2.55','ip','malicious',88,52,72,'NL','AS9009','M247 Europe','{"last_analysis_stats":{"malicious":52,"suspicious":4,"harmless":16}}', FALSE
 FROM alerts a WHERE a.alert_fingerprint='opnsense:ids_alert:10.0.9.31:2025-01-31T11:40Z'
+AND NOT EXISTS (SELECT 1 FROM enrichment_data e WHERE e.alert_id = a.id AND e.provider = 'virustotal' AND e.indicator = '192.0.2.55')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO enrichment_data (alert_id, provider, indicator, indicator_type, verdict, score, country, asn, as_owner, raw_response, cache_hit)
 SELECT a.id, 'geoip', '198.51.100.77','ip','clean',0,'CL','AS27651','ENTEL CHILE','{"city":"Santiago","country":"CL"}', TRUE
 FROM alerts a WHERE a.alert_fingerprint='wazuh:60106:10.0.1.10:2025-01-31T13:05Z'
+AND NOT EXISTS (SELECT 1 FROM enrichment_data e WHERE e.alert_id = a.id AND e.provider = 'geoip' AND e.indicator = '198.51.100.77')
 ON CONFLICT DO NOTHING;
 
 -- Incidente de demostración (caso OT)
@@ -258,12 +261,14 @@ INSERT INTO incident_actions (incident_id, action_type, description, status, aut
 SELECT i.id, 'isolate_host', 'Aislamiento de red de PLC-PLANTA1 (microsegmentación)', 'done', TRUE,
        (SELECT id FROM users WHERE username='soc_manager'), now() - INTERVAL '23 hours', now() - INTERVAL '23 hours' + INTERVAL '2 minutes'
 FROM incidents i WHERE i.incident_code='INC-2025-00088'
+AND NOT EXISTS (SELECT 1 FROM incident_actions a WHERE a.incident_id = i.id AND a.action_type = 'isolate_host')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO incident_actions (incident_id, action_type, description, status, automated, performed_by, started_at, finished_at)
 SELECT i.id, 'block_ip', 'Bloqueo de 192.0.2.55 en perímetro e IDS', 'done', FALSE,
        (SELECT id FROM users WHERE username='soc_manager'), now() - INTERVAL '22 hours', now() - INTERVAL '22 hours' + INTERVAL '6 minutes'
 FROM incidents i WHERE i.incident_code='INC-2025-00088'
+AND NOT EXISTS (SELECT 1 FROM incident_actions a WHERE a.incident_id = i.id AND a.action_type = 'block_ip')
 ON CONFLICT DO NOTHING;
 
 -- ---------------------------------------------------------------------

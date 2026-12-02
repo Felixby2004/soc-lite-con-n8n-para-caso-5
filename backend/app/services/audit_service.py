@@ -306,8 +306,8 @@ class AuditService:
                 SELECT 1 FROM unnest(ARRAY[
                     occurred_at::text, (occurred_at AT TIME ZONE 'UTC')::text || '+00'
                 ]) AS stamp(value)
-                WHERE hash_self = encode(digest(hash_prev || stamp.value || coalesce(username, '')
-                    || module || action::text || coalesce(entity_id, '') || result::text, 'sha256'), 'hex')
+                WHERE hash_self = encode(sha256(convert_to(hash_prev || stamp.value || coalesce(username, '')
+                    || module || action::text || coalesce(entity_id, '') || result::text, 'UTF8')), 'hex')
             ) AS valid
             FROM entries ORDER BY id
         """), {"limit": limit})).all()
