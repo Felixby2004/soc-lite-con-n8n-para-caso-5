@@ -1,6 +1,6 @@
 import { t, useLanguage } from '@/i18n/language';
 /**
- * SOC-Lite · Página 404.
+ * Cyber Soft · Página 404.
  */
 import { Link } from 'react-router-dom';
 import { Compass } from 'lucide-react';

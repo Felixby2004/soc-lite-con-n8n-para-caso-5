@@ -1,7 +1,7 @@
 import { locale } from '@/i18n/locale';
 import { t, useLanguage } from '@/i18n/language';
 /**
- * SOC-Lite · Bitácora de auditoría (solo lectura, rastro inmutable).
+ * Cyber Soft · Bitácora de auditoría (solo lectura, rastro inmutable).
  * Filtros por usuario/módulo/acción/resultado/severidad/fechas, vista de diff
  * antes/después en modal, contadores por módulo y exportación CSV/XLSX.
  */

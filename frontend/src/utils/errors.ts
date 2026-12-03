@@ -1,5 +1,5 @@
 /**
- * SOC-Lite · Normalización de errores de la API.
+ * Cyber Soft · Normalización de errores de la API.
  * Traduce fallos de Axios/red a mensajes en español listos para toast.
  */
 import axios from 'axios';

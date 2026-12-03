@@ -1,4 +1,4 @@
--- SOC-Lite · Paso 2 de 3 · Poblar el esquema.
+-- Cyber Soft · Paso 2 de 3 · Poblar el esquema.
 -- Generado por scripts/build_supabase_sql.py. Ejecuta todo después del paso 1.
 BEGIN;
 

@@ -1,4 +1,4 @@
-"""SOC-Lite · Router de salud y observabilidad."""
+"""Cyber Soft · Router de salud y observabilidad."""
 from __future__ import annotations
 
 import httpx

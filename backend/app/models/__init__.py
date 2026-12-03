@@ -1,4 +1,4 @@
-"""SOC-Lite · Registro único de modelos ORM.
+"""Cyber Soft · Registro único de modelos ORM.
 
 Importar este módulo garantiza que todos los mappers estén configurados
 antes de resolver relaciones entre módulos.

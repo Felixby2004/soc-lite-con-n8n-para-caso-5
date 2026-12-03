@@ -1,5 +1,5 @@
 /**
- * SOC-Lite · API de alertas (contrato §3).
+ * Cyber Soft · API de alertas (contrato §3).
  */
 import { buildParams, http } from './client';
 import type { Paginated } from '@/types/common';

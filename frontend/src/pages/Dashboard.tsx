@@ -1,6 +1,6 @@
 import { t, useLanguage } from '@/i18n/language';
 /**
- * SOC-Lite · Dashboard de métricas.
+ * Cyber Soft · Dashboard de métricas.
  *
  * 8 tarjetas KPI + 7 visualizaciones Recharts. Cada widget se alimenta de un endpoint
  * del contrato §6 (ver docs/04-frontend.md para el mapeo widget → endpoint).

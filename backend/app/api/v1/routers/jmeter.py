@@ -1,4 +1,4 @@
-"""Evidencia archivada de los planes JMeter de SOC-Lite."""
+"""Evidencia archivada de los planes JMeter de Cyber Soft."""
 from __future__ import annotations
 
 import os

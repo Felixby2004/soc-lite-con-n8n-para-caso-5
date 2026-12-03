@@ -1,6 +1,6 @@
 import { t, useLanguage } from '@/i18n/language';
 /**
- * SOC-Lite · Modal accesible (role=dialog, cierre con Escape, focus trap básico)
+ * Cyber Soft · Modal accesible (role=dialog, cierre con Escape, focus trap básico)
  * y ConfirmDialog construido sobre él.
  */
 import { useCallback, useEffect, useRef, type ReactNode } from 'react';

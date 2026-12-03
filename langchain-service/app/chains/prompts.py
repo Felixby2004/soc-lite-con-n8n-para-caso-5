@@ -1,4 +1,4 @@
-"""SOC-Lite · Prompts versionados del agente de triaje.
+"""Cyber Soft · Prompts versionados del agente de triaje.
 
 El control fino de prompts es la razón por la que este servicio usa LangChain
 en lugar de un orquestador puramente visual (LangFlow): se versionan, se

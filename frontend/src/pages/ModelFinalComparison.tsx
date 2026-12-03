@@ -21,7 +21,7 @@ export function ModelFinalComparison({ runs }: { runs: RunSummary[] }): JSX.Elem
   const selected = algorithms.map((algorithm) => runs.find((run) => String(run.id) === chosen[algorithm]));
   const complete = selected.every((run) => run?.status === 'completed');
   const sameScope = complete && new Set(selected.map((run) => run?.configuration.scope)).size === 1;
-  const series: EvidenceSeries[] = compare.data ? [...compare.data.models.map((entry) => ({ id: `run-${entry.run_id}`, label: `${algorithmLabel[entry.algorithm]} · #${entry.run_id}`, metrics: entry })), { id: 'rules', label: 'Reglas SOC-Lite', metrics: compare.data.heuristic }] : [];
+  const series: EvidenceSeries[] = compare.data ? [...compare.data.models.map((entry) => ({ id: `run-${entry.run_id}`, label: `${algorithmLabel[entry.algorithm]} · #${entry.run_id}`, metrics: entry })), { id: 'rules', label: 'Reglas Cyber Soft', metrics: compare.data.heuristic }] : [];
   function exportCsv(): void {
     const data = compare.data;
     if (!data) return;

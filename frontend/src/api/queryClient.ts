@@ -1,5 +1,5 @@
 /**
- * SOC-Lite · Configuración de TanStack Query v5.
+ * Cyber Soft · Configuración de TanStack Query v5.
  * Políticas de caché y reintentos pensadas para un SOC con auto-refresh:
  * - `staleTime` bajo en métricas (30 s) para que el dashboard se sienta vivo.
  * - Sin reintentos en errores 4xx (permisos, validación): reintentar no ayuda.

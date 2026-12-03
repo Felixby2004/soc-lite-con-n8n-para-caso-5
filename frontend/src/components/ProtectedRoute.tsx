@@ -1,6 +1,6 @@
 import { t, useLanguage } from '@/i18n/language';
 /**
- * SOC-Lite · Rutas protegidas.
+ * Cyber Soft · Rutas protegidas.
  * Verifica la sesión y, opcionalmente, los permisos RBAC antes de renderizar la ruta.
  */
 import type { ReactNode } from 'react';

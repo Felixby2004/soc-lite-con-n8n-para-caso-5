@@ -1,6 +1,6 @@
-# Pruebas de rendimiento de consultas SOC-Lite
+# Pruebas de rendimiento de consultas Cyber Soft
 
-## Consultar la evidencia desde SOC-Lite
+## Consultar la evidencia desde Cyber Soft
 
 Ingresa como Administrador y abre **Administración → Rendimiento JMeter**.
 Elige **HTTP · API de Modelos** o **JDBC · PostgreSQL** y selecciona una ejecución

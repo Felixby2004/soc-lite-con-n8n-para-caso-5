@@ -1,4 +1,4 @@
-"""SOC-Lite · Esquemas Pydantic: alertas, enriquecimiento y triaje."""
+"""Cyber Soft · Esquemas Pydantic: alertas, enriquecimiento y triaje."""
 from __future__ import annotations
 
 from datetime import datetime

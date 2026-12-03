@@ -1,5 +1,5 @@
 /**
- * SOC-Lite · Tipos del dashboard y métricas KPI.
+ * Cyber Soft · Tipos del dashboard y métricas KPI.
  * Contrato: docs/00-contrato-api.md §6 (GET /dashboard/*) y esquema v_mttt_daily / v_analyst_workload.
  */
 import type { DateRange } from './common';

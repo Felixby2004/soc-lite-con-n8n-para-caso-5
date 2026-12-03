@@ -1,4 +1,4 @@
-# SOC-Lite · Stack tecnológico detallado
+# Cyber Soft · Stack tecnológico detallado
 
 > Justificación de cada elección: qué problema resuelve, por qué se eligió sobre las
 > alternativas y qué coste operativo implica para una PYME / organismo público.
@@ -48,7 +48,7 @@ en validación de datos y en librerías de reportes).
 
 ### 2.2 FastAPI 0.115
 
-| Ventaja | Impacto concreto en SOC-Lite |
+| Ventaja | Impacto concreto en Cyber Soft |
 |---|---|
 | `async` nativo sobre ASGI | Una instancia atiende ingesta + dashboard + triaje sin bloquearse |
 | Validación Pydantic v2 | El payload de Wazuh se valida y normaliza automáticamente |
@@ -227,8 +227,8 @@ Además, `extract_json()` recupera el objeto JSON incluso si el modelo añade pr
 | `abuseipdb_lookup` | AbuseIPDB API v2 | Score de abuso, nº de reportes, ISP, Tor | Gratuito hasta 1.000 consultas/día |
 | `virustotal_lookup` | VirusTotal API v3 | Detecciones por motor, reputación, país, ASN | Gratuito 4 req/min · 500/día |
 | `geoip_lookup` | MaxMind GeoLite2 **local** | País, ciudad, ASN | Gratuito (requiere registro) |
-| `wazuh_context` | Backend SOC-Lite | Historial de la regla y su tasa de FP | Interno |
-| `search_known_false_positives` | Backend SOC-Lite | **Memoria de incidentes** | Interno |
+| `wazuh_context` | Backend Cyber Soft | Historial de la regla y su tasa de FP | Interno |
+| `search_known_false_positives` | Backend Cyber Soft | **Memoria de incidentes** | Interno |
 | `mitre_lookup` | Catálogo local | Técnica y táctica ATT&CK | Interno |
 
 **Economía de contexto:** el prompt se limita a 8.192 tokens (`OLLAMA_NUM_CTX`) y el
@@ -294,7 +294,7 @@ y triar más del 95 % de las alertas.
 
 ### 8.4 Comparativa con alternativas comerciales
 
-| Aspecto | SOC-Lite | Cortex XSOAR | Splunk SOAR |
+| Aspecto | Cyber Soft | Cortex XSOAR | Splunk SOAR |
 |---|---|---|---|
 | Coste anual | 2–5,5 k USD | 50–150 k USD | 40–120 k USD |
 | Despliegue on-premise sin exfiltración | Sí | Sí | Sí |

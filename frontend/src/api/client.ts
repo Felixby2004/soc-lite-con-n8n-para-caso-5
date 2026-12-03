@@ -1,5 +1,5 @@
 /**
- * SOC-Lite · Cliente HTTP Axios.
+ * Cyber Soft · Cliente HTTP Axios.
  * - Adjunta el Bearer token en cada petición.
  * - Refresco automático en 401 con cola de reintentos y una única llamada de refresh.
  * - Cierre de sesión cuando el refresh falla (evento desacoplado que escucha AuthContext).
@@ -435,7 +435,7 @@ export interface DownloadedFile {
 export async function downloadBlob(
   url: string,
   params?: Record<string, unknown>,
-  fallbackFilename = 'soc-lite-reporte',
+  fallbackFilename = 'cyber-soft-reporte',
 ): Promise<DownloadedFile> {
   const response = await apiClient.get<Blob>(url, {
     params: buildParams(params),
@@ -453,7 +453,7 @@ export async function downloadBlob(
 export async function downloadBlobPost(
   url: string,
   body?: unknown,
-  fallbackFilename = 'soc-lite-reporte',
+  fallbackFilename = 'cyber-soft-reporte',
 ): Promise<DownloadedFile> {
   const response = await apiClient.post<Blob>(url, body, {
     responseType: 'blob',

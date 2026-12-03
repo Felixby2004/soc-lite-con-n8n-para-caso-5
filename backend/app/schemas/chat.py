@@ -1,4 +1,4 @@
-"""SOC-Lite · Contratos para el chat asistido por Gemini."""
+"""Cyber Soft · Contratos para el chat asistido por Gemini."""
 from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator

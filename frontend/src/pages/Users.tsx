@@ -1,6 +1,6 @@
 import { t, useLanguage } from '@/i18n/language';
 /**
- * SOC-Lite · Gestión de usuarios (CRUD + asignación de roles) con RBAC en la interfaz.
+ * Cyber Soft · Gestión de usuarios (CRUD + asignación de roles) con RBAC en la interfaz.
  */
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';

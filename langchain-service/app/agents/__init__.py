@@ -1,1 +1,1 @@
-"""SOC-Lite · microservicio de triaje."""
+"""Cyber Soft · microservicio de triaje."""

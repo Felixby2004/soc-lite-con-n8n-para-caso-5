@@ -1,4 +1,4 @@
-"""SOC-Lite · Router de autenticación (login, refresh, logout, perfil).
+"""Cyber Soft · Router de autenticación (login, refresh, logout, perfil).
 
 Cada operación de entrada/salida queda registrada en la bitácora de auditoría
 con módulo `auth`, usuario, fecha/hora, acción y resultado.

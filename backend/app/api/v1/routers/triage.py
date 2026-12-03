@@ -1,4 +1,4 @@
-"""SOC-Lite · Router de triaje: ejecución, consulta, retroalimentación y estadísticas."""
+"""Cyber Soft · Router de triaje: ejecución, consulta, retroalimentación y estadísticas."""
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone

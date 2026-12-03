@@ -1,4 +1,4 @@
-"""SOC-Lite · Configuración del microservicio de triaje."""
+"""Cyber Soft · Configuración del microservicio de triaje."""
 from __future__ import annotations
 
 from functools import lru_cache

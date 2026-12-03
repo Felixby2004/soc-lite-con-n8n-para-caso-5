@@ -1,5 +1,5 @@
 /**
- * SOC-Lite · API de la bitácora de auditoría (contrato §8).
+ * Cyber Soft · API de la bitácora de auditoría (contrato §8).
  */
 import { buildParams, downloadBlob, http } from './client';
 import type { DownloadedFile } from './client';
@@ -27,7 +27,7 @@ export async function exportLogs(query: AuditLogQuery & { format: 'csv' | 'xlsx'
   return downloadBlob(
     '/audit/logs/export',
     { ...rest, format },
-    `soc-lite-bitacora-${stamp}.${format}`,
+    `cyber-soft-bitacora-${stamp}.${format}`,
   );
 }
 

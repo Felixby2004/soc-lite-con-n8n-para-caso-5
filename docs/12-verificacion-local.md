@@ -54,7 +54,7 @@ La apertura ocurrió el **18/11/2026 a las 13:29:19, America/Lima**. La prueba n
 | M1 · Regresión logística | #3 | 57,59 % | 49,09 % | 60,00 % | 54,00 % | 20,74 % | 1,070 s |
 | M2 · Árbol de decisión | #4 | 51,27 % | 63,41 % | 57,78 % | 60,47 % | 11,11 % | 1,211 s |
 | M3 · Bosque aleatorio | #5 | 58,37 % | 47,76 % | 71,11 % | 57,14 % | 25,93 % | 35,703 s |
-| Reglas SOC-Lite | Misma prueba | 72,31 % | 83,33 % | 66,67 % | 74,07 % | 4,44 % | No aplica |
+| Reglas Cyber Soft | Misma prueba | 72,31 % | 83,33 % | 66,67 % | 74,07 % | 4,44 % | No aplica |
 
 AP significa Average Precision; la tasa de falsos positivos es FP/(FP+VN). Los tiempos corresponden al motor de entrenamiento, incluida persistencia de avances durante las búsquedas; la latencia total de UI/cola se registra por separado con las fechas de ejecución.
 

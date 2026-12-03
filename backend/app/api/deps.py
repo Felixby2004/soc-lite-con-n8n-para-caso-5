@@ -1,4 +1,4 @@
-"""SOC-Lite · Dependencias FastAPI: autenticación, RBAC y contexto de request."""
+"""Cyber Soft · Dependencias FastAPI: autenticación, RBAC y contexto de request."""
 from __future__ import annotations
 
 from collections.abc import Callable

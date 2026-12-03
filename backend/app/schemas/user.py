@@ -1,4 +1,4 @@
-"""SOC-Lite · Esquemas Pydantic: autenticación y usuarios/roles."""
+"""Cyber Soft · Esquemas Pydantic: autenticación y usuarios/roles."""
 from __future__ import annotations
 
 from datetime import datetime

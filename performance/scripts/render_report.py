@@ -19,7 +19,7 @@ checks={'http_dataset_semantically_equal_before_after':before==after,
         'days':before['days'],'eda_dataset_sha256':before['eda']['dataset_sha256'],'total_target_samples':sum(run['statistics'][0]['samples'] for run in runs),
         'total_target_errors':sum(run['statistics'][0]['errors'] for run in runs)}
 (evidence/'snapshot-checks.json').write_text(json.dumps(checks,ensure_ascii=False,indent=2),encoding='utf-8')
-lines=['# Resultados reales de JMeter · consultas SOC-Lite','',
+lines=['# Resultados reales de JMeter · consultas Cyber Soft','',
 '**Fecha: 18 de noviembre de2026 (America/Lima, UTC−05).** Se ejecutaron los dos planes, secuencialmente, con1/2/4 hilos. Son mediciones locales descriptivas de demostración, no capacidad productiva ni validación de eficacia de los modelos.','',
 '## Resumen por escenario','',
 'Las métricas excluyen PRECHECK, Smoke y Warmup. Una muestra es una solicitud HTTP o una consulta SQL JDBC. El TOTAL mezcla las rutas del plan; no sustituye el detalle por consulta.','',

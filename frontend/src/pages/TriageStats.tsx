@@ -1,6 +1,6 @@
 import { t, useLanguage } from '@/i18n/language';
 /**
- * SOC-Lite · Estadísticas y precisión del triaje automático.
+ * Cyber Soft · Estadísticas y precisión del triaje automático.
  *
  * Responde a la pregunta de gestión clave del caso de uso: *¿el LLM está acertando?*
  * Muestra la precisión frente a la validación humana, la distribución de veredictos,

@@ -1,4 +1,4 @@
-"""SOC-Lite · Servicio de reportes exportables (PDF · Word · Excel).
+"""Cyber Soft · Servicio de reportes exportables (PDF · Word · Excel).
 
 Genera tres tipos de reporte:
 * **operational** — volumen de alertas, MTTT/MTTR, top reglas y orígenes, incidentes del periodo.
@@ -207,7 +207,7 @@ class ReportService:
             bottomMargin=1.5 * cm,
             title=self._report_title(data),
             author=settings.COMPANY_NAME,
-            subject="Reporte de ciberseguridad SOC-Lite",
+            subject="Reporte de ciberseguridad Cyber Soft",
         )
         styles = getSampleStyleSheet()
         h1 = ParagraphStyle("h1", parent=styles["Heading1"], fontSize=18, textColor=colors.HexColor(COLOR_PRIMARY), spaceAfter=6)
@@ -225,7 +225,7 @@ class ReportService:
         elements.append(
             Paragraph(
                 f"Periodo analizado: <b>{self._fmt_dt(data['period']['from'])}</b> → <b>{self._fmt_dt(data['period']['to'])}</b> "
-                f"&nbsp;·&nbsp; Generado: {self._fmt_dt(data['generated_at'])} &nbsp;·&nbsp; SOC-Lite v{settings.APP_VERSION}",
+                f"&nbsp;·&nbsp; Generado: {self._fmt_dt(data['generated_at'])} &nbsp;·&nbsp; Cyber Soft v{settings.APP_VERSION}",
                 small,
             )
         )
@@ -420,7 +420,7 @@ class ReportService:
         elements.append(Spacer(1, 14))
         elements.append(
             Paragraph(
-                f"Documento generado automáticamente por SOC-Lite v{settings.APP_VERSION}. "
+                f"Documento generado automáticamente por Cyber Soft v{settings.APP_VERSION}. "
                 "Contiene información clasificada de seguridad — distribución restringida. "
                 "Trazabilidad: este reporte quedó registrado en la bitácora de auditoría con acción EXPORT.",
                 small,
@@ -469,7 +469,7 @@ class ReportService:
             run.font.bold = True
         meta = document.add_paragraph(
             f"Periodo: {self._fmt_dt(data['period']['from'])} → {self._fmt_dt(data['period']['to'])}\n"
-            f"Generado: {self._fmt_dt(data['generated_at'])} · SOC-Lite v{settings.APP_VERSION}\n"
+            f"Generado: {self._fmt_dt(data['generated_at'])} · Cyber Soft v{settings.APP_VERSION}\n"
             f"Clasificación: Uso interno — Información de seguridad"
         )
         meta.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -559,7 +559,7 @@ class ReportService:
             )
 
         footer = document.add_paragraph(
-            f"Generado automáticamente por SOC-Lite v{settings.APP_VERSION} · "
+            f"Generado automáticamente por Cyber Soft v{settings.APP_VERSION} · "
             f"{self._fmt_dt(data['generated_at'])} · Documento de uso interno."
         )
         footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -601,7 +601,7 @@ class ReportService:
         ws["A1"] = self._report_title(data)
         ws["A1"].font = title_font
         ws["A2"] = f"Periodo: {self._fmt_dt(data['period']['from'])} → {self._fmt_dt(data['period']['to'])}"
-        ws["A3"] = f"Generado: {self._fmt_dt(data['generated_at'])} · SOC-Lite v{settings.APP_VERSION}"
+        ws["A3"] = f"Generado: {self._fmt_dt(data['generated_at'])} · Cyber Soft v{settings.APP_VERSION}"
         rows = [
             ("Alertas totales", summary["alerts_total"]),
             ("Alertas pendientes", summary["alerts_pending"]),

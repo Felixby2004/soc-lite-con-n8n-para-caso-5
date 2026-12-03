@@ -1,4 +1,4 @@
-"""SOC-Lite · Servicio de triaje: orquesta el microservicio LangChain.
+"""Cyber Soft · Servicio de triaje: orquesta el microservicio LangChain.
 
 Flujo:
   1. Carga la alerta y su contexto (histórico, criticidad del activo, FPs conocidos).
@@ -282,7 +282,7 @@ class TriageService:
             incident_code=await self.db.scalar(select(func.next_incident_code())),
             title=(triage.summary[:250] if triage.summary else f"Alerta crítica {alert.rule_id}")[:255],
             description=(
-                f"Incidente generado automáticamente por SOC-Lite a partir de la alerta #{alert.id} "
+                f"Incidente generado automáticamente por Cyber Soft a partir de la alerta #{alert.id} "
                 f"(regla {alert.rule_id}, veredicto {triage.verdict.value}, confianza {triage.confidence}).\n\n"
                 f"Resumen LLM: {triage.summary}"
             ),

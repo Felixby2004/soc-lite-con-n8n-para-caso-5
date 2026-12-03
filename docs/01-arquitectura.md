@@ -1,4 +1,4 @@
-# SOC-Lite · Arquitectura del sistema
+# Cyber Soft · Arquitectura del sistema
 
 > **Caso de uso 1 — Triaje automático de alertas SOC (Crítico)**
 > Solución accesible para PYME / empresa mediana / organismo público que combina
@@ -20,7 +20,7 @@
 
 ### La propuesta
 
-**SOC-Lite** es una capa de triaje inteligente que se coloca **entre el SIEM y el analista**:
+**Cyber Soft** es una capa de triaje inteligente que se coloca **entre el SIEM y el analista**:
 
 ```
    Wazuh / OPNsense / Suricata
@@ -60,7 +60,7 @@ PostgreSQL          Slack/Telegram   osTicket       Dashboard React
 
 ### Encaje normativo
 
-| Marco | Control / función | Cómo lo cubre SOC-Lite |
+| Marco | Control / función | Cómo lo cubre Cyber Soft |
 |---|---|---|
 | **ISO/IEC 27001:2022** | A.8.15 Registro de eventos | Bitácora `audit_log` inmutable con encadenamiento sha256 |
 | | A.8.16 Actividades de seguimiento | Triaje y clasificación automatizada de eventos |

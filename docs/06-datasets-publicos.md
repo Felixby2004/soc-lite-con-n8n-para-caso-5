@@ -1,6 +1,6 @@
-# Datasets públicos para SOC-Lite
+# Datasets públicos para Cyber Soft
 
-> **Ámbito:** datasets y fuentes abiertas reutilizables en SOC-Lite — triaje automático de alertas (SIEM
+> **Ámbito:** datasets y fuentes abiertas reutilizables en Cyber Soft — triaje automático de alertas (SIEM
 > **Wazuh** + enriquecimiento de IOCs + razonamiento **LLM** con LangChain) — con persistencia en el esquema
 > PostgreSQL de `db/schema.sql` (`alerts`, `enrichment_data`, `triage_results`, `assets`, `incidents`) y
 > orquestación con **n8n**, *jobs* ETL y microservicio LLM.
@@ -23,7 +23,7 @@ indexada) · ❌ roto / no accesible.
   de traducción a alertas Wazuh/Suricata antes de entrar en `alerts`.
 - **Mordor** fue absorbido por **Security-Datasets**: `github.com/OTRF/mordor` sirve hoy el README de ese proyecto.
 
-| Dataset | Proveedor | URL oficial | Licencia | Tamaño / formato / año | Caso de uso en SOC-Lite |
+| Dataset | Proveedor | URL oficial | Licencia | Tamaño / formato / año | Caso de uso en Cyber Soft |
 |---|---|---|---|---|---|
 | ✅ **Loghub** (HDFS, BGL, Thunderbird, Windows, Linux, OpenSSH, Apache…) | LogPAI (CUHK) | [github.com/logpai/loghub](https://github.com/logpai/loghub) · ficheros [Zenodo 8196385](https://zenodo.org/records/8196385) | «Research or academic work» + citación (no comercial) | HDFS_v1 11.175.629 líneas/1,47 GiB (38,7 h); BGL 4.747.963/708,76 MiB; Thunderbird 211,2 M líneas/29,60 GiB; Windows 114,6 M/26,09 GiB; OpenSSH 655.146 | Pruebas de *parseo*, volumen y rendimiento de ingesta; **sin etiquetas de ataque** (salvo anomalías de fiabilidad) |
 | ✅ **AIT Log Data Set V2.1** | AIT (Austria) + TU Wien | [zenodo.org/records/19483937](https://zenodo.org/records/19483937) (v2.x DOI [5789064](https://doi.org/10.5281/zenodo.5789064)) | Acceso abierto; licencia específica **no verificada** | 8 testbeds, 137,1 GB, logs + PCAP + etiquetas JSON; ene–feb 2022; ataques de 40 min a 10 h | **Ground truth por línea**: escaneos nmap/WPScan/dirb, webshell (CVE-2020-24186), *password cracking*, escalada, RCE, exfiltración DNS |
@@ -52,7 +52,7 @@ También útiles: **Malware-Traffic-Analysis.net** (PCAP + IOCs, ⚠️) y **CTU
   `feed-metadata/defaults.json`: vía más rápida para poblar `enrichment_data`.
 - Registrar siempre `enrichment_data.provider` y guardar `raw_response` para auditoría (ISO 27001 A.8.15).
 
-| Dataset | Proveedor | URL oficial | Licencia | Tamaño / formato / año | Caso de uso en SOC-Lite |
+| Dataset | Proveedor | URL oficial | Licencia | Tamaño / formato / año | Caso de uso en Cyber Soft |
 |---|---|---|---|---|---|
 | ✅ **abuse.ch: URLhaus, Feodo Tracker, ThreatFox, MalwareBazaar, SSLBL** | abuse.ch AG + Spamhaus | [urlhaus.abuse.ch](https://urlhaus.abuse.ch/) · [feodotracker.abuse.ch](https://feodotracker.abuse.ch/) · [threatfox.abuse.ch](https://threatfox.abuse.ch/) · [bazaar.abuse.ch](https://bazaar.abuse.ch/) · [sslbl.abuse.ch](https://sslbl.abuse.ch/) · [ToU](https://abuse.ch/terms-of-use/) | Terms of Use abuse.ch (gratis no lucrativo; comercial vía Spamhaus) | CSV/API/texto; export MISP de hashes; plataformas activas desde 2015–2020 (fechas de inicio no verificadas) | IOCs de IP, dominio, URL, hash y JA3 para `enrichment_data` (`indicator_type`, `verdict`, `score`) |
 | ⚠️ **AlienVault OTX** | LevelBlue/AT&T | [otx.alienvault.com](https://otx.alienvault.com/) | ToS; *tier* gratuito (**detalle no verificado**) | API JSON + *pulses*; 2008–actualidad | Enriquecimiento multi-indicador y contexto de campaña (`provider='otx'`) |
@@ -73,7 +73,7 @@ También útiles: **Malware-Traffic-Analysis.net** (PCAP + IOCs, ⚠️) y **CTU
   by MaxMind»), CC BY-SA 4.0 sobre elementos protegibles, uso interno de negocio, **destrucción de versiones
   antiguas en 30 días** y prohibición de identificar hogares o personas.
 
-| Dataset | Proveedor | URL oficial | Licencia | Tamaño / formato / año | Caso de uso en SOC-Lite |
+| Dataset | Proveedor | URL oficial | Licencia | Tamaño / formato / año | Caso de uso en Cyber Soft |
 |---|---|---|---|---|---|
 | ✅ **AbuseIPDB API** | AbuseIPDB LLC | [abuseipdb.com/api](https://www.abuseipdb.com/api) · [docs v2](https://docs.abuseipdb.com/) | Terms of Use del sitio (**comercial no verificado**) | JSON; **1.000 consultas/día** gratis y 3.000/día *webmaster* (verificado); APIv1 retirada el 2020-02-01 | `enrichment_data.provider='abuseipdb'`: `score`, `malicious_count`, país, ASN |
 | ✅ **VirusTotal API** | Google | [docs.virustotal.com](https://docs.virustotal.com/reference/public-vs-premium-api) | API pública **solo no comercial**; **cuotas exactas no verificadas** | JSON (IP, dominio, URL, fichero, comportamiento) | `malicious_count`, `total_engines` y veredicto por indicador |
@@ -87,7 +87,7 @@ También útiles: **Malware-Traffic-Analysis.net** (PCAP + IOCs, ⚠️) y **CTU
 
 ## 4. Corpus para evaluación y entrenamiento de LLM en triaje
 
-| Corpus | Proveedor | URL oficial | Licencia | Tamaño / formato / año | Caso de uso en SOC-Lite |
+| Corpus | Proveedor | URL oficial | Licencia | Tamaño / formato / año | Caso de uso en Cyber Soft |
 |---|---|---|---|---|---|
 | ✅ **CyberMetric** | Óbuda University y colaboradores | [github.com/cybermetric/CyberMetric](https://github.com/cybermetric/CyberMetric) | **no verificado** (consultar `LICENSE`) | 10.000 preguntas en tamaños 80/500/2.000/10.000, generadas con RAG y verificadas por expertos; 2024 (IEEE CSR) | *Gate* de calidad del modelo antes de producción y comparación entre versiones |
 | ✅ **CTIBench** | RIT (Alam, Bhusal, Nguyen, Rastogi) | [arXiv:2406.07599](https://arxiv.org/abs/2406.07599) (NeurIPS 2024 D&B) | Artículo CC BY-NC-SA 4.0; **dataset no verificado**; `github.com/xashru/ctibench` devolvió **404** | Tareas de CTI (CVE-CWE-CVSS, mapeo ATT&CK, QA); 2024 (v3 nov. 2024) | Medir competencia en tareas CTI análogas al triaje |
@@ -106,11 +106,11 @@ También útiles: **Malware-Traffic-Analysis.net** (PCAP + IOCs, ⚠️) y **CTU
 - **SOREL-20M** y **MOTIF** entregan muestras **«desarmadas»** (no ejecutables) y *features* listas; en SOREL
   **los benignos no son públicos**, lo que sesga cualquier clasificador entrenado con ellos.
 
-| Dataset | Proveedor | URL oficial | Licencia | Tamaño / formato / año | Caso de uso en SOC-Lite |
+| Dataset | Proveedor | URL oficial | Licencia | Tamaño / formato / año | Caso de uso en Cyber Soft |
 |---|---|---|---|---|---|
 | ✅ **MalwareBazaar** | abuse.ch | [bazaar.abuse.ch](https://bazaar.abuse.ch/) · [export MISP](https://bazaar.abuse.ch/downloads/misp/) | ToU abuse.ch (no comercial gratuito) | Muestras + hashes + MISP; 2020–actualidad | Hashes de alertas EDR/Sysmon → `enrichment_data` con familia y *tags* |
 | ⚠️ **MalShare** | MalShare | [malshare.com](https://malshare.com/) | «Free» con clave de API (**no verificado**) | API + `malshare.current.all.txt` (verificado vía MISP); 2014–actualidad | *Feed* de hashes conocidos maliciosos |
-| ⚠️ **theZoo + VX-Underground + VirusShare** | Comunidad / VX-Underground / VirusShare | [theZoo](https://github.com/ytisf/theZoo) (✅ 200) · [vx-underground.org](https://vx-underground.org/) · [virusshare.com](https://virusshare.com/) | theZoo: GPL-3.0 para la herramienta, **la licencia NO cubre las muestras**; resto **no verificado** | Malware **vivo** cifrado en ZIP con contraseña y hashes; 2012–2021 | **Solo laboratorio aislado**; para SOC-Lite basta hash + metadatos |
+| ⚠️ **theZoo + VX-Underground + VirusShare** | Comunidad / VX-Underground / VirusShare | [theZoo](https://github.com/ytisf/theZoo) (✅ 200) · [vx-underground.org](https://vx-underground.org/) · [virusshare.com](https://virusshare.com/) | theZoo: GPL-3.0 para la herramienta, **la licencia NO cubre las muestras**; resto **no verificado** | Malware **vivo** cifrado en ZIP con contraseña y hashes; 2012–2021 | **Solo laboratorio aislado**; para Cyber Soft basta hash + metadatos |
 | ✅ **EMBER** | Elastic (Endgame) | [github.com/elastic/ember](https://github.com/elastic/ember) · [descarga 2018](https://ember.elastic.co/ember_dataset_2018_2.tar.bz2) | Licencia del repositorio **no verificada**; citar [arXiv:1804.04637](https://arxiv.org/abs/1804.04637) | EMBER2017: 1,1 M PE (v1); EMBER2018: 1 M PE (v2); JSON + vectorizado | *Baseline* de clasificación de PE para `risk_score` y enriquecimiento de hashes |
 | ✅ **SOREL-20M** | Sophos + ReversingLabs | [github.com/sophos/SOREL-20M](https://github.com/sophos/SOREL-20M) · S3 `s3://sorel-20m/09-DEC-2020/` | Código Apache-2.0; **datos con Terms and Conditions of Use** (PDF en el repo) | ~**8 TB** de binarios desarmados; `meta.db` 3,5 GB; *features* LightGBM 113/22/37 GB; muestras ≤ dic-2020 | Etiquetas por *timestamp* para simular *concept drift*; recordar el sesgo por ausencia de benignos |
 | ✅ **MOTIF** | Booz Allen Hamilton | [github.com/boozallen/MOTIF](https://github.com/boozallen/MOTIF) | «Terms of licensing» del repo (**no verificado**) | 3.095 PE desarmados de **454 familias** + alias + EMBER v2; `MOTIF.7z` 1,47 GB cifrado; informes 2016-01-01→2021-01-01 | *Ground truth* de familia: evaluar atribución del LLM y normalizar alias |
@@ -121,7 +121,7 @@ También útiles: **Malware-Traffic-Analysis.net** (PCAP + IOCs, ⚠️) y **CTU
 
 ## 6. Phishing, correo y fraude
 
-| Dataset | Proveedor | URL oficial | Licencia | Tamaño / formato / año | Caso de uso en SOC-Lite |
+| Dataset | Proveedor | URL oficial | Licencia | Tamaño / formato / año | Caso de uso en Cyber Soft |
 |---|---|---|---|---|---|
 | ✅ **PhishTank** | Cisco Talos | [phishtank.org](https://phishtank.org/) · [API](https://phishtank.org/developer_info.php) | EULA de Cisco | API + histórico (IDs >9,5 M observados); 2006–actualidad | Verificar URL de correo reportado antes de abrir incidente |
 | ✅ **OpenPhish (feed público)** | OpenPhish | [feed.txt](https://raw.githubusercontent.com/openphish/public_feed/refs/heads/main/feed.txt) | **no verificado** (existe *tier* comercial) | Lista de URLs activas, actualización frecuente | *Watchlist* para correlar con alertas de proxy |
@@ -139,7 +139,7 @@ También útiles: **Malware-Traffic-Analysis.net** (PCAP + IOCs, ⚠️) y **CTU
 - Combinación recomendada de priorización: **CVSS (NVD) + EPSS + CISA KEV** ⇒ `alerts.risk_score` y severidad
   mínima `high` cuando el CVE está en KEV.
 
-| Dataset | Proveedor | URL oficial | Licencia | Tamaño / formato / año | Caso de uso en SOC-Lite |
+| Dataset | Proveedor | URL oficial | Licencia | Tamaño / formato / año | Caso de uso en Cyber Soft |
 |---|---|---|---|---|---|
 | ✅ **NVD (feeds + API 2.0)** | NIST | [nvd.nist.gov](https://nvd.nist.gov/) · [API](https://nvd.nist.gov/developers/vulnerabilities) | Dominio público (NIST); **límites de tasa no verificados** | JSON 2.0 + API; 2002–actualidad | CVSS y descripción de CVE: `enrichment_data.indicator_type='cve'` y `risk_score` |
 | ⚠️ **CVE Program / cvelistV5** | MITRE + CNAs | [cve.org](https://www.cve.org/) · [cvelistV5](https://github.com/CVEProject/cvelistV5) | Términos CVE (**no verificado**) | JSON 5.x por CVE; 1999–actualidad | Fuente primaria de identificadores y texto para RAG |
@@ -159,18 +159,18 @@ de *atomics*; (2) registro `(test_id, técnica, host, inicio, fin)`; (3) *job* E
 negativas realistas (administración remota, inventario, *backups*) con el *plugin* `human` de Caldera o
 *scripts* propios, únicos datos que permiten estimar la tasa de FP de forma honesta.
 
-| Fuente / generador | Proveedor | URL oficial | Licencia | Formato / año | Caso de uso en SOC-Lite |
+| Fuente / generador | Proveedor | URL oficial | Licencia | Formato / año | Caso de uso en Cyber Soft |
 |---|---|---|---|---|---|
 | ✅ **Atomic Red Team** | Red Canary | [github.com/redcanaryco/atomic-red-team](https://github.com/redcanaryco/atomic-red-team) · [atomicredteam.io](https://atomicredteam.io/) | Licencia en `LICENSE.txt` (**no verificada**) | YAML + *scripts*; **1878** *atomics* mapeados a ATT&CK (contador verificado) | Generar telemetría etiquetada por técnica (conjunto S2) |
 | ✅ **MITRE/Apache Caldera** | MITRE → Apache Software Foundation | [github.com/apache/caldera](https://github.com/apache/caldera) (el antiguo `mitre/caldera` redirige) · [caldera.apache.org](https://caldera.apache.org/) | Apache-2.0 | Python; servidor C2 + *plugins* (`atomic`, `emu`, `human`, `debrief`); v5.x | Emulación automatizada y generación de ruido benigno (`human`) |
 | ✅ **Stratus Red Team** | Datadog | [github.com/DataDog/stratus-red-team](https://github.com/DataDog/stratus-red-team) · [stratus-red-team.cloud](https://stratus-red-team.cloud/) | Licencia del repo (**no verificada**) | Binario Go; AWS/Azure/GCP/Entra ID/K8s; 2021–actualidad | Emulación cloud con guías publicadas de integración con **Wazuh** |
 | ⚠️ **Splunk Attack Range + DetectionLab** | Splunk; Chris Long | [attack_range](https://github.com/splunk/attack_range) · [DetectionLab](https://github.com/clong/DetectionLab) | Apache-2.0 y MIT (**no verificados**) | Terraform/Ansible/Vagrant; 2018–2023 | Laboratorios reproducibles que vuelcan EVTX/Sysmon etiquetados |
 | ⚠️ **VECTR + Atomic Operator / Invoke-AtomicRedTeam** | SecurityRisk Advisors; comunidad; Red Canary | [VECTR](https://github.com/SecurityRiskAdvisor/VECTR) · [atomic-operator](https://github.com/kyuz0/atomic-operator) · [invoke-atomicredteam](https://github.com/redcanaryco/invoke-atomicredteam) | **no verificadas** | Aplicación web; Python; PowerShell; 2019–actualidad | Registro de campañas *purple team* y ejecución programática desde el ETL |
-| ⚠️ **MITRE Engenuity ATT&CK Evaluations + scripts propios** | MITRE Engenuity; SOC-Lite | [evals.mitre-engenuity.org](https://evals.mitre-engenuity.org/) · `tcpreplay`, `scapy`, `Winlogbeat-Bulk-Read.ps1` | Términos MITRE; interna | Informes + PCAP/EVTX; 2018–actualidad | Planes de emulación realistas y *replay* reproducible hacia Wazuh/Suricata |
+| ⚠️ **MITRE Engenuity ATT&CK Evaluations + scripts propios** | MITRE Engenuity; Cyber Soft | [evals.mitre-engenuity.org](https://evals.mitre-engenuity.org/) · `tcpreplay`, `scapy`, `Winlogbeat-Bulk-Read.ps1` | Términos MITRE; interna | Informes + PCAP/EVTX; 2018–actualidad | Planes de emulación realistas y *replay* reproducible hacia Wazuh/Suricata |
 
 ---
 
-## 9. Integración con SOC-Lite (esquema PostgreSQL y componentes)
+## 9. Integración con Cyber Soft (esquema PostgreSQL y componentes)
 
 | Dataset(s) | Tabla destino | Componente | Mapeo concreto |
 |---|---|---|---|
@@ -309,5 +309,5 @@ las URLs marcadas ⚠️ en las tablas**: no comprobadas con carga directa, veri
 - **Decisiones accionables:** *ground truth* = **CSE-CIC-IDS2018 + AIT-LDS v2.1 + AIT-ADS + OTRF Security-Datasets**;
   contexto y priorización = **ATT&CK STIX + Mappings Explorer + CISA KEV/EPSS**; `enrichment_data` =
   **abuse.ch + MISP + GeoLite2 + RIRs**; telemetría etiquetada propia = **Atomic Red Team / Stratus Red Team /
-  Caldera**; y **evitar** Alexa, NSL-KDD, muestras vivas de malware y todo *free tier* no comercial si SOC-Lite
+  Caldera**; y **evitar** Alexa, NSL-KDD, muestras vivas de malware y todo *free tier* no comercial si Cyber Soft
   se explota comercialmente.

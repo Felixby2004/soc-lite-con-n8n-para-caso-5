@@ -1,4 +1,4 @@
-# SOC-Lite · Modelo de datos PostgreSQL y datos semilla
+# Cyber Soft · Modelo de datos PostgreSQL y datos semilla
 
 Archivos: [`db/schema.sql`](../db/schema.sql) · [`db/seed.sql`](../db/seed.sql) · [`db/synthetic_data.sql`](../db/synthetic_data.sql)
 

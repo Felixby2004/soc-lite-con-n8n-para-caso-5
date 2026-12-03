@@ -1,4 +1,4 @@
-"""SOC-Lite · Esquemas Pydantic: comunes (paginación, errores, filtros)."""
+"""Cyber Soft · Esquemas Pydantic: comunes (paginación, errores, filtros)."""
 from __future__ import annotations
 
 from datetime import datetime

@@ -1,4 +1,4 @@
-"""SOC-Lite · Aplicación FastAPI principal.
+"""Cyber Soft · Aplicación FastAPI principal.
 
 Punto de entrada del backend. Ensambla:
   * middleware (CORS, cabeceras de seguridad, bitácora de auditoría),
@@ -30,7 +30,7 @@ from app.middleware.audit_middleware import AuditMiddleware, SecurityHeadersMidd
 logger = logging.getLogger("soclite")
 
 DESCRIPTION = """
-**SOC-Lite** — Triaje automático de alertas SOC con orquestación low-code (n8n) y
+**Cyber Soft** — Triaje automático de alertas SOC con orquestación low-code (n8n) y
 razonamiento LLM (LangChain + Ollama local).
 
 *Reduce la fatiga de alertas priorizando y enriqueciendo los eventos del SIEM
@@ -89,7 +89,7 @@ app = FastAPI(
     redoc_url="/redoc" if settings.ENVIRONMENT != "production" else None,
     openapi_url="/openapi.json" if settings.ENVIRONMENT != "production" else None,
     lifespan=lifespan,
-    contact={"name": "Equipo SOC-Lite"},
+    contact={"name": "Equipo Cyber Soft"},
     license_info={"name": "Uso interno"},
 )
 

@@ -1,5 +1,5 @@
 /**
- * SOC-Lite · Punto de entrada de la SPA.
+ * Cyber Soft · Punto de entrada de la SPA.
  * Monta React 18 en modo estricto con los proveedores globales:
  * Router → QueryClientProvider → AuthProvider → ToastProvider.
  */

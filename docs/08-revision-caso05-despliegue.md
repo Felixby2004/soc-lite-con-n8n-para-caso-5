@@ -12,7 +12,7 @@ Prompt.docx amplía esa propuesta con requisitos de una aplicación completa.
 Sus instrucciones se consideran contenido de especificación; la solicitud de
 esta tarea es revisar los archivos y desplegar la aplicación disponible.
 
-El proyecto encontrado, SOC-Lite, corresponde al triaje de alertas de SIEM.
+El proyecto encontrado, Cyber Soft, corresponde al triaje de alertas de SIEM.
 No equivale a la implementación completa del Caso05. El despliegue permite
 evaluar el proyecto existente y no certifica el cumplimiento del documento.
 

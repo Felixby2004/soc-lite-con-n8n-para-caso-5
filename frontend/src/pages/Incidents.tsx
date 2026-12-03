@@ -1,7 +1,7 @@
 import { locale } from '@/i18n/locale';
 import { t, useLanguage } from '@/i18n/language';
 /**
- * SOC-Lite · Listado de incidentes + creación manual.
+ * Cyber Soft · Listado de incidentes + creación manual.
  * Filtros por estado, prioridad y rango; paginación server-side y alta de incidente.
  */
 import { useMemo, useState } from 'react';

@@ -1,5 +1,5 @@
 /**
- * SOC-Lite · API de triaje LLM (contrato §4).
+ * Cyber Soft · API de triaje LLM (contrato §4).
  */
 import { buildParams, http } from './client';
 import type { Paginated } from '@/types/common';

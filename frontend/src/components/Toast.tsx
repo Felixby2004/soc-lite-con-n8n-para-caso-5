@@ -1,6 +1,6 @@
 import { t, useLanguage } from '@/i18n/language';
 /**
- * SOC-Lite · Sistema de notificaciones (toasts).
+ * Cyber Soft · Sistema de notificaciones (toasts).
  * `<ToastProvider>` escucha el evento de ventana `soclite:toast` que emite la capa
  * Axios (`api/client.ts`), por lo que no existe acoplamiento entre la capa de red y React.
  */

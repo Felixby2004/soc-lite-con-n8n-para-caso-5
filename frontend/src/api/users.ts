@@ -1,5 +1,5 @@
 /**
- * SOC-Lite · API de usuarios (contrato §2). Permiso: users:read|write|delete.
+ * Cyber Soft · API de usuarios (contrato §2). Permiso: users:read|write|delete.
  */
 import { buildParams, http } from './client';
 import type { Paginated } from '@/types/common';

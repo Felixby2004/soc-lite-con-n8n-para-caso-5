@@ -15,7 +15,7 @@ mediante `DEMO_MODE=true` y su puntaje es independiente de los indicadores IP.
 
 **Ver evidencia** muestra los puntos de cada regla, la cantidad de registros
 disponibles al evaluar el acceso y el perfil actual. Con permiso de alertas
-puedes abrir la alerta asociada y solicitar el triaje de SOC Lite. En modo
+puedes abrir la alerta asociada y solicitar el triaje de Cyber Soft. En modo
 demo, el proveedor de triaje es simulado. Con LangChain y Ollama configurados,
 el agente usa el resumen de señales de la alerta para explicar el caso y
 sugerir acciones. La ingesta crea alertas para revisión humana.
@@ -145,7 +145,7 @@ a su fecha. Las decisiones previamente guardadas conservan su puntaje.
 El [flujo de n8n](../n8n/soc_lite_access_monitoring_workflow.json) consulta cada
 cinco minutos un adaptador HTTP de VPN o Active Directory. Configura la URL
 del adaptador y sus credenciales en **Consultar accesos de VPN o AD**, y una
-credencial Header Auth con `X-Ingest-Key` en **Enviar a SOC Lite**.
+credencial Header Auth con `X-Ingest-Key` en **Enviar a Cyber Soft**.
 El adaptador entrega lotes normalizados y puede volver a incluir eventos ya
 enviados. El flujo viene inactivo. Se requiere un adaptador para la fuente
 real. La muestra pública OpenSSH de **Datos reales** usa su propio módulo y

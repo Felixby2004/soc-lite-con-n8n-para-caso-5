@@ -1,4 +1,4 @@
-"""SOC-Lite · Modelos ORM: RBAC (usuarios, roles, permisos) y sesiones."""
+"""Cyber Soft · Modelos ORM: RBAC (usuarios, roles, permisos) y sesiones."""
 from __future__ import annotations
 
 from datetime import datetime, timezone

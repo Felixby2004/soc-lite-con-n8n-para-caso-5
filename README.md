@@ -1,6 +1,6 @@
-# SOC-Lite · Monitoreo de accesos y triaje de alertas
+# Cyber Soft · Monitoreo de accesos y triaje de alertas
 
-SOC-Lite es el prototipo del Caso 05 para un centro de operaciones de seguridad. Reúne alertas e incidentes, registra accesos de VPN y Active Directory, y compara detectores de accesos anómalos. La interfaz ofrece tema claro y oscuro, español e inglés, y un asistente con escritura, dictado y lectura de respuestas en navegadores compatibles. La bitácora registra la actividad por usuario y encadena sus registros con SHA-256.
+Cyber Soft es el prototipo del Caso 05 para un centro de operaciones de seguridad. Reúne alertas e incidentes, registra accesos de VPN y Active Directory, y compara detectores de accesos anómalos. La interfaz ofrece tema claro y oscuro, español e inglés, y un asistente con escritura, dictado y lectura de respuestas en navegadores compatibles. La bitácora registra la actividad por usuario y encadena sus registros con SHA-256.
 
 | Componente | Tecnología | Despliegue |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ En **SQL Editor → New query**, selecciona el rol `postgres`. En GitHub pulsa *
 | --- | --- | --- |
 | 1. Crear el esquema | [supabase-init.sql](db/supabase-init.sql) | El mensaje `Esquema soclite listo` y las tablas `soclite.users` y `soclite.research_access_samples`. |
 | 2. Poblar las tablas | [supabase-seed.sql](db/supabase-seed.sql) | `desarrollo: 840`, `validacion: 180`, `prueba: 180`, `total: 1200`. Este paso también carga roles, permisos, activos y alertas de demostración. |
-| 3. Preparar los accesos | [supabase-credentials.sql](db/supabase-credentials.sql) | `postgres_password` para Vercel y `admin_password` para ingresar como `admin` a SOC-Lite. Si el paso solicita `pgcrypto`, actívalo en **Database → Extensions** y vuelve a ejecutarlo. |
+| 3. Preparar los accesos | [supabase-credentials.sql](db/supabase-credentials.sql) | `postgres_password` para Vercel y `admin_password` para ingresar como `admin` a Cyber Soft. Si el paso solicita `pgcrypto`, actívalo en **Database → Extensions** y vuelve a ejecutarlo. |
 
 Si ya ejecutaste la versión anterior, puedes repetir los pasos en el mismo proyecto. El poblamiento evita duplicados y conserva los registros existentes. En el paso 3 un valor `NULL` indica que esa contraseña ya existía y se conservó. Si necesitas recuperarla, vuelve a ejecutar el archivo completo cambiando únicamente los argumentos de la última línea. Usa `(true, false)` para generar otra contraseña de PostgreSQL o `(false, true)` para generar otra contraseña del administrador de la web. Actualiza Vercel si cambiaste la contraseña de PostgreSQL.
 
@@ -74,7 +74,7 @@ SOC_LITE_WEB_URL = "https://<TU-PROYECTO>.vercel.app"
 ```
 
 3. Pulsa **Deploy**. Copia la URL asignada, configúrala como `STREAMLIT_ENGINE_URL` en Vercel y vuelve a desplegar Vercel si cambiaste ese valor. [Despliegue de Streamlit Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy) · [Configuración de Secrets](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/secrets-management)
-4. En Streamlit confirma el mensaje **Resultados verificados en la API de SOC-Lite**. La app consulta `/api/v1/access/models/published-comparison`, coteja la huella del dataset y verifica los conteos por partición de Supabase. El enlace **Abrir SOC-Lite** conduce al módulo de modelos en la web.
+4. En Streamlit confirma el mensaje **Resultados verificados en la API de Cyber Soft**. La app consulta `/api/v1/access/models/published-comparison`, coteja la huella del dataset y verifica los conteos por partición de Supabase. El enlace **Abrir Cyber Soft** conduce al módulo de modelos en la web.
 
 Streamlit usa la URL pública de FastAPI, sin credenciales de PostgreSQL ni claves de Supabase. El endpoint de investigación solo entrega evidencia sintética y conteos agregados. Si la API queda temporalmente inaccesible, Streamlit indica el fallo y muestra la evidencia incluida en GitHub.
 

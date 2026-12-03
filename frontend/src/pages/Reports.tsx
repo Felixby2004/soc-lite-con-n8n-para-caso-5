@@ -1,6 +1,6 @@
 import { t, useLanguage } from '@/i18n/language';
 /**
- * SOC-Lite · Pantalla de reportes exportables.
+ * Cyber Soft · Pantalla de reportes exportables.
  *
  * Permite generar los tres reportes del contrato (§7) en PDF, Word (docx), Excel (xlsx)
  * y CSV, y descargar cualquier artefacto del historial. Toda generación queda registrada
@@ -504,7 +504,7 @@ export function Reports(): JSX.Element {
             }}
             emptyTitle="Todavía no se han generado reportes"
             emptyDescription="Usa el generador para crear el primer reporte operativo, gerencial o de auditoría."
-            caption="Historial de reportes generados por SOC-Lite"
+            caption="Historial de reportes generados por Cyber Soft"
           />
         )}
       </section>

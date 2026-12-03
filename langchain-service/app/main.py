@@ -1,4 +1,4 @@
-"""SOC-Lite · Microservicio de triaje con LangChain.
+"""Cyber Soft · Microservicio de triaje con LangChain.
 
 Expone un único endpoint funcional (`POST /triage`) consumido por el backend
 FastAPI y por n8n, más endpoints de salud y de introspección. **Nunca se expone
@@ -46,7 +46,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="SOC-Lite · Servicio de triaje LLM",
+    title="Cyber Soft · Servicio de triaje LLM",
     description=(
         "Agente LangChain con herramientas de inteligencia de amenazas que clasifica, "
         "enriquece y prioriza alertas de SIEM. Inferencia local con Ollama por defecto."

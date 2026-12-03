@@ -1,4 +1,4 @@
-# Resultados reales de JMeter · consultas SOC-Lite
+# Resultados reales de JMeter · consultas Cyber Soft
 
 **Fecha: 18 de noviembre de 2026 (America/Lima, UTC−05).** Se ejecutaron los dos planes, secuencialmente, con 1/2/4 hilos. Son mediciones locales descriptivas de demostración, no capacidad productiva ni validación de eficacia de los modelos.
 

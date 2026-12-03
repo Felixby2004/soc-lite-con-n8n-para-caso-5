@@ -1,4 +1,4 @@
-"""SOC-Lite · Configuración de logging estructurado (JSON para SIEM)."""
+"""Cyber Soft · Configuración de logging estructurado (JSON para SIEM)."""
 from __future__ import annotations
 
 import json

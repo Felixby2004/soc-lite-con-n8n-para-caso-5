@@ -1,5 +1,5 @@
 /**
- * SOC-Lite · Contexto de autenticación y RBAC de la interfaz.
+ * Cyber Soft · Contexto de autenticación y RBAC de la interfaz.
  *
  * Responsabilidades:
  * - Restaurar la sesión persistida (tokens + perfil) al arrancar la SPA.

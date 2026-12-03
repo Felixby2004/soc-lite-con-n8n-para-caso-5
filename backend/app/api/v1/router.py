@@ -1,4 +1,4 @@
-"""SOC-Lite · Agregador de routers de la API v1."""
+"""Cyber Soft · Agregador de routers de la API v1."""
 from fastapi import APIRouter
 
 from app.api.v1.routers import (

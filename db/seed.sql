@@ -1,5 +1,5 @@
 -- =====================================================================
--- SOC-Lite · Datos semilla (seed) — idempotente
+-- Cyber Soft · Datos semilla (seed) — idempotente
 -- Ejecutar: psql -U soclite -d soclite -f db/seed.sql
 -- Credenciales demo (CAMBIAR EN PRODUCCIÓN):
 --   admin / Admin123!     soc_manager / Manager123!
@@ -83,7 +83,7 @@ WHERE r.code = 'viewer' ON CONFLICT DO NOTHING;
 -- 3. USUARIOS DEMO  (bcrypt vía pgcrypto)
 -- ---------------------------------------------------------------------
 INSERT INTO soclite.users (username, email, full_name, hashed_password, department, phone, is_system) VALUES
- ('admin','admin@example.org','Administrador SOC-Lite', crypt('Admin123!', gen_salt('bf',12)), 'TI / Seguridad','+56 2 2345 6700', TRUE),
+ ('admin','admin@example.org','Administrador Cyber Soft', crypt('Admin123!', gen_salt('bf',12)), 'TI / Seguridad','+56 2 2345 6700', TRUE),
  ('soc_manager','manager@example.org','Rodrigo Salinas (Jefe SOC)', crypt('Manager123!', gen_salt('bf',12)), 'Ciberseguridad','+56 2 2345 6701', FALSE),
  ('analista1','analista1@example.org','Ana Torres', crypt('Analyst123!', gen_salt('bf',12)), 'Ciberseguridad','+56 2 2345 6702', FALSE),
  ('analista2','analista2@example.org','Luis Paredes', crypt('Analyst123!', gen_salt('bf',12)), 'Ciberseguridad','+56 2 2345 6703', FALSE),

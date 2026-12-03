@@ -1,4 +1,4 @@
-"""SOC-Lite · Router de alertas: ingesta (webhook), consulta, actualización y timeline."""
+"""Cyber Soft · Router de alertas: ingesta (webhook), consulta, actualización y timeline."""
 from __future__ import annotations
 
 import logging
@@ -478,7 +478,7 @@ async def get_timeline(alert_id: int, db: DbSession, current: AlertReader) -> li
         TimelineEvent(
             occurred_at=alert.ingested_at,
             event_type="ingest",
-            title="Ingesta en SOC-Lite",
+            title="Ingesta en Cyber Soft",
             detail=f"Origen {alert.source_type.value if hasattr(alert.source_type, 'value') else alert.source_type}",
         ),
     ]

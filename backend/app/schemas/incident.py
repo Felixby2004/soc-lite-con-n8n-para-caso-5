@@ -1,4 +1,4 @@
-"""SOC-Lite · Esquemas Pydantic: incidentes."""
+"""Cyber Soft · Esquemas Pydantic: incidentes."""
 from __future__ import annotations
 
 from datetime import datetime

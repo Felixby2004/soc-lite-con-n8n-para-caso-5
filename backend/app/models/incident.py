@@ -1,4 +1,4 @@
-"""SOC-Lite · Modelos ORM: incidentes y acciones de respuesta."""
+"""Cyber Soft · Modelos ORM: incidentes y acciones de respuesta."""
 from __future__ import annotations
 
 from datetime import datetime

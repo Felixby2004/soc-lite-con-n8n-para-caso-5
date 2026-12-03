@@ -1,4 +1,4 @@
-"""SOC-Lite · Servicio de bitácora de auditoría.
+"""Cyber Soft · Servicio de bitácora de auditoría.
 
 Responsabilidad única: construir y persistir eventos de auditoría con el
 esquema normativo exigido — **usuario, fecha, hora, módulo, acción y resultado**

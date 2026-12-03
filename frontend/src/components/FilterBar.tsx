@@ -1,6 +1,6 @@
 import { t, useLanguage } from '@/i18n/language';
 /**
- * SOC-Lite · Barra de filtros reutilizable.
+ * Cyber Soft · Barra de filtros reutilizable.
  * `FilterBar` dispone los controles en una rejilla responsive y ofrece un botón de
  * limpieza; `FilterField` es el contenedor con etiqueta de cada control.
  */

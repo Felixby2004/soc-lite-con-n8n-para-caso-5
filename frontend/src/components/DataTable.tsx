@@ -1,7 +1,7 @@
 import { locale } from '@/i18n/locale';
 import { t, useLanguage } from '@/i18n/language';
 /**
- * SOC-Lite · DataTable genérica con ordenamiento, paginación server-side,
+ * Cyber Soft · DataTable genérica con ordenamiento, paginación server-side,
  * selección múltiple, estados de carga/vacío y accesibilidad de tabla.
  */
 import { useMemo, type ReactNode } from 'react';

@@ -3,7 +3,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 /**
- * SOC-Lite · Configuración de Vite.
+ * Cyber Soft · Configuración de Vite.
  * El proxy `/api` → `http://localhost:8000` permite consumir el backend sin CORS
  * cuando `VITE_API_URL` se deja vacío (fallback relativo `/api/v1`).
  */

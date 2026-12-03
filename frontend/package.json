@@ -1,9 +1,9 @@
 {
-  "name": "soc-lite-frontend",
+  "name": "cyber-soft-frontend",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "SOC-Lite · SPA React 18 + TypeScript para el centro de operaciones de seguridad",
+  "description": "Cyber Soft · SPA React 18 + TypeScript para el centro de operaciones de seguridad",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

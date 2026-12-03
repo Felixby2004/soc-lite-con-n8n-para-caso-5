@@ -1,4 +1,4 @@
--- SOC-Lite · Paso 3 de 3 · Crear los accesos de Vercel y SOC-Lite.
+-- Cyber Soft · Paso 3 de 3 · Crear los accesos de Vercel y Cyber Soft.
 -- Ejecuta todo el archivo en una sola consulta del SQL Editor como postgres.
 CREATE OR REPLACE FUNCTION pg_temp.soclite_provision_access(
     reset_database_password boolean,
@@ -52,7 +52,7 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM soclite.users WHERE username = 'admin') THEN
         new_admin_password := encode(gen_random_bytes(18), 'hex');
         INSERT INTO soclite.users (username, email, full_name, hashed_password, is_system)
-        VALUES ('admin', 'admin@example.org', 'Administrador SOC-Lite',
+        VALUES ('admin', 'admin@example.org', 'Administrador Cyber Soft',
                 crypt(new_admin_password, gen_salt('bf', 12)), true);
     ELSIF reset_admin_password THEN
         new_admin_password := encode(gen_random_bytes(18), 'hex');

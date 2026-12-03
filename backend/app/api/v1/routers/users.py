@@ -1,4 +1,4 @@
-"""SOC-Lite · Router de usuarios (CRUD + asignación de roles) con RBAC y auditoría."""
+"""Cyber Soft · Router de usuarios (CRUD + asignación de roles) con RBAC y auditoría."""
 from __future__ import annotations
 
 from datetime import datetime, timezone

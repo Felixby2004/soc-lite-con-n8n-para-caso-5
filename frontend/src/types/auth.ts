@@ -1,5 +1,5 @@
 /**
- * SOC-Lite · Tipos de autenticación, usuarios, roles y permisos.
+ * Cyber Soft · Tipos de autenticación, usuarios, roles y permisos.
  * Contrato: docs/00-contrato-api.md §1 y §2. Esquema: db/schema.sql users/roles/permissions.
  */
 

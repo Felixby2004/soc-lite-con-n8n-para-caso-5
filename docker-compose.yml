@@ -1,5 +1,5 @@
 # =====================================================================
-# SOC-Lite · Stack completo (Docker Compose)
+# Cyber Soft · Stack completo (Docker Compose)
 # Uso:  cp .env.example .env  &&  docker compose up -d
 # Único puerto expuesto a Internet: 443 (nginx).
 # Los servicios de datos (PostgreSQL, Redis, Ollama, backend, LangChain)

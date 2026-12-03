@@ -1,4 +1,4 @@
-"""SOC-Lite · Agente de triaje (LangChain + LangGraph).
+"""Cyber Soft · Agente de triaje (LangChain + LangGraph).
 
 Diseño:
   * **LLM local (Ollama)** por defecto → las alertas no salen de la infraestructura.

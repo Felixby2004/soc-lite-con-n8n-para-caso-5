@@ -1,4 +1,4 @@
-# SOC-Lite · Frontend
+# Cyber Soft · Frontend
 
 SPA en **React 18 + TypeScript + Vite + TailwindCSS** que consume la API v1 del backend.
 Documentación de arquitectura y decisiones: [`docs/04-frontend.md`](../docs/04-frontend.md).
@@ -37,7 +37,7 @@ que no hay problemas de CORS en local.
 | Variable | Por defecto | Descripción |
 |---|---|---|
 | `VITE_API_URL` | `/api/v1` | URL base de la API. Relativa en producción (tras el proxy inverso); absoluta en desarrollo si no se usa el proxy |
-| `VITE_APP_NAME` | `SOC-Lite` | Nombre mostrado en la interfaz |
+| `VITE_APP_NAME` | `Cyber Soft` | Nombre mostrado en la interfaz |
 
 ## Mapa de rutas
 

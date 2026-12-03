@@ -1,4 +1,4 @@
-"""SOC-Lite · Herramientas (tools) del agente de triaje.
+"""Cyber Soft · Herramientas (tools) del agente de triaje.
 
 Cada herramienta es una función LangChain (`@tool`) con docstring explícito:
 el agente decide cuándo invocarla a partir de la descripción. Todas las

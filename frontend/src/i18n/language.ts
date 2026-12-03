@@ -16,7 +16,7 @@ export function useLanguage(): Language {
 
 export function setLanguage(language: Language): void {
   document.documentElement.lang = language;
-  document.title = language === 'en' ? 'SOC-Lite · Security Operations Center' : 'SOC-Lite · Centro de Operaciones de Seguridad';
+  document.title = language === 'en' ? 'Cyber Soft · Security Operations Center' : 'Cyber Soft · Centro de Operaciones de Seguridad';
   try { localStorage.setItem('soclite-language', language); } catch { /* Keep the choice for this session. */ }
   listeners.forEach(listener => listener());
 }

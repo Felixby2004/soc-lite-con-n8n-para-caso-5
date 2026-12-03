@@ -1,5 +1,5 @@
 /**
- * SOC-Lite · Punto único de importación de la capa de datos.
+ * Cyber Soft · Punto único de importación de la capa de datos.
  *
  * IMPORTANTE: este barrel reexporta únicamente los módulos SIN colisiones de nombres.
  * Los módulos de recurso (alerts, users, roles…) exportan funciones homónimas

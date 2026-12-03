@@ -83,7 +83,7 @@ ON CONFLICT (event_key) DO NOTHING;"""
 
 def setup_sql(schema_migrations: list[str]) -> str:
     return "\n\n".join((
-        """-- SOC-Lite · Paso 1 de 3 · Crear el esquema soclite con nombres explícitos.
+        """-- Cyber Soft · Paso 1 de 3 · Crear el esquema soclite con nombres explícitos.
 -- Generado por scripts/build_supabase_sql.py. Ejecuta todo el archivo como postgres.
 BEGIN;""",
         LOCK,
@@ -133,7 +133,7 @@ def seed_sql(permission_migrations: list[str]) -> str:
     permissions = seed[seed.index("INSERT INTO soclite.permissions"):seed.index("-- 3. USUARIOS DEMO")]
     fixtures = seed[seed.index("INSERT INTO soclite.assets"):seed.index("-- 8. BITÁCORA")]
     return "\n\n".join((
-        """-- SOC-Lite · Paso 2 de 3 · Poblar el esquema.
+        """-- Cyber Soft · Paso 2 de 3 · Poblar el esquema.
 -- Generado por scripts/build_supabase_sql.py. Ejecuta todo después del paso 1.
 BEGIN;""",
         LOCK,

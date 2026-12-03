@@ -1,4 +1,4 @@
-# SOC-Lite · Backend (FastAPI)
+# Cyber Soft · Backend (FastAPI)
 
 Código: [`backend/`](../backend) · Contrato: [`docs/00-contrato-api.md`](00-contrato-api.md)
 

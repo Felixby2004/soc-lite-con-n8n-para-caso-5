@@ -1,4 +1,4 @@
-"""SOC-Lite · Esquemas del microservicio de triaje (contrato con el backend)."""
+"""Cyber Soft · Esquemas del microservicio de triaje (contrato con el backend)."""
 from __future__ import annotations
 
 from typing import Any, Literal

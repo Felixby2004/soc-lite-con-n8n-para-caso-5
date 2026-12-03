@@ -1,6 +1,6 @@
-# SOC-Lite · Documento 05 — Workflows n8n
+# Cyber Soft · Documento 05 — Workflows n8n
 
-> **Ámbito.** Este documento describe la capa de orquestación del SOC-Lite construida en
+> **Ámbito.** Este documento describe la capa de orquestación del Cyber Soft construida en
 > **n8n**: la cadena de triaje automático (Webhook → deduplicación → PostgreSQL →
 > agente LangChain → enrutamiento → notificación → ticket/incidente → bitácora) y los
 > cuatro trabajos programados de soporte (deduplicación, SLA, métricas y reportes).
@@ -36,7 +36,7 @@
 
 ## 1. Visión general y principios de diseño
 
-El SOC-Lite recibe eventos de **Wazuh** (HIDS/HIPS) y **OPNsense/Suricata** (IDS de
+El Cyber Soft recibe eventos de **Wazuh** (HIDS/HIPS) y **OPNsense/Suricata** (IDS de
 perímetro). El volumen bruto del SIEM es alto y mayoritariamente ruido; el objetivo de la
 automatización es **triar antes de que intervenga un analista**, reducir el ruido y dejar
 evidencia auditable de cada decisión.
@@ -148,7 +148,7 @@ trae, de modo que la huella siempre se pueda calcular.
 
 ## 3. WF-01 · Diagrama de conexiones
 
-**Nombre:** SOC-Lite · 01 · Triage automático de alertas (Wazuh/OPNsense → LLM → Ticket → Bitácora)
+**Nombre:** Cyber Soft · 01 · Triage automático de alertas (Wazuh/OPNsense → LLM → Ticket → Bitácora)
 
 ```
 C · Set de entorno y variables globales
@@ -583,7 +583,7 @@ Ejemplo (severidad high, true_positive, indicador malicioso):
 ### 5.11 Mensaje de Slack (nodo `8`)
 
 ```
-:warning: ALERTA HIGH · SOC-Lite
+:warning: ALERTA HIGH · Cyber Soft
 :red_circle: *ACCIÓN REQUERIDA* — status «escalated»
 
 *Severidad:* high (SIEM level 10)  |  *Riesgo:* 93/100  |  *Confianza:* 0.87
@@ -603,15 +603,15 @@ Petición (osTicket):
 ```json
 {
   "alert": "Security",
-  "source": "SOC-Lite n8n",
-  "name": "SOC-Lite Automation",
+  "source": "Cyber Soft n8n",
+  "name": "Cyber Soft Automation",
   "email": "soc-lite@org.local",
-  "subject": "[HIGH] SOC-Lite #1043 · Attempt to login using a non-existent user",
-  "message": "Alerta SOC-Lite #1043 (9f1c2a5b7d3e4f60…)\n\nSeveridad: high  |  Riesgo: 93/100  |  Confianza: 0.87\nVeredicto del agente (llama3.1:8b): true_positive\nActivo: WKS-CONTAB01   IP origen: 203.0.113.44\n…\nDashboard: http://localhost:3000/alerts/1043",
+  "subject": "[HIGH] Cyber Soft #1043 · Attempt to login using a non-existent user",
+  "message": "Alerta Cyber Soft #1043 (9f1c2a5b7d3e4f60…)\n\nSeveridad: high  |  Riesgo: 93/100  |  Confianza: 0.87\nVeredicto del agente (llama3.1:8b): true_positive\nActivo: WKS-CONTAB01   IP origen: 203.0.113.44\n…\nDashboard: http://localhost:3000/alerts/1043",
   "priority": "High",
   "topicId": "seguridad",
   "ip": "203.0.113.44",
-  "issue": { "project_id": 1, "subject": "[HIGH] SOC-Lite #1043 · …", "description": "…", "priority_id": 4 },
+  "issue": { "project_id": 1, "subject": "[HIGH] Cyber Soft #1043 · …", "description": "…", "priority_id": 4 },
   "soc_lite": { "alert_id": 1043, "fingerprint": "9f1c…f708", "verdict": "true_positive", "risk_score": 93 }
 }
 ```
@@ -772,7 +772,7 @@ SELECT id, severity, status, occurred_at, sla_due_at,
 
 ## 7. Idempotencia y deduplicación
 
-El SOC-Lite aplica **tres capas** complementarias de control de duplicados.
+El Cyber Soft aplica **tres capas** complementarias de control de duplicados.
 
 ### Capa 1 — Huella determinista + `UNIQUE` + `ON CONFLICT` (atómica, WF-01)
 
@@ -1124,7 +1124,7 @@ C · Set parámetros de métricas (METRIC_DATE_OFFSET_DAYS=1, LOOKBACK_DAYS=2, A
 Informe de Slack (`kpi_text`):
 
 ```
-*SOC-Lite · KPIs 2025-01-30*
+*Cyber Soft · KPIs 2025-01-30*
 :inbox_tray: Alertas ingeridas: *3184*  |  triadas: *398*  |  escaladas: *63*
 :mag: TP: *96*  |  FP: *249*  |  suprimidas/deduplicadas: *812* (eventos colapsados: 2019)
 :stopwatch: MTTT medio: *2.8 min*  |  mediana: *1.6 min*  |  p95: *10.7 min*
@@ -1185,7 +1185,7 @@ C · Set parámetros de reporte (BACKEND_BASE_URL, REPORT_TYPE=operational, REPO
 3. Se descarga el artefacto desde `GET /api/v1/reports/operational?format=pdf&from&to`
    (`responseFormat: file` → propiedad binaria `data`), con 3 intentos y 300 s de timeout.
 4. El nodo `Code` calcula el SHA-256, el tamaño y la ruta
-   `/AAAA/AAAA-MM/SOC-Lite_operational_<desde>_<hasta>.pdf`.
+   `/AAAA/AAAA-MM/Cyber Soft_operational_<desde>_<hasta>.pdf`.
 5. Se sube el binario por `PUT` a S3/MinIO (o se escribe en el volumen compartido).
 6. Se registra en `soclite.generated_reports` (con `checksum_sha256`, `file_size`,
    `parameters`, `requested_by`, `expires_at = now() + 180 días`).
@@ -1231,29 +1231,29 @@ Salida del nodo `5`:
 ```json
 { "report_type": "operational", "format": "pdf",
   "period_from": "2025-01-24T07:00:00Z", "period_to": "2025-01-31T07:00:00Z",
-  "file_name": "SOC-Lite_operational_20250124-20250131.pdf",
-  "file_path": "/data/reports/soc-lite/2025/2025-01/SOC-Lite_operational_20250124-20250131.pdf",
-  "public_url": "https://n8n.org.local/files/reports/2025/2025-01/SOC-Lite_operational_20250124-20250131.pdf",
+  "file_name": "Cyber Soft_operational_20250124-20250131.pdf",
+  "file_path": "/data/reports/soc-lite/2025/2025-01/Cyber Soft_operational_20250124-20250131.pdf",
+  "public_url": "https://n8n.org.local/files/reports/2025/2025-01/Cyber Soft_operational_20250124-20250131.pdf",
   "file_size": 486213, "checksum_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "mime_type": "application/pdf", "generated_at": "2025-01-31T07:00:04.882Z",
-  "title": "SOC-Lite · Reporte operativo 2025-01-24 → 2025-01-31" }
+  "title": "Cyber Soft · Reporte operativo 2025-01-24 → 2025-01-31" }
 ```
 
 Salida del nodo `7`:
 
 ```json
 { "report_id": 14, "report_type": "operational", "report_format": "pdf",
-  "title": "SOC-Lite · Reporte operativo 2025-01-24 → 2025-01-31",
-  "file_path": "/data/reports/soc-lite/2025/2025-01/SOC-Lite_operational_20250124-20250131.pdf",
+  "title": "Cyber Soft · Reporte operativo 2025-01-24 → 2025-01-31",
+  "file_path": "/data/reports/soc-lite/2025/2025-01/Cyber Soft_operational_20250124-20250131.pdf",
   "checksum_sha256": "e3b0c442…b855", "created_at": "2025-01-31T07:00:05.113Z" }
 ```
 
 Mensaje de Slack (nodo `10`):
 
 ```
-:page_with_curl: *Reporte operativo SOC-Lite 2025-01-24 → 2025-01-31*
+:page_with_curl: *Reporte operativo Cyber Soft 2025-01-24 → 2025-01-31*
 Formato: *pdf*  |  Tamaño: *0.46 MB*  |  Registro: *# 14*
-*/data/reports/soc-lite/2025/2025-01/SOC-Lite_operational_20250124-20250131.pdf*
+*/data/reports/soc-lite/2025/2025-01/Cyber Soft_operational_20250124-20250131.pdf*
 SHA-256: `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
 Descargar reporte
 ```

@@ -1,6 +1,6 @@
 {
   "id": "SocLiteReport",
-  "name": "SOC-Lite · 05 · Generación de reporte operativo semanal (lunes 07:00)",
+  "name": "Cyber Soft · 05 · Generación de reporte operativo semanal (lunes 07:00)",
   "nodes": [
     {
       "parameters": {
@@ -75,7 +75,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// =====================================================================\n// SOC-Lite · Ventana del reporte semanal y URLs de la API\n// =====================================================================\nconst cfg = $('C · Set parámetros de reporte').first().json;\nconst days = Number(cfg.REPORT_PERIOD_DAYS || 7);\nconst base = String($env.BACKEND_BASE_URL || cfg.BACKEND_BASE_URL || 'http://backend:8000/api/v1').replace(/\\/+$/, '');\n\nconst to = new Date();\nconst from = new Date(to.getTime() - days * 86400000);\nconst iso = (d) => d.toISOString().replace(/\\.\\d{3}Z$/, 'Z');\n\nconst body = {\n  from: iso(from),\n  to: iso(to),\n  format: String($env.REPORT_FORMAT || cfg.REPORT_FORMAT || 'pdf'),\n  report_type: String($env.REPORT_TYPE || cfg.REPORT_TYPE || 'operational'),\n  period_days: days\n};\n\nreturn [\n  {\n    json: {\n      report_type: body.report_type,\n      format: body.format,\n      period_from: body.from,\n      period_to: body.to,\n      period_days: days,\n      api_url: base + '/reports/' + body.report_type + '?format=' + body.format + '&from=' + encodeURIComponent(body.from) + '&to=' + encodeURIComponent(body.to),\n      inventory_url: base + '/reports/inventory?report_type=' + body.report_type + '&page=1&page_size=5',\n      auth_url: base + '/auth/login',\n      storage_dir: String($env.REPORT_STORAGE_DIR || cfg.REPORT_STORAGE_DIR || '/data/reports/soc-lite'),\n      public_base_url: String($env.REPORT_PUBLIC_BASE_URL || cfg.REPORT_PUBLIC_BASE_URL || '').replace(/\\/+$/, ''),\n      recipients: String($env.REPORT_RECIPIENTS || cfg.REPORT_RECIPIENTS || ''),\n      slack_channel: String($env.REPORT_SLACK_CHANNEL || cfg.REPORT_SLACK_CHANNEL || '#soc-reportes'),\n      requested_by: 'system/n8n'\n    }\n  }\n];"
+        "jsCode": "// =====================================================================\n// Cyber Soft · Ventana del reporte semanal y URLs de la API\n// =====================================================================\nconst cfg = $('C · Set parámetros de reporte').first().json;\nconst days = Number(cfg.REPORT_PERIOD_DAYS || 7);\nconst base = String($env.BACKEND_BASE_URL || cfg.BACKEND_BASE_URL || 'http://backend:8000/api/v1').replace(/\\/+$/, '');\n\nconst to = new Date();\nconst from = new Date(to.getTime() - days * 86400000);\nconst iso = (d) => d.toISOString().replace(/\\.\\d{3}Z$/, 'Z');\n\nconst body = {\n  from: iso(from),\n  to: iso(to),\n  format: String($env.REPORT_FORMAT || cfg.REPORT_FORMAT || 'pdf'),\n  report_type: String($env.REPORT_TYPE || cfg.REPORT_TYPE || 'operational'),\n  period_days: days\n};\n\nreturn [\n  {\n    json: {\n      report_type: body.report_type,\n      format: body.format,\n      period_from: body.from,\n      period_to: body.to,\n      period_days: days,\n      api_url: base + '/reports/' + body.report_type + '?format=' + body.format + '&from=' + encodeURIComponent(body.from) + '&to=' + encodeURIComponent(body.to),\n      inventory_url: base + '/reports/inventory?report_type=' + body.report_type + '&page=1&page_size=5',\n      auth_url: base + '/auth/login',\n      storage_dir: String($env.REPORT_STORAGE_DIR || cfg.REPORT_STORAGE_DIR || '/data/reports/soc-lite'),\n      public_base_url: String($env.REPORT_PUBLIC_BASE_URL || cfg.REPORT_PUBLIC_BASE_URL || '').replace(/\\/+$/, ''),\n      recipients: String($env.REPORT_RECIPIENTS || cfg.REPORT_RECIPIENTS || ''),\n      slack_channel: String($env.REPORT_SLACK_CHANNEL || cfg.REPORT_SLACK_CHANNEL || '#soc-reportes'),\n      requested_by: 'system/n8n'\n    }\n  }\n];"
       },
       "id": "e5000000-0000-4000-8000-000000000002",
       "name": "2 · Preparar ventana y URLs (Code)",
@@ -165,7 +165,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// =====================================================================\n// SOC-Lite · Checksum SHA-256 y nombre del artefacto del reporte\n// =====================================================================\nconst crypto = require('crypto');\nconst cfg = $('2 · Preparar ventana y URLs (Code)').first().json;\nconst login = $('3 · HTTP login backend (JWT)').first().json || {};\nconst item = $input.first();\nconst bin = item.binary && (item.binary.data || item.binary.report || Object.values(item.binary)[0]);\n\nconst buffer = bin && bin.data ? Buffer.from(bin.data, 'base64') : Buffer.alloc(0);\nconst sha256 = crypto.createHash('sha256').update(buffer).digest('hex');\nconst ext = cfg.format === 'xlsx' ? 'xlsx' : cfg.format === 'docx' ? 'docx' : 'pdf';\nconst stamp = String(cfg.period_from).slice(0, 10).replace(/-/g, '') + '-' + String(cfg.period_to).slice(0, 10).replace(/-/g, '');\nconst fileName = 'SOC-Lite_' + cfg.report_type + '_' + stamp + '.' + ext;\nconst relative = '/' + String(cfg.period_to).slice(0, 4) + '/' + String(cfg.period_to).slice(0, 7) + '/' + fileName;\n\nreturn [\n  {\n    json: {\n      report_type: cfg.report_type,\n      format: cfg.format,\n      period_from: cfg.period_from,\n      period_to: cfg.period_to,\n      period_days: cfg.period_days,\n      file_name: fileName,\n      file_path: String(cfg.storage_dir).replace(/\\/+$/, '') + relative,\n      storage_dir: cfg.storage_dir,\n      public_url: cfg.public_base_url ? cfg.public_base_url + relative : '',\n      file_size: buffer.length,\n      checksum_sha256: sha256,\n      mime_type: bin && bin.mimeType ? bin.mimeType : 'application/pdf',\n      generated_at: new Date().toISOString(),\n      api_url: cfg.api_url,\n      inventory_url: cfg.inventory_url,\n      recipients: cfg.recipients,\n      slack_channel: cfg.slack_channel,\n      access_token: login.access_token || null,\n      title: 'SOC-Lite · Reporte operativo ' + String(cfg.period_from).slice(0, 10) + ' → ' + String(cfg.period_to).slice(0, 10),\n      requested_by: cfg.requested_by\n    },\n    binary: item.binary\n  }\n];"
+        "jsCode": "// =====================================================================\n// Cyber Soft · Checksum SHA-256 y nombre del artefacto del reporte\n// =====================================================================\nconst crypto = require('crypto');\nconst cfg = $('2 · Preparar ventana y URLs (Code)').first().json;\nconst login = $('3 · HTTP login backend (JWT)').first().json || {};\nconst item = $input.first();\nconst bin = item.binary && (item.binary.data || item.binary.report || Object.values(item.binary)[0]);\n\nconst buffer = bin && bin.data ? Buffer.from(bin.data, 'base64') : Buffer.alloc(0);\nconst sha256 = crypto.createHash('sha256').update(buffer).digest('hex');\nconst ext = cfg.format === 'xlsx' ? 'xlsx' : cfg.format === 'docx' ? 'docx' : 'pdf';\nconst stamp = String(cfg.period_from).slice(0, 10).replace(/-/g, '') + '-' + String(cfg.period_to).slice(0, 10).replace(/-/g, '');\nconst fileName = 'Cyber Soft_' + cfg.report_type + '_' + stamp + '.' + ext;\nconst relative = '/' + String(cfg.period_to).slice(0, 4) + '/' + String(cfg.period_to).slice(0, 7) + '/' + fileName;\n\nreturn [\n  {\n    json: {\n      report_type: cfg.report_type,\n      format: cfg.format,\n      period_from: cfg.period_from,\n      period_to: cfg.period_to,\n      period_days: cfg.period_days,\n      file_name: fileName,\n      file_path: String(cfg.storage_dir).replace(/\\/+$/, '') + relative,\n      storage_dir: cfg.storage_dir,\n      public_url: cfg.public_base_url ? cfg.public_base_url + relative : '',\n      file_size: buffer.length,\n      checksum_sha256: sha256,\n      mime_type: bin && bin.mimeType ? bin.mimeType : 'application/pdf',\n      generated_at: new Date().toISOString(),\n      api_url: cfg.api_url,\n      inventory_url: cfg.inventory_url,\n      recipients: cfg.recipients,\n      slack_channel: cfg.slack_channel,\n      access_token: login.access_token || null,\n      title: 'Cyber Soft · Reporte operativo ' + String(cfg.period_from).slice(0, 10) + ' → ' + String(cfg.period_to).slice(0, 10),\n      requested_by: cfg.requested_by\n    },\n    binary: item.binary\n  }\n];"
       },
       "id": "e5000000-0000-4000-8000-000000000005",
       "name": "5 · Checksum SHA-256 (Code)",
@@ -175,7 +175,7 @@
         0,
         320
       ],
-      "notes": "Calcula el SHA-256 del artefacto, valida el tamaño y compone el nombre y la ruta destino (/AAAA/AAAA-MM/SOC-Lite_operational_AAAA-MM-DD_AAAA-MM-DD.pdf) usados por el nodo de subida y por el registro en generated_reports."
+      "notes": "Calcula el SHA-256 del artefacto, valida el tamaño y compone el nombre y la ruta destino (/AAAA/AAAA-MM/Cyber Soft_operational_AAAA-MM-DD_AAAA-MM-DD.pdf) usados por el nodo de subida y por el registro en generated_reports."
     },
     {
       "parameters": {
@@ -242,7 +242,7 @@
       "credentials": {
         "postgres": {
           "id": "REEMPLAZAR_CON_ID_CREDENCIAL_POSTGRES",
-          "name": "SOC-Lite PostgreSQL (soclite)"
+          "name": "Cyber Soft PostgreSQL (soclite)"
         }
       },
       "continueOnFail": true,
@@ -265,14 +265,14 @@
       "credentials": {
         "postgres": {
           "id": "REEMPLAZAR_CON_ID_CREDENCIAL_POSTGRES",
-          "name": "SOC-Lite PostgreSQL (soclite)"
+          "name": "Cyber Soft PostgreSQL (soclite)"
         }
       },
       "notes": "Registra la acción EXPORT en soclite.audit_log (module='reports'), tal como exige el contrato §7: 'Toda generación registra en bitácora EXPORT con módulo, formato y rango'."
     },
     {
       "parameters": {
-        "jsCode": "// =====================================================================\n// SOC-Lite · Cuerpo del correo y del aviso de Slack con el reporte\n// =====================================================================\nconst r = $('5 · Checksum SHA-256 (Code)').first().json;\nconst reg = $('7 · Registrar reporte (PostgreSQL)').first().json || {};\nconst audit = $('8 · Bitácora EXPORT (PostgreSQL)').first().json || {};\nconst recipients = String(r.recipients || '')\n  .split(',')\n  .map((s) => s.trim())\n  .filter((s) => s.length > 3 && s.indexOf('@') > 0);\nconst sizeMb = (Number(r.file_size || 0) / 1048576).toFixed(2);\n\nconst html = [\n  '<h2>' + r.title + '</h2>',\n  '<p>Reporte operativo del SOC generado automáticamente por n8n (workflow 05).</p>',\n  '<ul>',\n  '<li><b>Periodo:</b> ' + r.period_from + ' → ' + r.period_to + ' (' + r.period_days + ' días)</li>',\n  '<li><b>Formato:</b> ' + r.format + ' · <b>Tamaño:</b> ' + sizeMb + ' MB</li>',\n  '<li><b>Archivo:</b> ' + r.file_path + '</li>',\n  '<li><b>SHA-256:</b> <code>' + r.checksum_sha256 + '</code></li>',\n  '<li><b>ID en soclite.generated_reports:</b> ' + (reg.report_id || 'n/d') + '</li>',\n  '</ul>',\n  '<p>Descarga: <a href=\"' + (r.public_url || r.api_url) + '\">' + (r.public_url || r.api_url) + '</a></p>',\n  '<p>Evidencia de auditoría: entrada <b>#' + (audit.audit_id || 'n/d') + '</b> en <code>soclite.audit_log</code> (module=reports, action=EXPORT).</p>',\n  '<p><small>SOC-Lite · generado el ' + r.generated_at + '</small></p>'\n].join('\\n');\n\nconst slackText = [\n  ':page_with_curl: *Reporte operativo SOC-Lite ' + String(r.period_from).slice(0, 10) + ' → ' + String(r.period_to).slice(0, 10) + '*',\n  'Formato: *' + r.format + '*  |  Tamaño: *' + sizeMb + ' MB*  |  Registro: *# ' + (reg.report_id || 'n/d') + '*',\n  '*' + r.file_path + '*',\n  'SHA-256: `' + r.checksum_sha256 + '`',\n  r.public_url ? '<' + r.public_url + '|Descargar reporte>' : 'Disponible en el backend: <' + r.api_url + '|API de reportes>'\n].join('\\n');\n\nreturn [\n  {\n    json: Object.assign({}, r, {\n      recipients: recipients,\n      email_to: recipients.join(', '),\n      email_subject: r.title,\n      email_html: html,\n      slack_channel: r.slack_channel,\n      slack_text: slackText,\n      report_id: reg.report_id || null,\n      audit_id: audit.audit_id || null,\n      file_size_mb: Number(sizeMb)\n    }),\n    binary: $input.first().binary\n  }\n];"
+        "jsCode": "// =====================================================================\n// Cyber Soft · Cuerpo del correo y del aviso de Slack con el reporte\n// =====================================================================\nconst r = $('5 · Checksum SHA-256 (Code)').first().json;\nconst reg = $('7 · Registrar reporte (PostgreSQL)').first().json || {};\nconst audit = $('8 · Bitácora EXPORT (PostgreSQL)').first().json || {};\nconst recipients = String(r.recipients || '')\n  .split(',')\n  .map((s) => s.trim())\n  .filter((s) => s.length > 3 && s.indexOf('@') > 0);\nconst sizeMb = (Number(r.file_size || 0) / 1048576).toFixed(2);\n\nconst html = [\n  '<h2>' + r.title + '</h2>',\n  '<p>Reporte operativo del SOC generado automáticamente por n8n (workflow 05).</p>',\n  '<ul>',\n  '<li><b>Periodo:</b> ' + r.period_from + ' → ' + r.period_to + ' (' + r.period_days + ' días)</li>',\n  '<li><b>Formato:</b> ' + r.format + ' · <b>Tamaño:</b> ' + sizeMb + ' MB</li>',\n  '<li><b>Archivo:</b> ' + r.file_path + '</li>',\n  '<li><b>SHA-256:</b> <code>' + r.checksum_sha256 + '</code></li>',\n  '<li><b>ID en soclite.generated_reports:</b> ' + (reg.report_id || 'n/d') + '</li>',\n  '</ul>',\n  '<p>Descarga: <a href=\"' + (r.public_url || r.api_url) + '\">' + (r.public_url || r.api_url) + '</a></p>',\n  '<p>Evidencia de auditoría: entrada <b>#' + (audit.audit_id || 'n/d') + '</b> en <code>soclite.audit_log</code> (module=reports, action=EXPORT).</p>',\n  '<p><small>Cyber Soft · generado el ' + r.generated_at + '</small></p>'\n].join('\\n');\n\nconst slackText = [\n  ':page_with_curl: *Reporte operativo Cyber Soft ' + String(r.period_from).slice(0, 10) + ' → ' + String(r.period_to).slice(0, 10) + '*',\n  'Formato: *' + r.format + '*  |  Tamaño: *' + sizeMb + ' MB*  |  Registro: *# ' + (reg.report_id || 'n/d') + '*',\n  '*' + r.file_path + '*',\n  'SHA-256: `' + r.checksum_sha256 + '`',\n  r.public_url ? '<' + r.public_url + '|Descargar reporte>' : 'Disponible en el backend: <' + r.api_url + '|API de reportes>'\n].join('\\n');\n\nreturn [\n  {\n    json: Object.assign({}, r, {\n      recipients: recipients,\n      email_to: recipients.join(', '),\n      email_subject: r.title,\n      email_html: html,\n      slack_channel: r.slack_channel,\n      slack_text: slackText,\n      report_id: reg.report_id || null,\n      audit_id: audit.audit_id || null,\n      file_size_mb: Number(sizeMb)\n    }),\n    binary: $input.first().binary\n  }\n];"
       },
       "id": "e5000000-0000-4000-8000-000000000009",
       "name": "9 · Formatear aviso y correo (Code)",
@@ -308,7 +308,7 @@
       "credentials": {
         "slackApi": {
           "id": "REEMPLAZAR_CON_ID_CREDENCIAL_SLACK",
-          "name": "SOC-Lite Slack (Bot OAuth)"
+          "name": "Cyber Soft Slack (Bot OAuth)"
         }
       },
       "notes": "Avisa al canal de reportes con el enlace de descarga y el checksum de integridad."
@@ -333,7 +333,7 @@
       "credentials": {
         "smtp": {
           "id": "REEMPLAZAR_CON_ID_CREDENCIAL_SMTP",
-          "name": "SOC-Lite SMTP"
+          "name": "Cyber Soft SMTP"
         }
       },
       "continueOnFail": true,
@@ -341,7 +341,7 @@
     },
     {
       "parameters": {
-        "content": "## SOC-Lite · Reporte operativo semanal (lunes 07:00)\n\n1. `POST /auth/login` → JWT de servicio (`reports:export`)\n2. `GET /api/v1/reports/operational?format=pdf&from&to` (ventana 7 días)\n3. SHA-256 + nombre del artefacto\n4. Subida a S3/MinIO (`PUT`) o volumen compartido\n5. Registro en `soclite.generated_reports`\n6. Bitácora `audit_log` (module=`reports`, action=`EXPORT`)\n7. Notificación: Slack + correo a responsables\n\n📖 Detalle: `docs/05-workflow-n8n.md` §10",
+        "content": "## Cyber Soft · Reporte operativo semanal (lunes 07:00)\n\n1. `POST /auth/login` → JWT de servicio (`reports:export`)\n2. `GET /api/v1/reports/operational?format=pdf&from&to` (ventana 7 días)\n3. SHA-256 + nombre del artefacto\n4. Subida a S3/MinIO (`PUT`) o volumen compartido\n5. Registro en `soclite.generated_reports`\n6. Bitácora `audit_log` (module=`reports`, action=`EXPORT`)\n7. Notificación: Slack + correo a responsables\n\n📖 Detalle: `docs/05-workflow-n8n.md` §10",
         "height": 460,
         "width": 540,
         "color": 6

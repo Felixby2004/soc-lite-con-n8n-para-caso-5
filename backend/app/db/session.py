@@ -1,4 +1,4 @@
-"""SOC-Lite · Sesión de base de datos (SQLAlchemy 2.0 async)."""
+"""Cyber Soft · Sesión de base de datos (SQLAlchemy 2.0 async)."""
 from __future__ import annotations
 
 from collections.abc import AsyncGenerator

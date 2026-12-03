@@ -1,4 +1,4 @@
-"""SOC-Lite · Contexto de request por `contextvars`.
+"""Cyber Soft · Contexto de request por `contextvars`.
 
 Permite que el servicio de auditoría conozca los metadatos de la petición
 (IP, user-agent, trace-id, usuario) sin propagarlos por toda la pila de

@@ -1,5 +1,5 @@
 /**
- * SOC-Lite · Utilidades de formato (fechas, duraciones, números, porcentajes).
+ * Cyber Soft · Utilidades de formato (fechas, duraciones, números, porcentajes).
  * Capa pura: sin React, sin acceso a red.
  */
 

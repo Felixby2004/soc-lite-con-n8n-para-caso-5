@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 /**
- * SOC-Lite · Tipado de las variables de entorno de Vite.
+ * Cyber Soft · Tipado de las variables de entorno de Vite.
  * Solo las variables con prefijo `VITE_` llegan al cliente.
  */
 interface ImportMetaEnv {

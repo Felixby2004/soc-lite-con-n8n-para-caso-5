@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
   <hashTree>
-    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="SOC-Lite · HTTP consultas ML">
+    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="Cyber Soft · HTTP consultas ML">
       <stringProp name="TestPlan.comments">Sólo entorno autorizado. Secretos desde entorno. Ejecutar un escenario por proceso. Pacing 1000 ms por sample; sin listeners GUI.</stringProp>
       <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="Variables">
         <collectionProp name="Arguments.arguments"/>

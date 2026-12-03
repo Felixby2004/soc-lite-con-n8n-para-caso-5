@@ -1,4 +1,4 @@
-"""SOC-Lite · Esquemas Pydantic (paquete)."""
+"""Cyber Soft · Esquemas Pydantic (paquete)."""
 from app.schemas.alert import (
     AlertBulkStatus,
     AlertDetail,

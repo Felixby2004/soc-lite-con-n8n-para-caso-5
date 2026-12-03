@@ -1,4 +1,4 @@
-"""Shared entry point for operating the SOC-Lite engine without a database."""
+"""Shared entry point for operating the Cyber Soft engine without a database."""
 from pathlib import Path
 import sys
 

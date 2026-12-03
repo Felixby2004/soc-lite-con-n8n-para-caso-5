@@ -1,5 +1,5 @@
 /**
- * SOC-Lite · Enumeraciones canónicas
+ * Cyber Soft · Enumeraciones canónicas
  * ---------------------------------------------------------------------------
  * FUENTE NORMATIVA: docs/00-contrato-api.md §"Enumeraciones" y db/schema.sql §1.
  * Cualquier valor debe coincidir EXACTAMENTE con el contrato. No añadir valores

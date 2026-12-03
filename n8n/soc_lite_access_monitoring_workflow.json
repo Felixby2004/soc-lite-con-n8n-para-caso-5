@@ -1,6 +1,6 @@
 {
   "id": "Case05AccessLogs",
-  "name": "SOC-Lite · Caso 5 · Ingesta programada de accesos",
+  "name": "Cyber Soft · Caso 5 · Ingesta programada de accesos",
   "active": false,
   "nodes": [
     {
@@ -23,7 +23,7 @@
         "genericAuthType": "httpHeaderAuth",
         "options": { "timeout": 15000 }
       },
-      "notes": "Configure la URL y credencial del adaptador VPN/AD. Debe devolver {source, events} según el contrato de SOC-Lite."
+      "notes": "Configure la URL y credencial del adaptador VPN/AD. Debe devolver {source, events} según el contrato de Cyber Soft."
     },
     {
       "id": "a0500000-0000-4000-8000-000000000003",
@@ -37,7 +37,7 @@
     },
     {
       "id": "a0500000-0000-4000-8000-000000000004",
-      "name": "Enviar a SOC Lite",
+      "name": "Enviar a Cyber Soft",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [750, 0],
@@ -51,13 +51,13 @@
         "jsonBody": "={{ JSON.stringify($json) }}",
         "options": { "timeout": 30000 }
       },
-      "notes": "Seleccione una credencial Header Auth con el encabezado X-Ingest-Key de SOC-Lite."
+      "notes": "Seleccione una credencial Header Auth con el encabezado X-Ingest-Key de Cyber Soft."
     }
   ],
   "connections": {
     "Cada 5 minutos": { "main": [[{ "node": "Consultar accesos de VPN o AD", "type": "main", "index": 0 }]] },
     "Consultar accesos de VPN o AD": { "main": [[{ "node": "Validar lote", "type": "main", "index": 0 }]] },
-    "Validar lote": { "main": [[{ "node": "Enviar a SOC Lite", "type": "main", "index": 0 }]] }
+    "Validar lote": { "main": [[{ "node": "Enviar a Cyber Soft", "type": "main", "index": 0 }]] }
   },
   "settings": { "executionOrder": "v1", "saveDataSuccessExecution": "none" }
 }

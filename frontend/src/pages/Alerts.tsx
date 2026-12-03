@@ -1,7 +1,7 @@
 import { locale } from '@/i18n/locale';
 import { t, useLanguage } from '@/i18n/language';
 /**
- * SOC-Lite · Listado de alertas.
+ * Cyber Soft · Listado de alertas.
  * Filtros (severidad, estado, origen, fechas, búsqueda, riesgo mínimo), paginación y
  * ordenamiento server-side, selección múltiple y acción masiva de cambio de estado.
  */

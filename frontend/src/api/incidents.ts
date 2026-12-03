@@ -1,5 +1,5 @@
 /**
- * SOC-Lite · API de incidentes y acciones de respuesta (contrato §5).
+ * Cyber Soft · API de incidentes y acciones de respuesta (contrato §5).
  */
 import { buildParams, http } from './client';
 import type { Paginated } from '@/types/common';

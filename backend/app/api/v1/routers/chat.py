@@ -1,4 +1,4 @@
-"""SOC-Lite · Asistente conversacional de seguridad impulsado por Gemini."""
+"""Cyber Soft · Asistente conversacional de seguridad impulsado por Gemini."""
 from __future__ import annotations
 
 from typing import Any
@@ -122,7 +122,7 @@ async def chat_with_gemini(payload: ChatRequest, _current: AuthenticatedUser) ->
         "systemInstruction": {
             "parts": [{
                 "text": (
-                    "Eres el asistente de SOC-Lite. Ayudas a analistas con conceptos y buenas prácticas "
+                    "Eres el asistente de Cyber Soft. Ayudas a analistas con conceptos y buenas prácticas "
                     "defensivas de ciberseguridad. Responde en el idioma de la consulta, con claridad. "
                     "No afirmes que puedes consultar los datos internos del sistema ni ejecutar acciones. "
                     "No solicites secretos, credenciales ni datos personales."

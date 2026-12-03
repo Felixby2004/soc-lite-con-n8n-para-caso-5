@@ -1,4 +1,4 @@
-"""SOC-Lite · Modelos ORM: activos, alertas, enriquecimiento y triaje."""
+"""Cyber Soft · Modelos ORM: activos, alertas, enriquecimiento y triaje."""
 from __future__ import annotations
 
 from datetime import datetime

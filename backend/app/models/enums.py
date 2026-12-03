@@ -1,4 +1,4 @@
-"""SOC-Lite · Enumeraciones de dominio (espejo exacto de los tipos de PostgreSQL)."""
+"""Cyber Soft · Enumeraciones de dominio (espejo exacto de los tipos de PostgreSQL)."""
 from __future__ import annotations
 
 from enum import Enum

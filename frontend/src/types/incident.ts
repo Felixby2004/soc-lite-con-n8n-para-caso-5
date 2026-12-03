@@ -1,5 +1,5 @@
 /**
- * SOC-Lite · Tipos de incidentes y acciones de respuesta.
+ * Cyber Soft · Tipos de incidentes y acciones de respuesta.
  * Contrato: docs/00-contrato-api.md §5. Esquema: db/schema.sql incidents/incident_alerts/incident_actions.
  */
 import type { PageParams, DateRange } from './common';

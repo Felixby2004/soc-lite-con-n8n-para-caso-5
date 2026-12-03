@@ -1,5 +1,5 @@
 /**
- * SOC-Lite · Tipos de alertas, enriquecimiento, triaje y timeline.
+ * Cyber Soft · Tipos de alertas, enriquecimiento, triaje y timeline.
  * Contrato: docs/00-contrato-api.md §3 y §4. Esquema: db/schema.sql alerts/enrichment_data/triage_results.
  */
 import type { PageParams, DateRange, SortDir } from './common';

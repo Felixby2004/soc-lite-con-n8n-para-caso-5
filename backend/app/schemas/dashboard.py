@@ -1,4 +1,4 @@
-"""SOC-Lite · Esquemas Pydantic: dashboard, reportes y auditoría.
+"""Cyber Soft · Esquemas Pydantic: dashboard, reportes y auditoría.
 
 Nota de compatibilidad: los widgets del dashboard consumen tanto la nomenclatura
 canónica del contrato (`mttt_avg`, `period`) como los alias normalizados que usa el

@@ -1,4 +1,4 @@
-"""SOC-Lite · Excepciones y manejadores de error uniformes."""
+"""Cyber Soft · Excepciones y manejadores de error uniformes."""
 from __future__ import annotations
 
 import logging

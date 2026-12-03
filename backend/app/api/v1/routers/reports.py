@@ -1,4 +1,4 @@
-"""SOC-Lite · Router de reportes exportables (PDF, Word, Excel, CSV)."""
+"""Cyber Soft · Router de reportes exportables (PDF, Word, Excel, CSV)."""
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone

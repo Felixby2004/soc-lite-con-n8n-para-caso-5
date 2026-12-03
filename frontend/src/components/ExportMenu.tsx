@@ -1,6 +1,6 @@
 import { t, useLanguage } from '@/i18n/language';
 /**
- * SOC-Lite · Menú de exportación por blob (PDF/Word/Excel/CSV).
+ * Cyber Soft · Menú de exportación por blob (PDF/Word/Excel/CSV).
  * Encapsula el estado `descargando`, el manejo de errores con toast y el guardado local
  * del archivo devuelto por `downloadBlob`.
  */

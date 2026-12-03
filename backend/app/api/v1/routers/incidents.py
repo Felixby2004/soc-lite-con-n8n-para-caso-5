@@ -1,4 +1,4 @@
-"""SOC-Lite · Router de incidentes y acciones de respuesta."""
+"""Cyber Soft · Router de incidentes y acciones de respuesta."""
 from __future__ import annotations
 
 from datetime import datetime, timezone

@@ -1,5 +1,5 @@
 /**
- * SOC-Lite · API de autenticación y sesión (contrato §1).
+ * Cyber Soft · API de autenticación y sesión (contrato §1).
  *
  * Este módulo NO persiste la sesión: devuelve las respuestas tal cual y es
  * `AuthContext` quien decide qué guardar, para que exista una única fuente de verdad.

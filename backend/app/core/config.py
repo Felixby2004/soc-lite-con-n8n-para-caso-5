@@ -1,4 +1,4 @@
-"""SOC-Lite · Configuración central (Pydantic Settings).
+"""Cyber Soft · Configuración central (Pydantic Settings).
 
 Todas las variables se leen de entorno o de `.env`. Los secretos nunca
 se codifican en el repositorio (ISO 27001 A.5.17, A.8.24).
@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     # ------------------------------------------------------------------
     # Aplicación
     # ------------------------------------------------------------------
-    APP_NAME: str = "SOC-Lite"
+    APP_NAME: str = "Cyber Soft"
     APP_VERSION: str = "1.0.0"
     ENVIRONMENT: Literal["development", "staging", "production"] = "development"
     DEBUG: bool = False
@@ -47,7 +47,12 @@ class Settings(BaseSettings):
     PASSWORD_MIN_LENGTH: int = 12
     MAX_LOGIN_ATTEMPTS: int = 5
     LOCKOUT_MINUTES: int = 15
-    MFA_ISSUER: str = "SOC-Lite"
+    MFA_ISSUER: str = "Cyber Soft"
+
+    @field_validator("APP_NAME", "MFA_ISSUER", mode="before")
+    @classmethod
+    def _current_brand(cls, value: str) -> str:
+        return "Cyber Soft" if value.strip() == "SOC-Lite" else value
 
     # Token de servicio para llamadas internas (n8n → backend)
     INTERNAL_SERVICE_TOKEN: str = "cambiar-token-servicio-interno"

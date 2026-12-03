@@ -1,5 +1,5 @@
 # =====================================================================
-# SOC-Lite · Frontend (build multi-stage + servidor nginx interno)
+# Cyber Soft · Frontend (build multi-stage + servidor nginx interno)
 # =====================================================================
 FROM node:20-alpine AS builder
 
@@ -8,7 +8,7 @@ WORKDIR /app
 # La URL de la API se inyecta en tiempo de build (Vite la serializa en el bundle).
 # Por defecto es relativa (/api/v1) para que funcione detrás del proxy inverso.
 ARG VITE_API_URL=/api/v1
-ARG VITE_APP_NAME=SOC-Lite
+ARG VITE_APP_NAME=Cyber Soft
 ENV VITE_API_URL=$VITE_API_URL \
     VITE_APP_NAME=$VITE_APP_NAME
 

@@ -1,6 +1,6 @@
 import { t, useLanguage } from '@/i18n/language';
 /**
- * SOC-Lite · Tarjeta de KPI del dashboard (valor, tendencia, objetivo y sparkline opcional).
+ * Cyber Soft · Tarjeta de KPI del dashboard (valor, tendencia, objetivo y sparkline opcional).
  */
 import type { ReactNode } from 'react';
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';

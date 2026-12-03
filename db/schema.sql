@@ -1,5 +1,5 @@
 -- =====================================================================
--- SOC-Lite · Esquema PostgreSQL 15+  (base de datos principal)
+-- Cyber Soft · Esquema PostgreSQL 15+  (base de datos principal)
 -- Autor: Arquitectura de Soluciones · Ciberseguridad
 -- Normas de referencia: ISO/IEC 27001:2022 (A.8.15, A.5.24, A.5.28),
 --                        NIST CSF 2.0 (DE.AE, RS.AN, RS.MA, GV.OC)

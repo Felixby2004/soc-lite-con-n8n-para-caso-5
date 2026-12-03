@@ -1,6 +1,6 @@
 import { t, useLanguage } from '@/i18n/language';
 /**
- * SOC-Lite · Selector de rango de fechas con presets y conversión a ISO-8601.
+ * Cyber Soft · Selector de rango de fechas con presets y conversión a ISO-8601.
  * Los valores `from`/`to` que expone son cadenas `yyyy-MM-dd` (aptas para <input type="date">)
  * y las utilidades `isoFrom`/`isoTo` los convierten al formato que espera la API.
  */

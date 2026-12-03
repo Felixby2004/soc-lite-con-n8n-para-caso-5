@@ -1,5 +1,5 @@
 /**
- * SOC-Lite · Tipos transversales (envelope de paginación, errores, filtros).
+ * Cyber Soft · Tipos transversales (envelope de paginación, errores, filtros).
  * Alineado con docs/00-contrato-api.md §Paginación y §Errores.
  */
 

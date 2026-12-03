@@ -1,4 +1,4 @@
-"""SOC-Lite · Modelos ORM: integraciones, notificaciones, reportes y métricas."""
+"""Cyber Soft · Modelos ORM: integraciones, notificaciones, reportes y métricas."""
 from __future__ import annotations
 
 from datetime import date, datetime

@@ -30,7 +30,7 @@ try {
             if ($LASTEXITCODE -ne 0) { throw "No se pudo importar $($file.Name)." }
         }
     } finally { [Console]::OutputEncoding = $previousEncoding }
-    Write-Host 'SOC-Lite: http://localhost:8080'
+    Write-Host 'Cyber Soft: http://localhost:8080'
     Write-Host 'Streamlit: http://localhost:8501'
     Write-Host 'API: http://localhost:8080/docs'
     $n8nAddress = & docker @composeArgs port n8n 5678

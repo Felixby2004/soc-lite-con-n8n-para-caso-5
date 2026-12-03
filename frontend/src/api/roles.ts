@@ -1,5 +1,5 @@
 /**
- * SOC-Lite · API de roles y permisos (contrato §2).
+ * Cyber Soft · API de roles y permisos (contrato §2).
  */
 import { http } from './client';
 import type { Permission, Role, RoleCreateRequest, RoleUpdateRequest } from '@/types/auth';

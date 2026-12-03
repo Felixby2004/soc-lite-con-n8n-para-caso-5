@@ -1,6 +1,6 @@
 import { t, useLanguage } from '@/i18n/language';
 /**
- * SOC-Lite · Badges de severidad, estado de alerta, veredicto, prioridad,
+ * Cyber Soft · Badges de severidad, estado de alerta, veredicto, prioridad,
  * estado de incidente, resultado de auditoría y riesgo numérico.
  * Los valores aceptados son EXACTAMENTE los del contrato (docs/00-contrato-api.md).
  */

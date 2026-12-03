@@ -1,5 +1,5 @@
 /**
- * SOC-Lite · API de métricas del dashboard (contrato §6).
+ * Cyber Soft · API de métricas del dashboard (contrato §6).
  */
 import { buildParams, http } from './client';
 import type { DateRange } from '@/types/common';

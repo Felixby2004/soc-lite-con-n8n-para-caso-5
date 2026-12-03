@@ -1,5 +1,5 @@
 # =====================================================================
-# SOC-Lite · Backend FastAPI — dependencias
+# Cyber Soft · Backend FastAPI — dependencias
 # Python 3.11+ / 3.12
 # =====================================================================
 # --- Web framework ---

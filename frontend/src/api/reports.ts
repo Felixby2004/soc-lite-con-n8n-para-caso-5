@@ -1,5 +1,5 @@
 /**
- * SOC-Lite · API de reportes exportables (contrato §7).
+ * Cyber Soft · API de reportes exportables (contrato §7).
  * Las tres rutas de generación devuelven binarios (PDF/DOCX/XLSX/CSV).
  */
 import { buildParams, downloadBlob, http } from './client';
@@ -34,7 +34,7 @@ export interface ManagementReportRequest extends ReportRequestBase {
 
 function filenameFor(type: ReportType, format: ReportFormat): string {
   const stamp = new Date().toISOString().slice(0, 10);
-  return `soc-lite-${type}-${stamp}.${REPORT_EXTENSIONS[format]}`;
+  return `cyber-soft-${type}-${stamp}.${REPORT_EXTENSIONS[format]}`;
 }
 
 /** GET /reports/operational — volumen, MTTT, top reglas e incidentes. */

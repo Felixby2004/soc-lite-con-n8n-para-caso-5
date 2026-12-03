@@ -1,6 +1,6 @@
 import { t, useLanguage } from '@/i18n/language';
 /**
- * SOC-Lite · Roles y matriz de permisos.
+ * Cyber Soft · Roles y matriz de permisos.
  * CRUD de roles (los de sistema son inmutables en su baja) y matriz de permisos
  * agrupada por módulo, con acciones como columnas y checkboxes por celda.
  */

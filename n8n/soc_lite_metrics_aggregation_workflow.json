@@ -1,6 +1,6 @@
 {
   "id": "SocLiteMetrics",
-  "name": "SOC-Lite · 04 · Agregación de métricas diarias y ANALYZE (00:30)",
+  "name": "Cyber Soft · 04 · Agregación de métricas diarias y ANALYZE (00:30)",
   "nodes": [
     {
       "parameters": {
@@ -74,7 +74,7 @@
       "credentials": {
         "postgres": {
           "id": "REEMPLAZAR_CON_ID_CREDENCIAL_POSTGRES",
-          "name": "SOC-Lite PostgreSQL (soclite)"
+          "name": "Cyber Soft PostgreSQL (soclite)"
         }
       },
       "notes": "Recalcula el agregado diario (alerts_total, TP, FP, escaladas, MTTT medio y p95, MTTR y automation_rate) por fecha + source_type + severity mediante UPSERT idempotente. Devuelve una fila por combinación actualizada."
@@ -96,14 +96,14 @@
       "credentials": {
         "postgres": {
           "id": "REEMPLAZAR_CON_ID_CREDENCIAL_POSTGRES",
-          "name": "SOC-Lite PostgreSQL (soclite)"
+          "name": "Cyber Soft PostgreSQL (soclite)"
         }
       },
       "notes": "Calcula los KPIs del día anterior: MTTT medio/mediana/p95, tasa de FP (verdict false_positive / triajes), reduction rate (ruido evitado) y cumplimiento de SLA crítico/alto. Compara con soclite.kpi_targets."
     },
     {
       "parameters": {
-        "jsCode": "// =====================================================================\n// SOC-Lite · Formatea el informe diario de KPIs y compila el ANALYZE\n// =====================================================================\nconst k = ($input.first() || {}).json || {};\nconst num = (v) => (v === null || v === undefined || v === '' ? 0 : Number(v));\nconst pct = (v) => (num(v) * 100).toFixed(1) + ' %';\nconst sec = (v) => {\n  const s = num(v);\n  if (!s) return 'n/d';\n  if (s < 60) return Math.round(s) + ' s';\n  if (s < 3600) return (s / 60).toFixed(1) + ' min';\n  return (s / 3600).toFixed(2) + ' h';\n};\nconst flag = (ok) => (ok ? ':white_check_mark:' : ':x:');\n\nconst fpRate = num(k.fp_rate);\nconst reduction = num(k.noise_reduction_rate);\nconst automation = num(k.automation_rate);\nconst slaCrit = num(k.sla_compliance_critical);\nconst slaHigh = num(k.sla_compliance_high);\nconst targetFp = num(k.target_fp_rate) || 0.3;\nconst targetRed = num(k.target_noise_reduction) || 0.7;\nconst targetAuto = num(k.target_automation_rate) || 0.85;\n\nconst lines = [\n  '*SOC-Lite · KPIs ' + (k.metric_date || '') + '*',\n  ':inbox_tray: Alertas ingeridas: *' + num(k.alerts_ingested_raw) + '*  |  triadas: *' + num(k.alerts_triaged) + '*  |  escaladas: *' + num(k.alerts_escalated) + '*',\n  ':mag: TP: *' + num(k.alerts_tp) + '*  |  FP: *' + num(k.alerts_fp) + '*  |  suprimidas/deduplicadas: *' + num(k.alerts_suppressed) + '* (eventos colapsados: ' + num(k.duplicates_collapsed) + ')',\n  ':stopwatch: MTTT medio: *' + sec(k.mttt_avg_sec) + '*  |  mediana: *' + sec(k.mttt_median_sec) + '*  |  p95: *' + sec(k.mttt_p95_sec) + '*',\n  ':hammer: MTTR medio: *' + sec(k.mttr_avg_sec) + '*',\n  flag(fpRate <= targetFp) + ' Tasa de FP: *' + pct(fpRate) + '* (objetivo <= ' + pct(targetFp) + ')',\n  flag(reduction >= targetRed) + ' Reduction rate: *' + pct(reduction) + '* (objetivo >= ' + pct(targetRed) + ')',\n  flag(automation >= targetAuto) + ' Automatizacion: *' + pct(automation) + '* (objetivo >= ' + pct(targetAuto) + ')',\n  flag(slaCrit >= 0.95) + ' SLA crítico: *' + pct(slaCrit) + '*  |  ' + flag(slaHigh >= 0.94) + ' SLA alto: *' + pct(slaHigh) + '*'\n].join('\\n');\n\nconst tables = String($env.ANALYZE_TARGETS || $json.ANALYZE_TARGETS || 'soclite.alerts,soclite.triage_results,soclite.incidents,soclite.audit_log,soclite.enrichment_data')\n  .split(',')\n  .map((t) => t.trim())\n  .filter((t) => /^[a-zA-Z_][a-zA-Z0-9_]*\\.[a-zA-Z_][a-zA-Z0-9_]*$/.test(t));\n\nconst analyzeSql = tables.map((t) => 'ANALYZE ' + t + ';').join('\\n');\nconst rules = {\n  fp_rate_ok: fpRate <= targetFp,\n  reduction_ok: reduction >= targetRed,\n  automation_ok: automation >= targetAuto,\n  sla_critical_ok: slaCrit >= 0.95,\n  sla_high_ok: slaHigh >= 0.94\n};\nconst breaches = Object.keys(rules).filter((r) => !rules[r]);\n\nreturn [\n  {\n    json: Object.assign({}, k, {\n      kpi_text: lines,\n      kpi_breaches: breaches,\n      kpi_ok: breaches.length === 0,\n      analyze_targets: tables,\n      analyze_sql: analyzeSql,\n      slack_channel: $env.KPI_SLACK_CHANNEL || '#soc-metricas',\n      calculated_at: new Date().toISOString()\n    })\n  }\n];"
+        "jsCode": "// =====================================================================\n// Cyber Soft · Formatea el informe diario de KPIs y compila el ANALYZE\n// =====================================================================\nconst k = ($input.first() || {}).json || {};\nconst num = (v) => (v === null || v === undefined || v === '' ? 0 : Number(v));\nconst pct = (v) => (num(v) * 100).toFixed(1) + ' %';\nconst sec = (v) => {\n  const s = num(v);\n  if (!s) return 'n/d';\n  if (s < 60) return Math.round(s) + ' s';\n  if (s < 3600) return (s / 60).toFixed(1) + ' min';\n  return (s / 3600).toFixed(2) + ' h';\n};\nconst flag = (ok) => (ok ? ':white_check_mark:' : ':x:');\n\nconst fpRate = num(k.fp_rate);\nconst reduction = num(k.noise_reduction_rate);\nconst automation = num(k.automation_rate);\nconst slaCrit = num(k.sla_compliance_critical);\nconst slaHigh = num(k.sla_compliance_high);\nconst targetFp = num(k.target_fp_rate) || 0.3;\nconst targetRed = num(k.target_noise_reduction) || 0.7;\nconst targetAuto = num(k.target_automation_rate) || 0.85;\n\nconst lines = [\n  '*Cyber Soft · KPIs ' + (k.metric_date || '') + '*',\n  ':inbox_tray: Alertas ingeridas: *' + num(k.alerts_ingested_raw) + '*  |  triadas: *' + num(k.alerts_triaged) + '*  |  escaladas: *' + num(k.alerts_escalated) + '*',\n  ':mag: TP: *' + num(k.alerts_tp) + '*  |  FP: *' + num(k.alerts_fp) + '*  |  suprimidas/deduplicadas: *' + num(k.alerts_suppressed) + '* (eventos colapsados: ' + num(k.duplicates_collapsed) + ')',\n  ':stopwatch: MTTT medio: *' + sec(k.mttt_avg_sec) + '*  |  mediana: *' + sec(k.mttt_median_sec) + '*  |  p95: *' + sec(k.mttt_p95_sec) + '*',\n  ':hammer: MTTR medio: *' + sec(k.mttr_avg_sec) + '*',\n  flag(fpRate <= targetFp) + ' Tasa de FP: *' + pct(fpRate) + '* (objetivo <= ' + pct(targetFp) + ')',\n  flag(reduction >= targetRed) + ' Reduction rate: *' + pct(reduction) + '* (objetivo >= ' + pct(targetRed) + ')',\n  flag(automation >= targetAuto) + ' Automatizacion: *' + pct(automation) + '* (objetivo >= ' + pct(targetAuto) + ')',\n  flag(slaCrit >= 0.95) + ' SLA crítico: *' + pct(slaCrit) + '*  |  ' + flag(slaHigh >= 0.94) + ' SLA alto: *' + pct(slaHigh) + '*'\n].join('\\n');\n\nconst tables = String($env.ANALYZE_TARGETS || $json.ANALYZE_TARGETS || 'soclite.alerts,soclite.triage_results,soclite.incidents,soclite.audit_log,soclite.enrichment_data')\n  .split(',')\n  .map((t) => t.trim())\n  .filter((t) => /^[a-zA-Z_][a-zA-Z0-9_]*\\.[a-zA-Z_][a-zA-Z0-9_]*$/.test(t));\n\nconst analyzeSql = tables.map((t) => 'ANALYZE ' + t + ';').join('\\n');\nconst rules = {\n  fp_rate_ok: fpRate <= targetFp,\n  reduction_ok: reduction >= targetRed,\n  automation_ok: automation >= targetAuto,\n  sla_critical_ok: slaCrit >= 0.95,\n  sla_high_ok: slaHigh >= 0.94\n};\nconst breaches = Object.keys(rules).filter((r) => !rules[r]);\n\nreturn [\n  {\n    json: Object.assign({}, k, {\n      kpi_text: lines,\n      kpi_breaches: breaches,\n      kpi_ok: breaches.length === 0,\n      analyze_targets: tables,\n      analyze_sql: analyzeSql,\n      slack_channel: $env.KPI_SLACK_CHANNEL || '#soc-metricas',\n      calculated_at: new Date().toISOString()\n    })\n  }\n];"
       },
       "id": "d4000000-0000-4000-8000-000000000004",
       "name": "4 · Formatear KPIs y ANALYZE (Code)",
@@ -132,7 +132,7 @@
       "credentials": {
         "postgres": {
           "id": "REEMPLAZAR_CON_ID_CREDENCIAL_POSTGRES",
-          "name": "SOC-Lite PostgreSQL (soclite)"
+          "name": "Cyber Soft PostgreSQL (soclite)"
         }
       },
       "continueOnFail": true,
@@ -155,7 +155,7 @@
       "credentials": {
         "postgres": {
           "id": "REEMPLAZAR_CON_ID_CREDENCIAL_POSTGRES",
-          "name": "SOC-Lite PostgreSQL (soclite)"
+          "name": "Cyber Soft PostgreSQL (soclite)"
         }
       },
       "notes": "Confirma la ejecución del ANALYZE y deja evidencia del número de tablas del esquema soclite con estadísticas actualizadas."
@@ -177,7 +177,7 @@
       "credentials": {
         "postgres": {
           "id": "REEMPLAZAR_CON_ID_CREDENCIAL_POSTGRES",
-          "name": "SOC-Lite PostgreSQL (soclite)"
+          "name": "Cyber Soft PostgreSQL (soclite)"
         }
       },
       "continueOnFail": true,
@@ -200,14 +200,14 @@
       "credentials": {
         "postgres": {
           "id": "REEMPLAZAR_CON_ID_CREDENCIAL_POSTGRES",
-          "name": "SOC-Lite PostgreSQL (soclite)"
+          "name": "Cyber Soft PostgreSQL (soclite)"
         }
       },
       "notes": "Audita el recálculo nocturno de agregados (module='dashboard', action='UPDATE') dejando el resumen de KPIs en el detalle de la bitácora."
     },
     {
       "parameters": {
-        "content": "## SOC-Lite · Métricas diarias (00:30)\n\n1. Recalcula `alert_metrics_daily` (UPSERT idempotente por `metric_date + source_type + severity`)\n2. Calcula KPIs: **MTTT** (medio/mediana/p95), **tasa de FP**, **reduction rate**, automatización y SLA\n3. `ANALYZE` de las tablas principales para refrescar el planificador\n4. Guarda el snapshot en `notifications` y audita el proceso\n\nVentana de revisión: `LOOKBACK_DAYS = 2` (corrige datos que llegan tarde sin duplicar).\n\n📖 Detalle: `docs/05-workflow-n8n.md` §9",
+        "content": "## Cyber Soft · Métricas diarias (00:30)\n\n1. Recalcula `alert_metrics_daily` (UPSERT idempotente por `metric_date + source_type + severity`)\n2. Calcula KPIs: **MTTT** (medio/mediana/p95), **tasa de FP**, **reduction rate**, automatización y SLA\n3. `ANALYZE` de las tablas principales para refrescar el planificador\n4. Guarda el snapshot en `notifications` y audita el proceso\n\nVentana de revisión: `LOOKBACK_DAYS = 2` (corrige datos que llegan tarde sin duplicar).\n\n📖 Detalle: `docs/05-workflow-n8n.md` §9",
         "height": 420,
         "width": 520,
         "color": 2

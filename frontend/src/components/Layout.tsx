@@ -1,6 +1,6 @@
 import { t, useLanguage } from '@/i18n/language';
 /**
- * SOC-Lite · Layout principal: sidebar colapsable + topbar + breadcrumb + contenido.
+ * Cyber Soft · Layout principal: sidebar colapsable + topbar + breadcrumb + contenido.
  * El layout es el ÚNICO componente que consulta permisos concretos y los publica a las
  * páginas mediante `Outlet context`, de modo que las páginas no conocen el RBAC.
  */
@@ -134,7 +134,7 @@ function SidebarContent({
         </span>
         {!collapsed ? (
           <span className="min-w-0">
-            <span className="block truncate text-sm font-semibold tracking-wide text-slate-100">{t("SOC-Lite")}</span>
+            <span className="block truncate text-sm font-semibold tracking-wide text-slate-100">{t("Cyber Soft")}</span>
             <span className="block truncate text-[11px] text-slate-500">{t("Operaciones de seguridad")}</span>
           </span>
         ) : null}
@@ -371,7 +371,7 @@ export function Layout(): JSX.Element {
         <footer className="border-t border-slate-800 px-4 py-3 text-[11px] text-slate-600 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="flex items-center gap-1.5">
-              <Gauge size={12} aria-hidden="true" />{t("SOC-Lite v1.0 · ISO/IEC 27001:2022 (A.8.15, A.5.24, A.5.28) · NIST CSF 2.0")}</span>
+              <Gauge size={12} aria-hidden="true" />{t("Cyber Soft v1.0 · ISO/IEC 27001:2022 (A.8.15, A.5.24, A.5.28) · NIST CSF 2.0")}</span>
             <span className="flex items-center gap-1.5">
               <ClipboardList size={12} aria-hidden="true" />
               {t(user?.last_login_at ? `Último acceso ${formatDateTime(user.last_login_at)}` : 'Sesión activa')}

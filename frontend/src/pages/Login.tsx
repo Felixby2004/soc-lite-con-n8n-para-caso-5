@@ -1,6 +1,6 @@
 import { t, useLanguage } from '@/i18n/language';
 /**
- * SOC-Lite · Página de acceso.
+ * Cyber Soft · Página de acceso.
  * Formulario usuario/contraseña validado con React Hook Form + Zod.
  * Las credenciales de demostración (db/seed.sql) se muestran para facilitar la evaluación.
  */
@@ -88,7 +88,7 @@ export function Login(): JSX.Element {
                 <ShieldHalf size={24} aria-hidden="true" />
               </span>
               <div>
-                <p className="text-lg font-semibold tracking-wide text-slate-100">{t("SOC-Lite")}</p>
+                <p className="text-lg font-semibold tracking-wide text-slate-100">{t("Cyber Soft")}</p>
                 <p className="text-[11px] uppercase tracking-widest text-slate-500">{t("Security Operations Center")}</p>
               </div>
             </div>
@@ -116,7 +116,7 @@ export function Login(): JSX.Element {
               <span className="soc-brand-symbol">
                 <ShieldHalf size={20} aria-hidden="true" />
               </span>
-              <span className="text-base font-semibold text-slate-100">{t("SOC-Lite")}</span>
+              <span className="text-base font-semibold text-slate-100">{t("Cyber Soft")}</span>
             </div>
           </div>
 

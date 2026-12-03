@@ -1,6 +1,6 @@
 import { t, useLanguage } from '@/i18n/language';
 /**
- * SOC-Lite · Detalle de alerta.
+ * Cyber Soft · Detalle de alerta.
  * Cabecera (severidad/estado/riesgo), resumen del LLM con badge de confianza, razonamiento,
  * acciones recomendadas, IOCs enriquecidos, MITRE ATT&CK, log completo, timeline y panel
  * de acciones (estado, asignación, triaje, falso positivo, incidente, ticket).

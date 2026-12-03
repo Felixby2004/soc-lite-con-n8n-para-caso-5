@@ -1,5 +1,5 @@
 /**
- * SOC-Lite · Raíz de la SPA: composición del enrutador.
+ * Cyber Soft · Raíz de la SPA: composición del enrutador.
  * Las rutas de negocio están protegidas por sesión; el layout publica los permisos
  * efectivos a las páginas mediante el contexto del `Outlet`.
  */

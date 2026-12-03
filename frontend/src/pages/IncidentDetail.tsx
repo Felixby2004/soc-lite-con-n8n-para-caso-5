@@ -1,6 +1,6 @@
 import { t, useLanguage } from '@/i18n/language';
 /**
- * SOC-Lite · Detalle de incidente: alertas vinculadas, acciones de respuesta y ticket externo.
+ * Cyber Soft · Detalle de incidente: alertas vinculadas, acciones de respuesta y ticket externo.
  */
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';

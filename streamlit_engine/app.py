@@ -16,7 +16,7 @@ from streamlit_engine.experiment import (
 )
 from app.services.access_ml_training import evaluate_frozen
 
-st.set_page_config(page_title="SOC-Lite | Modelos", page_icon="🔎", layout="wide")
+st.set_page_config(page_title="Cyber Soft | Modelos", page_icon="🔎", layout="wide")
 english = st.sidebar.selectbox("Idioma / Language", ("Español", "English")) == "English"
 
 
@@ -47,14 +47,14 @@ valid_web_url = valid_web_url and bool(web_origin.hostname) and not (
     web_origin.username or web_origin.password or web_origin.path or web_origin.query or web_origin.fragment
 )
 if web_url and valid_web_url:
-    st.sidebar.link_button(tr("Abrir SOC-Lite", "Open SOC-Lite"), f"{web_url}/access?tab=models")
+    st.sidebar.link_button(tr("Abrir Cyber Soft", "Open Cyber Soft"), f"{web_url}/access?tab=models")
 
 names = {
     "logistic": tr("M1 · Regresión logística", "M1 · Logistic regression"),
     "tree": tr("M2 · Árbol de decisión", "M2 · Decision tree"),
     "forest": tr("M3 · Bosque aleatorio", "M3 · Random forest"),
 }
-rules = tr("Reglas de SOC-Lite", "SOC-Lite rules")
+rules = tr("Reglas de Cyber Soft", "Cyber Soft rules")
 
 
 def show_results(items):
@@ -77,7 +77,7 @@ def show_results(items):
     st.line_chart(pd.DataFrame(curves), x="Recall", y="Precision", color="Model")
 
 
-st.title(tr("Motor de modelos SOC-Lite", "SOC-Lite model engine"))
+st.title(tr("Motor de modelos Cyber Soft", "Cyber Soft model engine"))
 st.caption(tr("Entrenamiento en Python con el mismo motor de la aplicación web.",
               "Python training with the same engine as the web application."))
 rows = simulated_rows()
@@ -106,10 +106,10 @@ with archived:
                 "development": len(development), "validation": len(validation), "test": len(test),
             })
         except (httpx.HTTPError, ValueError, KeyError, TypeError):
-            st.warning(tr("No se pudo validar la conexión con SOC-Lite. Se muestra la evidencia del repositorio.",
-                          "Could not verify the connection to SOC-Lite. Showing the repository evidence."))
+            st.warning(tr("No se pudo validar la conexión con Cyber Soft. Se muestra la evidencia del repositorio.",
+                          "Could not verify the connection to Cyber Soft. Showing the repository evidence."))
         else:
-            st.success(tr("Resultados verificados en la API de SOC-Lite.", "Results verified through the SOC-Lite API."))
+            st.success(tr("Resultados verificados en la API de Cyber Soft.", "Results verified through the Cyber Soft API."))
     if comparison["dataset_sha256"] != fingerprint:
         st.error(tr("La huella del conjunto del artículo ha cambiado.", "The paper dataset fingerprint has changed."))
     else:

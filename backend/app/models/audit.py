@@ -1,4 +1,4 @@
-"""SOC-Lite · Modelos ORM: bitácora de auditoría encadenada."""
+"""Cyber Soft · Modelos ORM: bitácora de auditoría encadenada."""
 from __future__ import annotations
 
 from datetime import datetime

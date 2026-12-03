@@ -1,4 +1,4 @@
-"""SOC-Lite · Seguridad: hashing de contraseñas, JWT y utilidades RBAC."""
+"""Cyber Soft · Seguridad: hashing de contraseñas, JWT y utilidades RBAC."""
 from __future__ import annotations
 
 import hashlib
@@ -89,7 +89,7 @@ def decode_token(token: str) -> dict[str, Any]:
         token,
         settings.SECRET_KEY,
         algorithms=[settings.JWT_ALGORITHM],
-        issuer=settings.APP_NAME,
+        issuer=[settings.APP_NAME, "SOC-Lite"],
     )
 
 

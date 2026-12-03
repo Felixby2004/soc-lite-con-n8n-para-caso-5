@@ -69,7 +69,7 @@ def save(root,name):
     E.indent(root,space='  ')
     E.ElementTree(root).write(ROOT/name,encoding='UTF-8',xml_declaration=True)
 
-root,tree=base('SOC-Lite · HTTP consultas ML')
+root,tree=base('Cyber Soft · HTTP consultas ML')
 setup=group(tree,True)
 js(setup,'PRECHECK_HTTP',"""if (System.getenv("SOC_PERF_HTTP_TOKEN") == null || System.getenv("SOC_PERF_HTTP_TOKEN").length() == 0) throw new IllegalStateException("Falta SOC_PERF_HTTP_TOKEN; no hay login bajo carga");
 if (!("http".equals(props.getProperty("protocol","http")) || "https".equals(props.getProperty("protocol","http")))) throw new IllegalStateException("Protocolo inválido");""")
@@ -100,7 +100,7 @@ for label,path,check in [
     duration(sub)
 save(root,'http-ml-queries.jmx')
 
-root,tree=base('SOC-Lite · JDBC lecturas PostgreSQL')
+root,tree=base('Cyber Soft · JDBC lecturas PostgreSQL')
 setup=group(tree,True)
 js(setup,'PRECHECK_JDBC',"""String[] names = {"SOC_PERF_DB_URL", "SOC_PERF_DB_USER", "SOC_PERF_DB_PASSWORD"};
 for (int i=0; i<names.length; i++) { if (System.getenv(names[i]) == null || System.getenv(names[i]).length() == 0) throw new IllegalStateException("Falta "+names[i]); }

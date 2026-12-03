@@ -1,4 +1,4 @@
-"""SOC-Lite · Router del dashboard: KPIs y series para los widgets del frontend."""
+"""Cyber Soft · Router del dashboard: KPIs y series para los widgets del frontend."""
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone

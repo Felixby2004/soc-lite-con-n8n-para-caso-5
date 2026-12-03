@@ -1,11 +1,11 @@
--- SOC-Lite · Paso 1 de 3 · Crear el esquema soclite con nombres explícitos.
+-- Cyber Soft · Paso 1 de 3 · Crear el esquema soclite con nombres explícitos.
 -- Generado por scripts/build_supabase_sql.py. Ejecuta todo el archivo como postgres.
 BEGIN;
 
 SELECT pg_advisory_xact_lock(hashtextextended('soclite:supabase:bootstrap', 0));
 
 -- =====================================================================
--- SOC-Lite · Esquema PostgreSQL 15+  (base de datos principal)
+-- Cyber Soft · Esquema PostgreSQL 15+  (base de datos principal)
 -- Autor: Arquitectura de Soluciones · Ciberseguridad
 -- Normas de referencia: ISO/IEC 27001:2022 (A.8.15, A.5.24, A.5.28),
 --                        NIST CSF 2.0 (DE.AE, RS.AN, RS.MA, GV.OC)

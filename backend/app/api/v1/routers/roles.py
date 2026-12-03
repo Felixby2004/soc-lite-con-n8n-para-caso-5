@@ -1,4 +1,4 @@
-"""SOC-Lite · Router de roles y permisos (RBAC)."""
+"""Cyber Soft · Router de roles y permisos (RBAC)."""
 from __future__ import annotations
 
 from typing import Annotated

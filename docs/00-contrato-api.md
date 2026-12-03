@@ -1,4 +1,4 @@
-# SOC-Lite — Contrato de API canónico (v1)
+# Cyber Soft — Contrato de API canónico (v1)
 
 > **Documento normativo.** Backend, microservicio LangChain, frontend y workflows n8n se
 > construyen contra este contrato. Cualquier cambio aquí obliga a actualizar los tres.

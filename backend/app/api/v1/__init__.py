@@ -1,1 +1,1 @@
-"""API versión 1 del backend SOC-Lite."""
+"""API versión 1 del backend Cyber Soft."""

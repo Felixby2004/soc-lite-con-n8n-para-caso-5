@@ -1,5 +1,5 @@
 -- =====================================================================
--- SOC-Lite · Generador de datos sintéticos para demo / pruebas de carga
+-- Cyber Soft · Generador de datos sintéticos para demo / pruebas de carga
 -- Uso: psql -U soclite -d soclite -f db/synthetic_data.sql
 --      SELECT soclite.generate_synthetic_alerts(5000, 30);
 -- =====================================================================

@@ -1,4 +1,4 @@
-"""SOC-Lite · Router de bitácora de auditoría (consulta, estadísticas, verificación, export)."""
+"""Cyber Soft · Router de bitácora de auditoría (consulta, estadísticas, verificación, export)."""
 from __future__ import annotations
 
 import csv

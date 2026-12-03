@@ -1,6 +1,6 @@
 import { t, useLanguage } from '@/i18n/language';
 /**
- * SOC-Lite · Control de acceso en la interfaz (RBAC).
+ * Cyber Soft · Control de acceso en la interfaz (RBAC).
  *
  * Componente PURO: recibe los permisos por props. Quien los inyecta es `Layout`, que
  * llama a `usePermission('alerts:write')` desde `AuthContext` (fuente única de verdad).

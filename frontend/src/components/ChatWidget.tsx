@@ -32,7 +32,7 @@ export function ChatWidget(): JSX.Element {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatTurn[]>(() => [{
     role: 'assistant',
-    content: t('Hola, soy el asistente de SOC-Lite. ¿En qué puedo ayudarte?'),
+    content: t('Hola, soy el asistente de Cyber Soft. ¿En qué puedo ayudarte?'),
   }]);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
@@ -135,12 +135,12 @@ export function ChatWidget(): JSX.Element {
   return (
     <div className="soc-chat-widget">
       {open ? (
-        <section className="soc-chat-panel" aria-label={t('Asistente de SOC-Lite')}>
+        <section className="soc-chat-panel" aria-label={t('Asistente de Cyber Soft')}>
           <header className="soc-chat-header">
             <span className="soc-chat-avatar"><Bot size={19} aria-hidden="true" /></span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-slate-100">{t('Asistente SOC-Lite')}</p>
-              <p className="text-[11px] text-slate-400">{t('Ayuda para usar SOC-Lite')}</p>
+              <p className="text-sm font-semibold text-slate-100">{t('Asistente Cyber Soft')}</p>
+              <p className="text-[11px] text-slate-400">{t('Ayuda para usar Cyber Soft')}</p>
             </div>
             <button type="button" className="soc-chat-icon" onClick={closeChat} aria-label={t('Cerrar chat')}>
               <X size={18} />

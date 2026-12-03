@@ -1,5 +1,5 @@
 /**
- * SOC-Lite · Barrel de componentes reutilizables.
+ * Cyber Soft · Barrel de componentes reutilizables.
  */
 export * from './KpiCard';
 export * from './Badges';

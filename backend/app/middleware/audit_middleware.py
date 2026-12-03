@@ -1,4 +1,4 @@
-"""SOC-Lite · Middleware de bitácora de auditoría (entrada/salida por módulo).
+"""Cyber Soft · Middleware de bitácora de auditoría (entrada/salida por módulo).
 
 Estrategia de doble capa para cumplir el requisito *"bitácora de auditoría que
 registre entradas y salidas por módulo (usuario, fecha, hora y acción realizada)"*

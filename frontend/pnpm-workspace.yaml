@@ -1,5 +1,5 @@
 # =====================================================================
-# SOC-Lite · Configuración de pnpm
+# Cyber Soft · Configuración de pnpm
 #
 # pnpm ≥ 10 no ejecuta los scripts de post-instalación de las dependencias
 # salvo autorización explícita (defensa contra ataques de cadena de suministro).

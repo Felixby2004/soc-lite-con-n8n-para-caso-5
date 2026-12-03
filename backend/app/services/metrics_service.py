@@ -1,4 +1,4 @@
-"""SOC-Lite · Servicio de métricas para el dashboard.
+"""Cyber Soft · Servicio de métricas para el dashboard.
 
 Todas las agregaciones se resuelven en PostgreSQL (no en Python) para
 aprovechar los índices de `alerts` y mantener latencias < 300 ms incluso

@@ -1,6 +1,6 @@
 import { t, useLanguage } from '@/i18n/language';
 /**
- * SOC-Lite · Componentes de estado: Loading, EmptyState, ErrorBoundary, skeletons.
+ * Cyber Soft · Componentes de estado: Loading, EmptyState, ErrorBoundary, skeletons.
  */
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { AlertTriangle, Inbox, Loader2, RefreshCw } from 'lucide-react';
@@ -169,7 +169,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   override componentDidCatch(error: Error, info: ErrorInfo): void {
     // Se registra en consola; el backend no expone endpoint de telemetría de UI.
-    console.error('[SOC-Lite] Error de render no controlado:', error, info.componentStack);
+    console.error('[Cyber Soft] Error de render no controlado:', error, info.componentStack);
   }
 
   private readonly reset = (): void => {

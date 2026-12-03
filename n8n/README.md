@@ -1,6 +1,6 @@
-# SOC-Lite · Workflows n8n
+# Cyber Soft · Workflows n8n
 
-Automatización de la capa de orquestación del SOC-Lite: **ingesta → deduplicación →
+Automatización de la capa de orquestación del Cyber Soft: **ingesta → deduplicación →
 triaje con LLM → notificación → ticket/incidente → bitácora**, más los trabajos
 programados de **SLA**, **métricas** y **reportes**.
 
@@ -13,11 +13,11 @@ programados de **SLA**, **métricas** y **reportes**.
 
 | # | Archivo | Nombre en n8n | Disparador | Nodos | Estado |
 |---|---|---|---|---|---|
-| 01 | `soc_lite_triage_workflow.json` | SOC-Lite · 01 · Triage automático de alertas | Webhook `POST /webhook/wazuh-alert` + Error Trigger | 27 | **Núcleo** |
-| 02 | `soc_lite_dedup_suppression_workflow.json` | SOC-Lite · 02 · Deduplicación y supresión de ruido | Schedule cada 5 min | 11 | Auxiliar |
-| 03 | `soc_lite_sla_escalation_workflow.json` | SOC-Lite · 03 · Escalado de SLA | Schedule cada 5 min | 11 | Auxiliar |
-| 04 | `soc_lite_metrics_aggregation_workflow.json` | SOC-Lite · 04 · Agregación de métricas diarias y ANALYZE | Schedule diario 00:30 | 10 | Auxiliar |
-| 05 | `soc_lite_report_generation_workflow.json` | SOC-Lite · 05 · Generación de reporte operativo semanal | Schedule lunes 07:00 | 13 | Auxiliar |
+| 01 | `soc_lite_triage_workflow.json` | Cyber Soft · 01 · Triage automático de alertas | Webhook `POST /webhook/wazuh-alert` + Error Trigger | 27 | **Núcleo** |
+| 02 | `soc_lite_dedup_suppression_workflow.json` | Cyber Soft · 02 · Deduplicación y supresión de ruido | Schedule cada 5 min | 11 | Auxiliar |
+| 03 | `soc_lite_sla_escalation_workflow.json` | Cyber Soft · 03 · Escalado de SLA | Schedule cada 5 min | 11 | Auxiliar |
+| 04 | `soc_lite_metrics_aggregation_workflow.json` | Cyber Soft · 04 · Agregación de métricas diarias y ANALYZE | Schedule diario 00:30 | 10 | Auxiliar |
+| 05 | `soc_lite_report_generation_workflow.json` | Cyber Soft · 05 · Generación de reporte operativo semanal | Schedule lunes 07:00 | 13 | Auxiliar |
 
 **Dependencias:** todos los workflows escriben/leen en PostgreSQL (`soclite`). El
 workflow 01 depende además del microservicio LangChain (`http://langchain:8001`) y de
@@ -143,7 +143,7 @@ services:
 
 Crear en **Credentials → Add credential**:
 
-### 4.1 PostgreSQL — `SOC-Lite PostgreSQL (soclite)`
+### 4.1 PostgreSQL — `Cyber Soft PostgreSQL (soclite)`
 
 | Campo | Valor |
 |---|---|
@@ -171,13 +171,13 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA soclite
 REVOKE DELETE, UPDATE ON soclite.audit_log FROM soclite_app;
 ```
 
-### 4.2 Slack — `SOC-Lite Slack (Bot OAuth)`
+### 4.2 Slack — `Cyber Soft Slack (Bot OAuth)`
 
 1. Crear una app en <https://api.slack.com/apps> (tipo *From scratch*).
 2. **OAuth & Permissions → Bot Token Scopes**: `chat:write`, `chat:write.public`,
    `files:write` (si se adjuntan reportes), `channels:read`.
 3. Instalar en el workspace e invitar al bot a `#soc-alertas`, `#soc-escalamientos`,
-   `#soc-metricas`, `#soc-reportes` (`/invite @SOC-Lite`).
+   `#soc-metricas`, `#soc-reportes` (`/invite @Cyber Soft`).
 4. En n8n: credencial **Slack API → Access Token** = `xoxb-…`.
 
 ### 4.3 HTTP Header Auth (alternativa a la validación por Code)
@@ -191,7 +191,7 @@ credencial nativa:
 3. En el nodo 1b, comentar el bloque `if (!safeEqual(ingestKey, ENV_KEY))` (n8n ya
    rechazó la petición antes de llegar al workflow).
 
-### 4.4 SMTP — `SOC-Lite SMTP` (workflow 05)
+### 4.4 SMTP — `Cyber Soft SMTP` (workflow 05)
 
 Host/puerto del relay corporativo, usuario, contraseña y *Secure* (STARTTLS). Remitente
 por defecto en `SMTP_FROM`.
@@ -235,7 +235,7 @@ Pasos previos obligatorios:
 4. Definir `SOC_INGEST_KEY` y reiniciar el contenedor n8n.
 5. Importar los cinco workflows y **registrar el Error Workflow global**:
    abrir cada workflow auxiliar (02–05) → **⋯ → Settings → Error Workflow** →
-   `SOC-Lite · 01 · Triage automático de alertas (Wazuh/OPNsense → LLM → Ticket → Bitácora)`.
+   `Cyber Soft · 01 · Triage automático de alertas (Wazuh/OPNsense → LLM → Ticket → Bitácora)`.
 6. Activar en el orden indicado.
 
 > En n8n el *Error Workflow* se referencia por **nombre**, por lo que no viene fijado en
@@ -416,7 +416,7 @@ correo, y con el del archivo en disco/S3 (`sha256sum`), para validar la integrid
 | `401 No autorizado: header X-Ingest-Key…` en los logs | Clave ausente/incorrecta o `SOC_INGEST_KEY` vacía | Revisar la variable en el contenedor y el header del cliente |
 | El nodo LangChain agota los 3 intentos | Microservicio LLM caído o *timeout* de Ollama > 120 s | `curl http://langchain:8001/health`; revisar GPU/CPU del host |
 | `uq_triage_current` violado | Dos ejecuciones simultáneas de la misma alerta | Reintentar; el nodo 7 ya demota el triaje anterior con `is_current=false` |
-| Nodo Slack `channel_not_found` | El bot no está invitado al canal | `/invite @SOC-Lite` en el canal |
+| Nodo Slack `channel_not_found` | El bot no está invitado al canal | `/invite @Cyber Soft` en el canal |
 | `Credential not found` tras importar | La API ignora los `credentials` del JSON | Reasignar credenciales (sección 4) |
 | Error Trigger no registra nada | No se fijó el *Error Workflow* en el workflow que falla | Registrar el workflow 01 como *Error Workflow* (sección 5) |
 | El reporte semanal no se sube | `REPORT_UPLOAD_URL`/`REPORT_UPLOAD_AUTH` incorrectos | Probar el `PUT` con `curl --upload-file` |

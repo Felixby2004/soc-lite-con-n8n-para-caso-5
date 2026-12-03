@@ -1,5 +1,5 @@
 # =====================================================================
-# SOC-Lite · Microservicio de triaje (LangChain + LangGraph)
+# Cyber Soft · Microservicio de triaje (LangChain + LangGraph)
 # =====================================================================
 FROM python:3.12-slim AS builder
 

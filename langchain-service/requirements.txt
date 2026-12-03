@@ -1,5 +1,5 @@
 # =====================================================================
-# SOC-Lite · Microservicio LangChain (triaje con LLM)
+# Cyber Soft · Microservicio LangChain (triaje con LLM)
 # Python 3.11+
 # =====================================================================
 fastapi==0.115.6

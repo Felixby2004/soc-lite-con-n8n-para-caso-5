@@ -1,4 +1,4 @@
-# SOC-Lite · Frontend (React + TypeScript)
+# Cyber Soft · Frontend (React + TypeScript)
 
 Código: [`frontend/`](../frontend) · Contrato: [`docs/00-contrato-api.md`](00-contrato-api.md)
 
