@@ -142,7 +142,8 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers.setdefault(
             "Content-Security-Policy",
             "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
-            "script-src 'self'; connect-src 'self' http://localhost:8000 http://localhost:5173",
+            "script-src 'self'; media-src 'self' data:; "
+            "connect-src 'self' http://localhost:8000 http://localhost:5173",
         )
         if request.url.scheme == "https":
             response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")

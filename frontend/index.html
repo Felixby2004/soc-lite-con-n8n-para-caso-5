@@ -5,30 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#0a101c" />
-    <script>
-      (() => {
-        let saved;
-        try { saved = localStorage.getItem('soclite-theme'); } catch { /* Usar el tema del sistema. */ }
-        const dark = saved === 'dark' || (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
-        const root = document.documentElement;
-        try { root.lang = localStorage.getItem('soclite-language') === 'en' ? 'en' : 'es'; } catch { root.lang = 'es'; }
-        root.dataset.theme = dark ? 'dark' : 'light';
-        root.classList.toggle('dark', dark);
-        root.style.colorScheme = root.dataset.theme;
-        document.querySelector('meta[name="theme-color"]').content = dark ? '#0a101c' : '#f1f5f9';
-      })();
-    </script>
+
     <meta
       name="description"
       content="Cyber Soft · Centro de operaciones de seguridad: triaje asistido por IA, gestión de alertas e incidentes y bitácora de auditoría."
     />
     <title>Cyber Soft · Centro de Operaciones de Seguridad</title>
-    <script>
-      if (document.documentElement.lang === 'en') {
-        document.title = 'Cyber Soft · Security Operations Center';
-        document.querySelector('meta[name="description"]').content = 'Cyber Soft security operations center for AI-assisted triage, alerts, incidents and auditing.';
-      }
-    </script>
+    <script src="/assets/boot.js"></script>
     <style>
       body { margin: 0; }
       .boot-splash {
@@ -68,9 +51,7 @@
       <div class="boot-splash" role="status" aria-live="polite">
         <div class="boot-spinner" aria-hidden="true"></div>
         <p class="boot-text">Cargando Cyber Soft…</p>
-        <script>
-          if (document.documentElement.lang === 'en') document.currentScript.previousElementSibling.textContent = 'Loading Cyber Soft…';
-        </script>
+        <script src="/assets/boot-splash.js"></script>
       </div>
     </div>
     <noscript>

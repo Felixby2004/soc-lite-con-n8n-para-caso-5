@@ -22,7 +22,7 @@ export async function create(payload: UserCreateRequest): Promise<User> {
 
 /** PUT /users/{id} — actualización de email, nombre y estado. */
 export async function update(id: number, payload: UserUpdateRequest): Promise<User> {
-  return http.put<User>(`/users/${id}`, payload);
+  return http.put<User>(`/users/${id}`, payload, { skipErrorToast: true });
 }
 
 /** DELETE /users/{id} — baja lógica (`is_active=false`). */

@@ -142,7 +142,7 @@ async def get_user(user_id: int, db: DbSession, current: UserReader) -> UserRead
 @router.put("/{user_id}", response_model=UserRead, summary="Actualizar usuario")
 async def update_user(user_id: int, body: UserUpdate, db: DbSession, current: UserWriter) -> UserRead:
     user = await _get_user_or_404(db, user_id)
-    before = user.to_dict(exclude={"hashed_password"})
+    before = user.to_dict(exclude={"hashed_password", "mfa_secret"})
 
     if body.email and body.email != user.email:
         dup = (await db.execute(select(User.id).where(User.email == body.email, User.id != user_id))).scalar_one_or_none()
@@ -158,7 +158,7 @@ async def update_user(user_id: int, body: UserUpdate, db: DbSession, current: Us
         )
 
     await db.flush()
-    after = user.to_dict(exclude={"hashed_password"})
+    after = user.to_dict(exclude={"hashed_password", "mfa_secret"})
 
     await AuditService(db).log(
         module="users", action=AuditAction.UPDATE, user_id=current.id, username=current.username,
@@ -184,7 +184,7 @@ async def delete_user(
             detail="No es posible desactivar una cuenta de sistema (protección de continuidad del SOC)",
         )
 
-    before = user.to_dict(exclude={"hashed_password"})
+    before = user.to_dict(exclude={"hashed_password", "mfa_secret"})
     user.is_active = False
     user.deleted_at = datetime.now(timezone.utc)
     await db.flush()

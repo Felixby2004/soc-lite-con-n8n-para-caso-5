@@ -88,11 +88,15 @@ def compute_diff(before: dict[str, Any] | None, after: dict[str, Any] | None) ->
 
 
 def _serializable(value: Any) -> Any:
-    if isinstance(value, (datetime,)):
+    if isinstance(value, dict):
+        return {str(key): _serializable(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_serializable(item) for item in value]
+    if isinstance(value, datetime):
         return value.isoformat()
     if hasattr(value, "value"):  # Enums
         return value.value
-    if isinstance(value, (str, int, float, bool, type(None), list, dict)):
+    if value is None or isinstance(value, (str, int, float, bool)):
         return value
     return str(value)
 
@@ -151,8 +155,8 @@ class AuditService:
             entity_id=str(entity_id) if entity_id is not None else None,
             result=result,
             detail=detail,
-            before_data=before,
-            after_data=after,
+            before_data=_serializable(before),
+            after_data=_serializable(after),
             changes=compute_diff(before, after),
             ip_address=ip_address,
             user_agent=(user_agent or "")[:500] or None,
@@ -175,7 +179,7 @@ class AuditService:
         except Exception as exc:  # pragma: no cover - fail-open deliberado
             logger.critical(
                 "FALLO AL ESCRIBIR BITÁCORA DE AUDITORÍA",
-                extra={"module": module, "action": str(action), "error": str(exc)},
+                extra={"audit_module": module, "action": str(action), "error_type": type(exc).__name__},
             )
             await self.db.rollback()
             return None
